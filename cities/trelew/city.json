@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "id": "trelew",
+  "name": "Trelew",
+  "title": "Living Trelew",
+  "region": "Trelew",
+  "description": "A miniature Trelew that runs on the real city's data.",
+  "tz": "America/Argentina/Catamarca",
+  "seasons": "south",
+  "units": "metric",
+  "center": { "lat": -43.25, "lon": -65.31 },
+  "bounds": { "south": -43.3219, "west": -65.4087, "north": -43.1781, "east": -65.2113 },
+  "air": { "lat": -43.21, "lon": -65.27, "nm": 40 },
+  "airport": {
+    "icao": "SAVT",
+    "iata": "REL",
+    "name": "Almirante Marco Andres Zar",
+    "lat": -43.2105,
+    "lon": -65.2703,
+    "groundM": 43,
+    "geoidM": 0,
+    "runways": [
+      ["07", -43.2146, -65.285004, "25", -43.206402, -65.2556]
+    ]
+  },
+  "view": {
+    "open": { "x": 0, "z": 600, "dist": 5200, "az": 20, "tilt": 30 },
+    "openPhone": { "x": 0, "z": 600, "dist": 6800, "az": 20, "tilt": 32 }
+  },
+  "places": [
+    [
+      "Centre",
+      { "x": 0, "z": 0, "dist": 4500, "az": 20, "tilt": 36 }
+    ],
+    [
+      "Whole city",
+      { "x": 0, "z": 0, "dist": 17600, "az": 0, "tilt": 50 }
+    ]
+  ],
+  "text": {
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+  }
+}
