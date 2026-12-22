@@ -1,15 +1,181 @@
 # Estado
 
-**Spec en curso:** [Prueba de viabilidad: Trelew con el motor sin modificar](specs/2026-12-18-prueba-viabilidad-trelew.md) (aprobada)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
-| 1 | Crear la ciudad y contar edificios | mergeado |
-| 2 | Generar el mapa, verlo y decidir | en PR |
+| 1 | Comparar con las imágenes de referencia y sumar árboles | en PR |
+| 2 | Edificios y superficies que falten | pendiente |
+| 3 | Barrios con nombre | pendiente |
+| 4 | Materiales de edificios conocidos (necesita fotos de fachada) | pendiente |
+| 5 | Vistas, créditos y aeropuerto | pendiente |
+| 6 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** spec terminada cuando se mergee el PR del tramo 2. Lo que sigue necesita una spec nueva.
+**Siguiente paso:** tramo 2 cuando se mergee el PR del tramo 1.
+
+**Vuelta de revisión:** 2 (cuenta las vueltas de los revisores; no es la "Vuelta 2" de construcción que se cita más abajo)
+
+**Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 1 de la etapa 1, vuelta 2 (2026-12-22)
+Decisión: **aprobado**. Código y UX aprobaron sin bloqueantes; Seguridad y UI valen de la vuelta 1, porque el arreglo no tocó descargas, enlaces ni estilos. El bloqueante de la vuelta 1 está resuelto. Ninguno descartado en ninguna vuelta.
+
+**Antes del commit**
+- [ ] La persona responsable confirma la lista de faltantes (escenario 1).
+- [ ] Repetir la búsqueda de claves sobre `ESTADO.md`, que cambió después de los checks, y revisar el diff completo.
+- [ ] Agregar los 10 archivos por nombre; `revisiones/` no entra.
+
+**Revisiones manuales:** la lista completa, para la descripción del PR, está en "Revisiones manuales pendientes" del tramo 1.
+
+## Revisión del tramo 1 de la etapa 1, vuelta 1 (2026-12-22)
+Decisión: **vuelve al Builder**. Los cuatro revisores aprobaron sin bloqueantes; el punto 1 lo anotó UI fuera de su área y el Approver lo trata como bloqueante. Ninguno descartado.
+
+### A corregir
+1. **Bloqueante** (accesibilidad AA; UI, fuera de su área). `cities/trelew/registry/map.json:2-24` y `:25-47`: los textos están en castellano y el panel "Data sources" los muestra tal cual (`web/src/ui/app.ts:276`) en una página declarada en inglés (`web/index.html:2`). Un lector de pantalla los lee con pronunciación inglesa (WCAG 3.1.2). Pasar a inglés todos los textos de los dos registros, también los que el panel no muestra, sin perder licencia, atribución, "estimadas" ni que la posición de los simulados no sale de ningún dato. Ajustar los tests que buscan el texto en castellano: `cities/trelew/tests/reconocible.test.ts:29` y `:174`.
+2. Sugerencia (UX). `cities/trelew/city.json:44`: "About" no dice que otros 4.684 árboles son relleno del motor y que su posición tampoco sale de datos. Sumar una frase corta en ese mismo párrafo (el test pide un solo párrafo con "simulated").
+3. Sugerencia (Código). `cities/trelew/tests/reconocible.test.ts:276`, `drawnHits`: solo se usa para esperar cero, así que pasaría sin comprobar nada si cambiara el formato de los tiles. Sumar un control con puntos que sí caigan en un techo y en una calle.
+
+**Revisores de la vuelta 2:** Código y UX. Seguridad y UI no vuelven a correr, salvo que el arreglo toque descargas, enlaces o estilos.
+
+No hace falta repetir el bake: no cambian los árboles. Antes del commit se repite la búsqueda de claves.
+
+### Resuelto por la persona responsable
+- Receta propia (spec, sección 9): aprobada, solo dentro de `cities/trelew/`.
+- Densidad de árboles (escenario 21): dada por buena sobre las capturas. **A confirmar en un equipo con tarjeta gráfica:** las capturas usan la calidad más baja, que dibuja el 62 % de los árboles. En la Plaza Independencia se ven 58 de los 96 guardados; en calidad alta se ven los 96.
+- Búsqueda de claves con Betterleaks 2.0.3, fuera del repo, sobre los 10 archivos: sin hallazgos.
+
+### Correcciones del Builder (2026-12-22)
+Aplicados los tres puntos, sin repetir el bake y sin archivos nuevos en el diff.
+1. Los dos registros de `map.json` están en inglés; los tests buscan el texto nuevo.
+2. "About" suma, en el párrafo de los simulados, que el relleno del motor tampoco sale de datos.
+3. Test nuevo: la medición sobre lo dibujado encuentra puntos puestos en techos y en calles, tomados de los datos de origen. Se comprobó que falla si no se leen los tiles. No suma un control para el agua.
+
+Verificado: typecheck ok; trelew 86 de 86, seattle 54 (2 saltados), boston 64 (4 saltados); build ok en las tres. "About" no se volvió a mirar en el navegador con la frase nueva.
+
+## Tramo 1 de la etapa 1: árboles (2026-12-22, rama `nuevo/arboles-trelew`)
+Vuelta 2 (la 1 es la del primer paso por checks, más abajo). Los bloqueos de red se resolvieron: dominios habilitados y recorte de OpenStreetMap aportado por la persona responsable en `.geo/trelew/osm/region.osm.pbf`.
+
+**Fuente:** Meta y WRI, High Resolution Canopy Height Maps (1,2 m), **CC BY 4.0** (leída en la ficha del conjunto en el Registry of Open Data de AWS). Cubre el 100 % de los límites (teselas 212100210 y 212100211). ESA WorldCover no hizo falta. Las máscaras de nubes de la fuente (`msk/`) marcan todo como inválido aunque hay datos: no se usan.
+
+**Resultado** (Overture 2026-12-16.0, sin cambios en edificios)
+
+| | Sin receta | Vuelta 1 | Vuelta 2 |
+|---|---|---|---|
+| Árboles guardados en el mapa (el equipo dibuja todos o una parte, según su calidad) | 5.076 | 30.058 | 34.384 |
+| De OpenStreetMap | 392 | 392 | 392 |
+| De la fuente de copas | 0 | 24.982 | 25.160 |
+| Estimados en plazas y parques | 0 | 0 | 4.148 |
+| Relleno del motor | 4.684 | 4.684 | 4.684 |
+| Tiles de árboles y farolas (`t/`) | 63 KB | 218 KB | 242 KB |
+| Todos los tiles | 7,65 MB | 7,81 MB | 7,83 MB |
+
+Repetir el bake da los mismos árboles en las mismas posiciones.
+
+**Plaza Independencia:** 96 árboles = 11 de OpenStreetMap, 18 de la fuente (antes 12), 53 estimados y 14 del relleno del motor.
+
+**Otros espacios:** Plaza Centenario, 316 (86 de la fuente, 187 estimados, 43 del motor). Parque de la Laguna Chiquichano, 341 (19 de OpenStreetMap, 43 de la fuente, 230 estimados, 49 del motor). De 103 polígonos verdes, 50 recibieron estimados. El mayor (9,8 ha, sin nombre) suma 682.
+
+**Cómo funciona:** `cities/trelew/bake.sh` extrae OpenStreetMap a `layers.osm.pkl`; `bake/canopy.py` le suma las copas de 3 m o más (separadas 4 m en plazas y parques y 6 m en el resto, fuera de edificios, calzadas, vías, pista y agua); `bake/green.py` completa plazas y parques con estimados (8 m, mínimo 10 y tope 100 por hectárea plantable); se escribe `layers.pkl` y corre `world.sh` sin cambios. `bake/exceptions.json` está vacío: ahí se anotan, con nombre y motivo, los lugares que la persona responsable sepa que son ralos o arbolados.
+
+### Comparación con las imágenes de referencia (escenario 1)
+Juicio visual, con dibujo por software. "Fuente abierta" dice si lo que falta se puede sumar dentro de esta spec.
+
+| Zona | Qué falta | Tipo | Fuente abierta |
+|---|---|---|---|
+| Centro | Plazas y parques ya arbolados, en parte con estimados; las copas no se cierran como en la referencia | árbol | no: ya se completó hasta el tope propuesto |
+| Centro | Árboles de vereda y de patios: menos y más chicos | árbol | en parte: la misma fuente |
+| Centro | Los fondos de las manzanas se ven con más huecos | edificio | no comprobado: ver en el tramo 2 |
+| Laguna y norte | Orilla norte de la laguna y alrededores sin parque mapeado, con pocos árboles | árbol | en parte: la fuente de copas; los estimados solo van en plazas y parques |
+| Laguna y norte | Suelo de bardas y baldíos sin textura ni senderos | superficie | solo si está en OpenStreetMap |
+| Ciudad entera y río | Parcelas de chacras y cultivos: el suelo se ve casi todo liso | superficie | solo si se dibujan en OpenStreetMap |
+| Ciudad entera y río | Canales de riego: están en OpenStreetMap como líneas y el motor no las dibuja | superficie | no sin tocar el motor (o dibujados como polígonos de agua en OpenStreetMap) |
+| Sudoeste | Canales junto a las avenidas del borde | superficie | igual que la fila anterior |
+| Sudoeste | Vegetación baja de baldíos y loteos | superficie | solo si está en OpenStreetMap |
+| Sudoeste | Conjuntos de viviendas recientes | edificio | no comprobado: ver en el tramo 2 |
+
+**Vista lejana:** el motor no dibuja árboles cuando la cámara se aleja (desde unos 2,7 km, según el equipo). La vista de apertura y "Whole city" se ven sin árboles aunque estén en el mapa; no se cambia sin tocar el motor.
+
+### Escenarios y tests
+- Tests: `cities/trelew/tests/reconocible.test.ts` (20): escenarios 2, 5, 20 y 21.
+- Los del mapa generado se saltan sin mapa de Trelew; los de Python, sin `.geo/venv-world` (lo crea el bake).
+- Escenario 20: el test controla qué entra en el diff contra `origin/main` (solo `cities/trelew/`, `specs/` y `ESTADO.md`; sin mapas, imágenes ni claves). Corre solo en las ramas de la etapa 1. Typecheck, tests y build se corren a mano: typecheck ok; trelew 86 de 86, seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter.
+- `trelew.test.ts`, escenario 8: suma `bake`, `bake.sh` y `registry`, y busca claves también en los archivos nuevos.
+- Escenario 3 (la fuente no sirve): sin test automático. Se dio antes, con la red bloqueada: no se agregó ningún dato. Si la descarga falla, `bake.sh` para antes de `world.sh`.
+
+**Archivos (10, en el límite de la ruta):** nuevos `bake.sh`, `bake/canopy.py`, `bake/green.py`, `bake/exceptions.json`, `registry/map.json` y `tests/reconocible.test.ts` en `cities/trelew/`; cambiados `cities/trelew/city.json` (`text.more`), `cities/trelew/tests/trelew.test.ts` y `ESTADO.md`; más la spec.
+
+### Revisiones manuales pendientes
+- Escenario 1: la persona responsable compara el mapa con sus imágenes y confirma la lista de arriba.
+- Escenario 21: densidad dada por buena sobre las capturas; falta confirmarla en calidad alta, donde se ven más árboles (ver la revisión, arriba).
+- Prueba en un equipo con tarjeta gráfica: `CITY=trelew npm run bake` y `CITY=trelew npm run dev`; acercarse a la Plaza Independencia, la laguna y el río, y mirar árboles y fluidez.
+- Escenario 3 (la fuente no sirve): sin test automático; se dio con la red bloqueada y no se agregó ningún dato.
+- "About" y "Data sources" en 375, 768 y 1280 px, con texto al 200 % y solo con teclado: que se llegue al final, que las URL no desborden (abrir los dos registros nuevos), foco visible y consola sin errores. La frase nueva de "About" y los registros en inglés no se miraron en el navegador.
+- "About" antes de la frase nueva, en móvil, tablet y escritorio: revisado en Chrome sin desborde; el enlace de la licencia es texto, no se puede tocar (el motor no admite enlaces en `text.more`).
+
+### Fuera del alcance, para más adelante
+- El crédito de la fuente va en "About" (`text.more`); falta sumarlo a `text.credits` en el tramo 5.
+- "About" y la bienvenida siguen hablando de trenes, colectivos y ferris (texto del motor).
+
+### Checks del tramo 1 de la etapa 1, vuelta 1 (2026-12-22)
+Resultado: **fallido**. Fallos: 1. Avisos: 5.
+
+Fallos
+- Cobertura (spec, sección 3, escenario 20): ningún test tiene "Escenario 20" en el título. El escenario no figura entre los de revisión manual, así que cuenta como faltante. Los comandos sí pasan (ver abajo); falta el test con su nombre.
+
+Verificado sin hallazgos
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 75 de 75 pasan.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok. `trelew` muestra `<title>Living Trelew</title>`; `boston` muestra `Living Boston`.
+- Cobertura de escenarios 2 y 5: tests con su nombre en el título. Escenarios 1 y 3: revisión manual, según la spec.
+- Claves: sin hallazgos por patrones en las líneas agregadas y en los archivos nuevos. Sin `.env` en el diff. `.gitignore` cubre `.env`.
+- Menciones privadas: ninguna en código ni tests.
+- Ruta: 8 archivos, sin cambios en `tools/`, `server/`, `shared/` ni `web/src/`. Sin dependencias nuevas (`tools/bake/requirements.txt` no cambia; `canopy.py` usa paquetes que ya están ahí). Sin lecturas nuevas de variables de entorno. Se mantiene `PR`.
+- Propuesta de commit: primera línea de 62 caracteres, tipo `Nuevo`.
+
+Avisos
+- Escáner de claves: ni Betterleaks ni Gitleaks están instalados fuera del repo; se hizo una búsqueda por patrones.
+- Test existente modificado: `cities/trelew/tests/trelew.test.ts`, 3 líneas quitadas (test "Escenario 8" del tramo anterior). La spec lo prevé ("el ajuste de `tests/trelew.test.ts`").
+- Títulos repetidos: `trelew.test.ts` tiene "Escenario 1" y "Escenario 3" de la spec anterior. No cubren los escenarios 1 y 3 de esta spec, que son manuales.
+- Alcance: `cities/trelew/bake/canopy.py` y `cities/trelew/registry/map.json` están en el tramo, según la spec.
+- ESTADO: la sección "Tramo 2" ya tiene resultados escritos, aunque la tabla dice `pendiente`. Hay dos "Propuesta de commit (tramo 1)": la de esta etapa es la de arriba.
+
+### Checks del tramo 1 de la etapa 1, vuelta 2 (2026-12-22)
+Resultado: **ok**. Fallos: 0. Avisos: 5.
+
+Verificado sin hallazgos (comandos de la sección "Checks" de `CLAUDE.md`; el fork no tiene `scripts/check.sh`): `npm run typecheck` ok; `CITY=trelew npm test` 85 de 85; `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados; `CITY=trelew`, `seattle` y `boston npm run build` ok, con sus títulos. Cobertura: escenarios 2, 5, 20 y 21 con tests con su nombre en el título; escenarios 1 y 3 son revisión manual. Sin `package.json` ni lock cambiados: no hizo falta `npm ci`. Claves: sin hallazgos por patrones en las líneas agregadas ni en los archivos nuevos; sin `.env` en el diff. Sin imágenes, mapas ni datos binarios en el diff. Menciones privadas: ninguna. Ruta: 10 archivos (el límite, sin pasarlo), sin dependencias nuevas (los paquetes Python ya están en `tools/bake/requirements.txt`) y sin variables de entorno nuevas; se mantiene `PR`. Propuesta de commit: primera línea de 70 caracteres, tipo `Nuevo`.
+
+Avisos
+- Escáner de claves: ni Betterleaks ni Gitleaks están instalados fuera del repo; no se instalaron. Se hizo solo la búsqueda por patrones. Conviene correr la herramienta antes del commit.
+- Variables de entorno: `cities/trelew/bake.sh` lee `ROOT` y `CITY`, que exporta `tools/bake.sh` del motor. No es una lectura nueva de la app, pero Seguridad puede querer verla.
+- Descargas: `bake.sh` (curl) y `bake/canopy.py` (urllib) bajan datos de fuentes externas (OpenStreetMap y el S3 público de la fuente de copas). Lo prevé la spec (sección 5, red).
+- Test existente modificado: `cities/trelew/tests/trelew.test.ts`, 3 líneas cambiadas (escenario 8). La spec lo prevé.
+- Spec: la pregunta 1 (receta propia dentro de `cities/trelew/`) contradice el "No se agregan scripts" de `CLAUDE.md`. La spec la incluye en el alcance, pero no figura entre las decisiones cerradas. Conviene confirmarla al aprobar.
+
+### Checks del tramo 1 de la etapa 1, vuelta 3 (2026-12-22)
+Resultado: **ok**. Fallos: 0. Avisos: 4. Sobre las correcciones del Approver (inglés en `registry/map.json`, frase en "About", test nuevo de `drawnHits`).
+
+Verificado sin hallazgos (comandos de la sección "Checks" de `CLAUDE.md`; el fork no tiene `scripts/check.sh`): `npm run typecheck` ok; `CITY=trelew npm test` 86 de 86; `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados; `CITY=trelew`, `seattle` y `boston npm run build` ok, `Living Trelew` y `Living Boston` en sus títulos. Cobertura: escenarios 2, 3, 5, 20 y 21 con tests con su nombre en el título; escenario 1 es revisión manual. Claves: Betterleaks 2.0.3 sobre copia de los 10 archivos del tramo, fuera del repo: sin hallazgos. Sin `.env` en el diff. Sin `package.json` ni lock cambiados: no hizo falta `npm ci`. Alcance: solo `cities/trelew/`, `specs/` y `ESTADO.md`. Menciones privadas: ninguna. Ruta: 10 archivos (en el límite, sin pasarlo), sin dependencias, variables de entorno ni formularios nuevos; se mantiene `PR`. Propuesta de commit: primera línea de 70 caracteres, tipo `Nuevo`.
+
+Avisos
+- Test existente modificado: `cities/trelew/tests/trelew.test.ts`, 3 líneas cambiadas (escenario 8). La spec lo prevé.
+- Escenario 1 y la prueba en equipo con tarjeta gráfica (escenario 21, densidad en calidad alta): siguen como revisión manual, según la lista de arriba.
+- Variables de entorno: `cities/trelew/bake.sh` lee `ROOT` y `CITY`, como ya se anotó; descargas de `bake.sh` y `bake/canopy.py`, previstas por la spec.
+- Revisores: la spec pide Seguridad, pero el Approver pide solo Código y UX para esta vuelta. Lo decide el Approver.
+
+## Propuesta de commit (etapa 1, tramo 1)
+```
+Nuevo: árboles de Trelew desde el mapa de copas y estimados en plazas
+
+Por qué: el mapa tenía muy pocos árboles; se pasa de 5.076 a 34.384: 25.160 leídos del mapa de copas de Meta y WRI y 4.148 simulados en plazas y parques.
+Zonas: cities/trelew/ (bake.sh, bake/, registry/, city.json, tests/), specs/, ESTADO.md. No se toca el motor.
+Cómo se probó: bake repetido con el mismo resultado; tests de las reglas de los estimados y de los árboles contra techos, calzadas y agua dibujados; typecheck, tests y build en trelew, seattle y boston.
+```
+
+## Spec anterior (terminada)
+[Prueba de viabilidad: Trelew con el motor sin modificar](specs/2026-12-18-prueba-viabilidad-trelew.md): los dos tramos están mergeados. Todo lo que sigue, salvo "Pendientes", es de esa spec.
 
 **Decisión:** el proyecto **sigue**. La tomó la persona responsable el 2026-12-22, mirando las capturas del mapa.
 
@@ -153,10 +319,16 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
-- `cities/trelew/tests/trelew.test.ts`, escenario 8: el test solo admite `city.json`, `bake.json` y `tests`; actualizarlo cuando se sumen archivos legítimos, como `areas.geojson`.
+- Descargas de `cities/trelew/bake.sh` y `bake/canopy.py`, para el tramo 2, que vuelve a tocar la receta: tiempo de espera, abrir las teselas solo como GeoTIFF (`driver='GTiff'`) y comprobar su sha256.
+- Tramo 2: comprobar si hay fuente abierta para los dos faltantes de edificios que la comparación deja como "no comprobado" (escenario 1).
+- Tramo 2, de paso: en `reconocible.test.ts`, que el control de `drawnHits` pida al menos la mitad de los techos (hoy pasaría con el norte y el sur invertidos) y use una sola constante para los materiales de calle; en `registry/map.json:21`, "Licence" por "License".
+- Tramo 5: al sumar la fuente de árboles a `text.credits` con enlace, sacar la URL larga de `text.more`. De paso, decir en palabras simples lo de "The map engine", nombrar también cementerios y campos de golf, y contar en `text.form` que hay árboles simulados.
+- `CLAUDE.md`, sección "Checks": aclarar que "no se agregan scripts" no alcanza a la receta propia de `cities/trelew/`, ya aprobada.
+- Motor, sin tocar por ahora: contraste bajo del texto `.quiet` (3,2:1 a 3,5:1, pide 4,5:1), línea de estado encima de "About" en móvil y versiones sin fijar en `tools/bake/requirements.txt`.
+- `cities/trelew/tests/trelew.test.ts`, escenario 8: el test solo admite `city.json`, `bake.json` y `tests`; actualizarlo cuando se sumen archivos legítimos, como `areas.geojson`. Cada tramo de la etapa 1 suma lo que agrega.
 - La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`).
 - Sin tarjeta gráfica, el motor ofrece un video de la ciudad y Trelew no tiene (`cities/trelew/static/media/`).
-- `airport.geoidM` sigue en 0.
+- `airport.geoidM` sigue en 0. Entra en el tramo 5 de la etapa 1.
 
 ## Propuesta de commit (tramo 2)
 ```

@@ -38,6 +38,10 @@
     ]
   ],
   "text": {
-    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions.",
+    "more": [
+      "Most trees are estimated, not surveyed. Their positions and heights are read from the Meta and WRI High Resolution Canopy Height Maps (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), a model of satellite imagery (source imagery © 2016 Maxar).",
+      "Some trees in parks and squares are simulated: where the data already shows a wooded space, extra trees fill it up to an assumed density. Their positions do not come from any data. The map engine also scatters trees of its own in parks and woods, and those positions do not come from data either."
+    ]
   }
 }

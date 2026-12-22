@@ -1,0 +1,48 @@
+[
+ {
+  "id": "canopy-height",
+  "name": "High Resolution Canopy Height Maps (trees)",
+  "provider": "Meta and World Resources Institute",
+  "category": "map",
+  "docs": "https://github.com/facebookresearch/HighResCanopyHeight",
+  "endpoint": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/{quadkey}.tif",
+  "dataType": "Cloud Optimized GeoTIFF, canopy height in metres, 1.2 m per pixel in Web Mercator",
+  "coverage": "Worldwide; Trelew's bounds fall in two tiles (212100210 and 212100211)",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not published; downloaded once and reused by later bakes",
+  "updateFrequency": "no schedule",
+  "observedLatency": null,
+  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Attribution: Meta and World Resources Institute (WRI), 2024, High Resolution Canopy Height Maps. Source imagery for CHM © 2016 Maxar.",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-22",
+   "result": "HTTP 200; the two tiles cover 100% of Trelew's bounds. Licence read in the dataset's entry in the AWS Registry of Open Data."
+  },
+  "limitations": "Tree positions and heights are estimated: they come from a model of satellite imagery, not from a survey. The imagery is several years old, so trees may be missing, extra or out of place."
+ },
+ {
+  "id": "estimated-trees",
+  "name": "Simulated trees in parks and squares",
+  "provider": "Living Trelew (its own calculation rule)",
+  "category": "map",
+  "docs": "https://wiki.openstreetmap.org/wiki/Key:leisure",
+  "endpoint": "cities/trelew/bake/green.py",
+  "dataType": "Points computed inside OpenStreetMap polygons of squares, gardens, parks and woods",
+  "coverage": "Only polygons that already show 10 or more trees per plantable hectare, or those marked in bake/exceptions.json",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not applicable",
+  "updateFrequency": "on every bake, with the same result",
+  "observedLatency": null,
+  "license": "Polygons from OpenStreetMap, © its contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+  "class": "simulated",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-22",
+   "result": "Generated with a fixed seed: baking again gives the same positions."
+  },
+  "limitations": "These trees are simulated: their position does not come from any data. They fill up to 100 trees per plantable hectare, at least 8 m from other trees; the minimum, the cap and the distance are our own choice, not a survey."
+ }
+]

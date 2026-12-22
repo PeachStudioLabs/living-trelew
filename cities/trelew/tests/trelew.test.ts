@@ -61,15 +61,15 @@ describe('Escenario 5: casi no hay edificios', () => {
 });
 
 describe('Escenario 8: no se sube nada indebido', () => {
-  it('cities/trelew solo tiene city.json, bake.json y tests', () => {
-    expect(readdirSync(CITY_DIR).sort()).toEqual(['bake.json', 'city.json', 'tests']);
+  it('cities/trelew solo tiene city.json, bake.json, la receta propia, su registro y tests', () => {
+    expect(readdirSync(CITY_DIR).sort()).toEqual(['bake', 'bake.json', 'bake.sh', 'city.json', 'registry', 'tests']);
   });
   it('.gitignore deja fuera .env, mapas generados y descargas', () => {
     const ignored = read(join(ROOT, '.gitignore')).split('\n').map((l) => l.trim());
     for (const p of ['.env', '.geo/', 'web/public/', 'data/']) expect(ignored).toContain(p);
   });
   it('los archivos de la ciudad no contienen claves ni tokens', () => {
-    const files = [join(CITY_DIR, 'city.json'), join(CITY_DIR, 'bake.json')];
+    const files = ['city.json', 'bake.json', 'bake.sh', 'bake/canopy.py', 'bake/green.py', 'bake/exceptions.json', 'registry/map.json'].map((f) => join(CITY_DIR, f));
     const secret = /(api[_-]?key|secret|passw(or)?d|token)\s*["']?\s*[:=]|-----BEGIN|AKIA[0-9A-Z]{16}/i;
     for (const f of files) expect(read(f), f).not.toMatch(secret);
   });
