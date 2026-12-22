@@ -1,0 +1,23 @@
+#!/bin/sh
+# Receta de Trelew: la mundial (tools/bake/world.sh) más árboles leídos de un mapa abierto de altura de copas
+# y árboles estimados en plazas y parques.
+# Se corre con `CITY=trelew npm run bake`. world.sh reutiliza los datos intermedios que ya existen: acá se
+# preparan, se completan los árboles y se le entrega el resto.
+set -e
+: "${ROOT:?run this with: npm run bake}"; cd "$ROOT"; B=tools/bake; C=cities/$CITY
+mkdir -p "$G/osm" "$G/overture"
+V=$ROOT/.geo/venv-world
+[ -x "$V/bin/python" ] || { uv venv -q --python 3.12 "$V"; uv pip install -q --python "$V/bin/python" -r $B/requirements.txt; }
+PY=$V/bin/python
+
+if [ ! -s "$G/osm/region.osm.pbf" ]; then
+  OSM=$("$PY" -c "import json; print(json.load(open('$C/bake.json'))['osm'])")
+  echo "downloading $OSM"; curl -fSL --retry 3 -o "$G/osm/region.osm.pbf.part" "$OSM"
+  mv "$G/osm/region.osm.pbf.part" "$G/osm/region.osm.pbf"
+fi
+[ -s "$G/overture/water.parquet" ] || "$PY" $B/fetch_overture.py "$G/overture"
+# layers.osm.pkl queda como salió de OpenStreetMap; layers.pkl se rehace siempre desde él, así repetir no duplica
+[ -s "$G/osm/layers.osm.pkl" ] || "$PY" $B/osm_extract.py "$G/osm/region.osm.pbf" "$G/osm/layers.osm.pkl"
+"$PY" "$C/bake/canopy.py" "$G"
+
+exec sh tools/bake/world.sh
