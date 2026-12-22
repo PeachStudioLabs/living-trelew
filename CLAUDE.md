@@ -25,6 +25,14 @@ TypeScript, Three.js, Vite, Vitest y Node 22.12 o superior. Python con `uv` solo
 
 Generar el mapa descarga datos de internet y pide unos 4 GB de memoria y 2 GB de disco.
 
+## Checks
+Al ser un fork público, los checks son los del proyecto original: `npm run typecheck`, `npm test` y `npm run build` con `CITY=boston`, `CITY=seattle` y `CITY=trelew`, más su CI.
+
+- No se agregan scripts, dependencias ni CI propios: cambian archivos del original y darían conflictos.
+- Con un mapa ya generado, los tests de las otras ciudades se corren con `TILES_DIR` apuntando a una carpeta vacía.
+- La búsqueda de claves se corre con una herramienta instalada fuera del repo.
+- El diff, el mensaje de commit y el texto del PR no incluyen información privada.
+
 ## Convenciones
 - **No se toca el motor** (`server/`, `shared/`, `web/src/`, `tools/`) sin acordarlo antes en una spec. Así se traen las mejoras del original sin conflictos.
 - La guía de referencia es `docs/NEW_CITY.md`.
