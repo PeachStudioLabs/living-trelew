@@ -1,13 +1,13 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con el ajuste del 2026-12-23)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los dos ajustes del 2026-12-23)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
 | 1 | Comparar con las imágenes de referencia y sumar árboles | mergeado (PR #3) |
 | 2 | Edificios que sobran, canchas y cementerio | mergeado (PR #4) |
-| 3 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | en PR |
-| 4 | Salón San David con forma propia (empieza mostrando el contorno) | pendiente |
+| 3 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | mergeado (PR #5) |
+| 4 | Salón San David con forma propia | en PR |
 | 5 | Capilla Tabernacl y Municipalidad con forma propia | pendiente |
 | 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | pendiente |
 | 7 | Banco de la Nación con forma propia | pendiente |
@@ -19,9 +19,9 @@
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 4 (Salón San David) cuando se mergee el PR del tramo 3. Empieza mostrando el contorno a la persona responsable; si no alcanza para el frente, se para.
+**Siguiente paso:** tramo 5 (Capilla Tabernacl y Municipalidad) cuando se mergee el PR del tramo 4.
 
-**Capturas:** los tramos 2 a 10 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 y 3 están aprobadas.
+**Capturas:** los tramos 2 a 10 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 4 están aprobadas.
 
 **Tramo 2, decisiones de la persona responsable:** el 2026-12-22 no aprobó cerrarlo sin código, y se rehízo con el alcance nuevo. El 2026-12-23 aprobó las capturas y confirmó que la construcción de 40 m² en la esquina de la cancha noroeste existe: se queda. **Corregido el mismo día, con las capturas del tramo 3: no existe y se quita.**
 
@@ -33,13 +33,161 @@
 
 **Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración.
 
-**Vuelta de checks:** 4 (tramo 3, checks ok, corridos después de la corrección extra del test)
+**Vuelta de checks:** 2 (tramo 4, ok, con la búsqueda de claves hecha; se repite antes del commit)
 
-**Vuelta de revisión:** 4 (tramo 3, aprobado; corrección extra autorizada por la persona responsable, fuera del límite de 3)
+**Vuelta de revisión:** 2 (tramo 4, aprobado). El tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 4 de la etapa 1, vuelta 2 (2026-12-23)
+Decisión: **aprobado**. La persona responsable aprobó el 2026-12-23 las capturas, los valores estimados y los puntos a decidir: pared de Belgrano lisa, frente sin luces de noche, rectángulos oscuros del cuerpo de atrás (se quitan en el tramo 5) y contraste de la ficha como incumplimiento conocido. Código, UI y UX aprobaron sin bloqueantes; Seguridad vale de la vuelta 1, porque no cambiaron las descargas, las fuentes ni las licencias. Los cuatro bloqueantes de la vuelta 1 están resueltos. Ninguno descartado en ninguna vuelta.
+
+**Contraste de la ficha, para decidir con las capturas.** UI midió 3,2:1 a 3,5:1 en el texto chico de la ficha, donde está la frase nueva "Some buildings are simplified models..."; AA pide 4,5:1. UI no lo marcó bloqueante y no vuelve al Builder: el color es del motor (`web/src/style.css`), ese párrafo ya se veía así y la spec deja los componentes del motor sin cambios. La información sobre el salón también está en "About", que sí cumple. Queda como incumplimiento conocido. Alternativa: quitar la frase de la ficha; el resto del párrafo seguiría con el mismo contraste.
+
+**Si se piden cambios sobre las capturas:** el tramo se reabre como vuelta 3, con bake, capturas y checks nuevos, y entran también las sugerencias de esta vuelta anotadas en "Pendientes".
+
+**Ruta:** `PR`, 10 archivos, en el límite. Sin cambios en el motor, dependencias ni variables de entorno.
+
+**Antes del commit**
+- [x] La persona responsable aprueba las capturas y los valores estimados, y autoriza commit, push y PR.
+- [x] Repetir la búsqueda de claves, porque `ESTADO.md` cambió después de los checks, y revisar el diff completo.
+- [x] Agregar los 10 archivos por nombre; `revisiones/` no entra.
+
+## Checks del tramo 4 de la etapa 1, vuelta 2 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`:
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 122 de 122, ninguno saltado, con el mapa generado (`web/public/city/`, tiles escritos a las 16:43, después del último cambio de `bake/models.py` a las 16:43).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres. `dist/` quedó con la build de trelew.
+
+**Claves con Betterleaks 2.0.3** (instalado fuera del repo, según `CLAUDE.md`): sobre una copia de los 10 archivos del tramo (8 modificados, `bake/models.py` y `bake/models.json` sin seguimiento), fuera del repo: sin hallazgos. Antes se comprobó que detecta una clave sintética de prueba. Repetir antes del commit, porque cambian archivos.
+
+Revisión manual adicional: en las líneas agregadas de los 10 archivos no hay palabras `password`, `pass`, `secret`, `token`, `api key` ni `bearer`. Las únicas URL son las de licencias. Sin `.env` en el diff; `.env` está en `.gitignore`. Los archivos nuevos no leen variables de entorno ni hacen descargas.
+
+Verificado sin hallazgos:
+- Cobertura: escenarios 20, 22, 26, 27, 28, 33 y 36 con test (describe o título con su número). Escenario 32: revisión manual.
+- Ruta: 10 archivos, en el límite; ningún archivo de la lista de riesgo nuevo. Se mantiene `PR`.
+- Propuesta de commit: `Nuevo: Salón San David con forma propia en el mapa de Trelew`, 61 caracteres, tipo válido.
+
+Avisos:
+- Tests existentes modificados: `cities/trelew/tests/reconocible.test.ts` con 12 líneas quitadas y 327 agregadas (escenarios 22 y 20, más comentarios); `cities/trelew/tests/trelew.test.ts` con 1 línea cambiada: la lista de archivos del escenario 8 suma `bake/models.py` y `bake/models.json`. La spec no lista el 8 entre los escenarios del tramo. Lo decide el revisor de Código.
+- `revisiones/` (cinco notas de revisión del tramo 4) está sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+- Tramo en el límite de 10 archivos.
+
+## Correcciones del tramo 4 de la etapa 1, vuelta 2 (2026-12-23)
+Los siete hallazgos de la revisión de la vuelta 1 están corregidos.
+
+1. Paredes lisas: `v` pasa de 10 a 11,25 en `bake/models.py`. Las franjas y el punteado del muro central ya no se ven en las capturas. Test nuevo (escenario 26), que lee del sombreado del motor el piso y el alto de ventana.
+2. El test del escenario 26 sobre el mapa identifica los vértices del modelo por su byte de color (descontando otros edificios con el mismo), sin usar la distancia que comprueba. Probado con un vértice movido fuera: falla con 3,2 m.
+3. El test del escenario 33 comprueba que no quedan geometría ni registros de los tres bloques reemplazados. Probado devolviendo los bloques viejos a una copia del mapa: falla.
+4. Quitados `pitches` y `far`.
+5. `text.buildingRest`: la ficha dice que algunos edificios son modelos con forma y alturas estimadas.
+6. "About": frase del salón más simple, con las mismas fuentes y licencias, y dice cuáles son las tres canchas con líneas.
+7. Se borran las carpetas temporales y se corrigió el comentario de `drawnHits`.
+
+**Además, encontrado en las capturas nuevas y corregido** (es parte del hallazgo 1: el lado de Belgrano de la torre no salía liso). El cuerpo de atrás tenía una astilla de ancho cero que subía hasta la esquina y levantaba una pared con ventanas en el mismo plano que la torre: se veía como una trama. Una línea en `outline()` y un test nuevo (escenario 36). Cambian 8 triángulos en cada nivel de detalle y las cajas de toque del cuerpo de atrás empiezan donde termina el frente.
+
+**Sin corregir, para que lo vean los revisores:** sobre las ventanas del cuerpo de atrás sigue la hilera de rectángulos oscuros (sugerencia 2 de UI).
+
+**Verificación:** typecheck ok; trelew 122 de 122 (ninguno saltado), seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks). Mismos 10 archivos; el motor y la spec no se tocaron en esta vuelta.
+
+**Capturas nuevas:** fuera del repo, pendientes de aprobación. Antes y después (`frente-detalle`, `esquina-detalle`, `cerca-frente`, `cerca-esquina`, `cerca-belgrano`, `media`, `planta`), más `despues-lejos`, `despues-noche-cerca-frente` y `despues-al-tocarlo`. Reemplazan a las de la vuelta 1; los encuadres cambian apenas.
+
+## Checks del tramo 4 de la etapa 1, vuelta 1 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, por cuenta propia, sin dar por buenos los resultados del Builder. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, y la regla ya está en `main`: no se agregan. La búsqueda de claves se corrió con Betterleaks 2.0.3, instalado fuera del repo.
+
+Verificado sin hallazgos:
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 120 de 120, ninguno saltado, con los tests del mapa generado (`web/public/city/`, generado el 2026-12-23 a las 16:25; no se versiona).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Sin `package.json` ni lock cambiados: no hizo falta `npm ci`.
+- Claves: Betterleaks 2.0.3 sobre una copia de los 10 archivos del tramo (8 modificados y `bake/models.py` y `bake/models.json` sin seguimiento), fuera del repo: sin hallazgos. Antes se comprobó que detecta una clave sintética de prueba. Búsqueda de `password`, `pass`, `secret`, `token` y `api key` en las líneas agregadas: sin valores escritos a mano. Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno ni descargas en el código agregado.
+- Menciones privadas en las líneas agregadas: ninguna de personas, clientes ni repos privados.
+- Alcance: 10 archivos, todos de la lista del tramo. Sin cambios en `server/`, `shared/`, `web/src/`, `tools/` ni `package.json`.
+- Cobertura: escenarios 5, 20, 22, 26, 27, 28, 33 y 36 con test con su número en el título. Los que necesitan el mapa generado corrieron con él, ninguno saltado. Revisión manual, sin cambios: escenario 32 y el parecido de los escenarios 26 y 30 con las fotos.
+- Ruta: 10 archivos, en el límite. Sin dependencias, variables de entorno ni formularios nuevos. Se mantiene `PR`.
+- Propuesta de commit: primera línea de 61 caracteres, tipo `Nuevo`.
+
+Avisos:
+- Tests existentes modificados, previstos en la spec (escenarios 5, 20 y 22): `cities/trelew/tests/reconocible.test.ts` con 9 líneas quitadas y 256 agregadas; `cities/trelew/tests/trelew.test.ts` con 1 línea cambiada. Lo decide el revisor de Código.
+- Al correr los tests de Trelew aparece en la salida `warning: g1 in exceptions.json is not confirmed: the building is kept`. No hace fallar nada: es el comportamiento del escenario 23 para una detección sin confirmar.
+- Resuelto: `ESTADO.md` mencionaba una ruta local de la sesión. Ya no figura.
+- Tramo en el límite de 10 archivos: cualquier archivo más cambia la ruta.
+
+## Revisión del tramo 4 de la etapa 1, vuelta 1 (2026-12-23)
+Decisión: **vuelve al Builder**. Cuatro bloqueantes, tres de Código y uno de UI, todos comprobados. Seguridad y UX aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (UI). `cities/trelew/bake/models.py:318`: con `v` = 10 m, el motor oscurece franjas verticales de piso a techo en las torres y el cuerpo central (`web/src/engine/buildings.ts:47`, sombra de antepecho). Usar un `v` que caiga fuera de esa sombra; UI propone `max(top + 1, 11.25)`. Sin tocar el motor. Hay que repetir el bake y las capturas; mirar en ellas si sigue la hilera oscura sobre las ventanas del cuerpo de atrás y el punteado del muro central.
+2. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:907` y `:929`: solo se juntan vértices a menos de 1,6 m del contorno y después se pide que ninguno pase de 1,5 m, así que el test no ve un vértice más lejano. Identificar los vértices del modelo sin usar esa misma distancia.
+3. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:920`: el título dice "sin bloques superpuestos" y no se comprueba. Sumar la comprobación sobre el mapa generado: ni geometría ni registros de los tres bloques reemplazados (la pide el escenario 33).
+4. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:872` y `:885`: `pitches` se importa y `far` se calcula sin que nadie los use en ese script. Quitarlos.
+5. Sugerencia (UX). `cities/trelew/city.json`: sumar `text.buildingRest`, que reemplaza el texto de la ficha sin tocar el motor, para decir que algunos edificios son modelos con forma estimada. Mantener lo que ya dice de las fuentes y las alturas: vale para todos los edificios.
+6. Sugerencia (UX). `cities/trelew/city.json:47`: decir más simple la última frase del salón, sin perder fuentes ni licencias. De paso, el pendiente de este tramo: decir en `:46` cuáles son las tres canchas con líneas.
+7. Sugerencia (Código). `cities/trelew/tests/reconocible.test.ts:761` y `:796`: borrar las carpetas temporales `OUT` y `again`. De paso, el pendiente de este tramo: la `again` de `:561` y el comentario de `drawnHits`.
+
+**Revisores de la vuelta 2:** Código, UI y UX. Seguridad no vuelve a correr, salvo que cambien las descargas, las fuentes o las licencias.
+
+**Capturas:** las actuales muestran las franjas de la corrección 1; las que se aprueban son las nuevas. Si la persona responsable responde antes sobre la forma o los valores, sus cambios entran en esta misma vuelta. Conviene que mire también el frente sin ventanas encendidas de noche.
+
+**Ruta:** `PR`, 10 archivos, en el límite. Las correcciones no suman archivos. Sin cambios en el motor, dependencias ni variables de entorno.
+
+## Tramo 4 de la etapa 1: Salón San David (2026-12-23, rama `nuevo/salon-san-david`)
+Paso propio nuevo, `bake/models.py`, después de `world.sh` y de `pitches.py`; los valores estimados, con su origen, están en `bake/models.json`. No se toca el motor, no hay dependencias, variables ni descargas nuevas.
+
+**Contorno recalculado con las coordenadas originales (escenario 36): cumple.** Frente de 19,15 m (envolvente de las detecciones: 14,96 x 8,73 m), 974 m2 en total. No pisa calzadas, veredas, la torre ni otros edificios; si no se cumpliera, el bake se detiene.
+
+**Qué cambia en el mapa** (Overture 2026-12-16.0, contra el mapa anterior a este tramo)
+- Se reemplazan las dos detecciones de la esquina y el bloque de atrás (way 1553208790), en los tres niveles de detalle (`b`, `m` y `l`).
+- Se quita la detección de 17 m2 (`ff2d1129-0eca-4e32-9f34-dfa65b34de28`), confirmada como inexistente: `falseBuildings` pasa de 5 a 6.
+- Comparado tile por tile: fuera del tile del salón (`0_-1`) la geometría de edificios es la misma; suelo, árboles y `f` son idénticos. En los demás `l` solo cambia el orden, como entre dos bakes.
+- Todos los tiles: 7.832.331 a 7.844.743 bytes.
+- Repetir el bake da los mismos tiles `b`, `m`, `g`, `f` y `t`, y los mismos triángulos en `l`.
+
+**Valores para confirmar sobre las capturas** (además de los de la tabla "Qué se verá" de la spec)
+- "Cuerpo de atrás 7 m" se tomó como la cumbrera, con alero de 5 m.
+- Mástiles hasta 14 m: la spec no daba su altura. La ficha al tocarlo muestra 12 m en las torres (11,5 redondeado), sin contar el mástil.
+- Cuerpo central: muros de 8 m, cumbrera de 9,6 m, bloque del remate de 10,2 m con dos puntas de 10,5 m.
+- Medidas y alturas de puertas, ventanas y ventanal: estimadas a ojo, hoy escritas en `bake/models.py` y no en `models.json`.
+- El cuerpo de atrás conserva una fila de ventanas del motor; el frente y las torres solo tienen las aberturas del modelo. El lado de Belgrano de la torre queda liso.
+
+**Archivos (10, en el límite de la ruta):** nuevos `cities/trelew/bake/models.py` y `bake/models.json`; cambiados `bake.sh`, `bake/exceptions.json`, `registry/map.json`, `city.json` y los dos tests de `cities/trelew/`; más la spec y `ESTADO.md`. En la spec se corrigió además el texto del escenario 22.
+
+**Tests nuevos** (`reconocible.test.ts`): escenarios 26, 27, 28, 33 y 36, con datos inventados y sobre el mapa generado. Se actualizaron a seis los dos tests del escenario 22, como pide la spec, y la rama se sumó a la lista del escenario 20.
+
+**Verificación:** typecheck ok; trelew 120 de 120 en total (ninguno saltado), seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+### Capturas (escenario 32): pendientes de aprobación
+Fuera del repo. `antes-*` y `despues-*`: `frente-detalle` y `esquina-detalle` (más cerca de lo que deja el zoom, para ver la forma), `cerca-frente`, `cerca-esquina`, `cerca-belgrano`, `media` y `planta`; además `despues-lejos`, `despues-noche-cerca-frente` y `despues-al-tocarlo`. Dibujo por software, calidad alta, 15 de enero, 13:00 y 22:00.
+
+### Revisiones manuales pendientes
+- Escenario 32: la persona responsable aprueba las capturas de la vuelta 2 y confirma los valores estimados. No hay commit antes.
+- Parecido con la foto (escenario 26).
+- Las manchas cuadradas de los techos casi planos son el detalle que el motor dibuja en cualquier techo de la ciudad.
+- De noche el salón no tiene ventanas encendidas en el frente ni en las torres, y es el único del entorno así: decidir si se acepta.
+- El lado de Belgrano de la torre de la esquina no tiene ninguna abertura: confirmar si es así o si lleva ventanas en arco como el frente.
+- Hilera de rectángulos oscuros sobre las ventanas del cuerpo de atrás, a lo largo de Belgrano (`despues-cerca-belgrano`): decidir si se acepta.
+- Contraste de la ficha, 3,2:1 a 3,5:1 (AA pide 4,5:1): ver "Revisión del tramo 4 de la etapa 1, vuelta 2".
+- Prueba en navegador, pendiente: tocar el salón en las torres, el centro y el cuerpo de atrás, y los dos edificios pegados, que no tienen que responder "Salón San David".
+- El texto nuevo de la ficha vale para todos los edificios de la ciudad. Mirarlo al tocar un edificio en 375 px.
+- "About" y "Data sources" con el texto y el registro nuevos, en 375, 768 y 1280 px, con texto al 200 % y solo con teclado: no se miraron.
+- Salón en 375 px con gestos táctiles y en un equipo con tarjeta gráfica.
+- Bloqueantes descartados: ninguno.
+- La consola muestra respuestas 404 y 502 de los datos en vivo (se capturó sin el servidor, solo con Vite).
+
+## Propuesta de commit (etapa 1, tramo 4)
+```
+Nuevo: Salón San David con forma propia en el mapa de Trelew
+
+Por qué: el salón se veía como tres bloques sueltos y no se reconocía. Ahora llega a la esquina, con sus dos torres, el remate y el cuerpo de atrás; formas y alturas estimadas a partir de fotos y conocimiento local. Se quita una detección de 17 m2 que no existe. La ficha y "About" avisan qué es estimado.
+Zonas: cities/trelew/ (bake.sh, bake/models.py, bake/models.json, bake/exceptions.json, registry/, city.json, tests/), specs/ (ajuste del tramo 4) y ESTADO.md. No se toca el motor.
+Cómo se probó: tests del contorno, del modelo y del mapa generado; comparación de tiles; capturas de antes y después; typecheck, tests y build en trelew, seattle y boston.
+```
 
 ## Tramo 3 de la etapa 1: líneas y arcos de las canchas (2026-12-23, rama `nuevo/lineas-de-canchas`)
 Paso propio nuevo, `bake/pitches.py`, después de `world.sh`; al final corre `codec.py`. No se toca el motor, no hay dependencias ni variables nuevas.
@@ -737,10 +885,13 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 ## Pendientes
 - Para repetir la comprobación de edificios del tramo 2: borrar antes `layers.osm.pkl` y las descargas de Overture en `.geo/trelew/`, porque la receta las reutiliza, y pasar `building.parquet` de longitud y latitud a metros locales, como hace `tools/bake/bake.py` (líneas 394-397). Sin esa conversión, los 1.248 edificios darían como faltantes.
 - Tramo 5, descargas de `cities/trelew/bake.sh` y `bake/canopy.py` (no van en el 3 para no llevarlo al límite de archivos): tiempo de espera, abrir las teselas solo como GeoTIFF (`driver='GTiff'`) y comprobar su sha256.
-- Tramo 4: antes de reutilizar `_box` de `bake/pitches.py` en los modelos, corregir sus tapas, que quedan con las normales hacia adentro. En los arcos no se ven huecos, porque el material se dibuja de los dos lados.
-- Tramo 4, si toca estos archivos: leer de `exceptions.json` los identificadores que `bake/pitches.py` copia a mano; aclarar en el comentario de `plan()` que solo esquiva calles a los costados, no en los extremos; decir en "About" cuáles son las tres canchas con líneas; y en `reconocible.test.ts`, borrar la carpeta temporal `again` y corregir el comentario de `drawnHits`.
+- Sin tramo asignado (el 4 no toca `bake/pitches.py`, para no pasar de 10 archivos): antes de reutilizar `_box` de ese archivo, corregir sus tapas, que quedan con las normales hacia adentro. En los arcos no se ven huecos, porque el material se dibuja de los dos lados.
+- Sin tramo asignado, por lo mismo: leer de `exceptions.json` los identificadores que `bake/pitches.py` copia a mano; aclarar en el comentario de `plan()` que solo esquiva calles a los costados, no en los extremos.
+- Tramo 5, en `bake/models.py`, antes de sumar modelos: elegir el lado del bloque de atrás por metros y no por cantidad de vértices (`:78`); recibir `spec` en `outline()` en lugar de leerlo por dentro (`:84`); explicar los márgenes 0,3 y 2,7; pasar las medidas de las aberturas a `models.json`.
+- Tramo 5, del Salón San David: si las capturas se aprueban con ellos, quitar los rectángulos oscuros del cuerpo de atrás (partir el muro a los 4 m y dejar lisa la parte de arriba, `v` = 11,25). En `city.json`, decir "near Juan Manuel de Rosas street" y nombrar el salón como ejemplo en `text.buildingRest`. En `reconocible.test.ts:975`, el título "llega hasta el frente" promete más de lo que comprueba.
+- Sin tramo asignado: el salón muestra alturas distintas en la ficha según dónde se toque (12, 11 y 7 m), y el buscador no lo encuentra por su nombre.
+- Motor, sin tocar por ahora: la ficha de un edificio solo se abre con clic o toque, no con teclado; y su texto chico (`--faint`), con la frase sobre los modelos simplificados que sumó el tramo 4, tiene contraste 3,2:1 a 3,5:1, pide 4,5:1 (AA).
 - Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Falta ver la causa.
-- Tramo 4: leer de Overture los identificadores completos de las dos detecciones de la esquina del Salón San David (empiezan por `45df` y `39e4`).
 - Para completar en OpenStreetMap: el edificio de la esquina del Salón San David, que no figura.
 - Tramo 13: valorar una etiqueta o vista guardada del cementerio, que hoy no muestra su nombre.
 - Tramo 13: al sumar la fuente de árboles a `text.credits` con enlace, sacar la URL larga de `text.more`. De paso, decir en palabras simples lo de "The map engine", nombrar también cementerios y campos de golf, y contar en `text.form` que hay árboles simulados.

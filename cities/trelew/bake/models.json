@@ -1,0 +1,22 @@
+{
+  "salon": {
+    "name": "Salón San David",
+    "confirmed": "2026-12-23, persona responsable",
+    "detections": ["45dff6b5-a961-4e94-8f2b-00f66e3b9eba", "39e42970-4311-43c1-bcb9-ce0073373a4e"],
+    "backWay": 1553208790,
+    "towerWay": 841980685,
+    "front": { "expected": 19.2, "tolerance": 0.5 },
+    "values": {
+      "towerWidth": { "value": 5, "origin": "photo", "estimated": true },
+      "towerWall": { "value": 9, "origin": "photo", "estimated": true },
+      "towerPoint": { "value": 11.5, "origin": "photo", "estimated": true },
+      "mast": { "value": 14, "origin": "photo", "estimated": true },
+      "centreWall": { "value": 8, "origin": "photo", "estimated": true },
+      "centreRidge": { "value": 9.6, "origin": "photo", "estimated": true },
+      "gableBlock": { "value": 10.2, "origin": "photo", "estimated": true },
+      "gableTop": { "value": 10.5, "origin": "photo", "estimated": true },
+      "rearEave": { "value": 5, "origin": "local knowledge", "estimated": true },
+      "rearRidge": { "value": 7, "origin": "local knowledge", "estimated": true }
+    }
+  }
+}

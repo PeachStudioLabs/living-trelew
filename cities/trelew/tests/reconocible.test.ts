@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2) y líneas y arcos de las canchas (tramo 3).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3) y Salón San David (tramo 4).
 // Los escenarios 1, 3, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
@@ -263,9 +263,9 @@ def left(): return duckdb.connect().execute(f"select id, height from '{G}/overtu
 const inFixture = (script: string) => python(`${fixture}\n${script}`);
 
 describe('Escenario 22: solo se quita lo confirmado', () => {
-  it('exceptions.json lista los cinco edificios falsos, con identificador, motivo y confirmación', () => {
+  it('exceptions.json lista los seis edificios falsos, con identificador, motivo y confirmación', () => {
     const list: { id: string; reason: string; confirmed: string }[] = JSON.parse(read(join(CITY_DIR, 'bake', 'exceptions.json'))).falseBuildings;
-    expect(list.map((e) => e.id.slice(0, 8)).sort()).toEqual(['10a6f69a', '27d0c4ea', '5240c007', '6b9e37ec', '722b0ac2']);
+    expect(list.map((e) => e.id.slice(0, 8)).sort()).toEqual(['10a6f69a', '27d0c4ea', '5240c007', '6b9e37ec', '722b0ac2', 'ff2d1129']);
     for (const e of list) expect(Boolean(e.reason && e.confirmed), e.id).toBe(true);
   });
 
@@ -399,9 +399,9 @@ print(json.dumps({
   let cached: ReturnType<typeof facts>;
   const data = () => (cached ??= facts());
 
-  it('Escenario 22: el total de edificios baja en cinco y ninguno de los cinco tiene techo dibujado', () => {
+  it('Escenario 22: el total de edificios baja en seis y ninguno de los seis tiene techo dibujado', () => {
     expect(data().gone).toEqual(data().listed);
-    expect(data().gone).toHaveLength(5);
+    expect(data().gone).toHaveLength(6);
     expect(data().new).toBe(0);
     expect(drawnHits(data().removed_points, () => false).roofs).toBe(0);
   });
@@ -471,10 +471,11 @@ type Pt = [number, number, number];
 type Sec = ReturnType<typeof decodeTile>['s'];
 type Tiles = () => Iterable<{ tile: Sec; x: number; y: number }>;
 
-function tileAt(file: string) {
+function decoded(file: string) {
   const z = gunzipSync(readFileSync(file));
-  return decodeTile(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer).s;
+  return decodeTile(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer);
 }
+const tileAt = (file: string) => decoded(file).s;
 
 // Altura dibujada más alta en cada punto, entre los triángulos que pasan `keep`; NaN donde no hay ninguno.
 function heights(points: Pt[], source: Tiles, part: 'b' | 'o' | '', keep: (mat: number) => boolean) {
@@ -560,7 +561,9 @@ import shutil
 again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
 pitches.draw(OUT, [surface], []); pitches.draw(again, [surface], [])
 read = lambda d, k: open(d + '/' + k + '/0_0.bin.gz', 'rb').read()
-print(json.dumps([OUT, all(read(OUT, k) == read(again, k) for k in 'gb')]))
+same = all(read(OUT, k) == read(again, k) for k in 'gb')
+shutil.rmtree(again)
+print(json.dumps([OUT, same]))
 `);
     try {
       expect(same).toBe(true);
@@ -686,11 +689,321 @@ print(json.dumps({'pitches': out, 'bounds': [list(s.bounds) for s in surfaces], 
   });
 });
 
+// El Salón San David inventado con las medidas de los datos: las dos detecciones, el bloque de atrás y la torre vecina.
+const salonFixture = `
+import json, numpy as np, shapely, models
+def turned(w, e, s, n):
+    u = np.array((0.914, 0.406)); v = np.array((-0.406, 0.914))
+    return shapely.Polygon([u * a + v * b for a, b in ((w, s), (e, s), (e, n), (w, n))])
+detections = [turned(0, 9.8, 0, 8.7), turned(9.8, 15, 0, 8.7)]
+F = np.array((0.914, 0.406)); V = np.array((-0.406, 0.914))
+# la fachada oeste del bloque de atrás pasa 4,2 m más al oeste que las detecciones
+at = lambda a, b: tuple(F * a + V * b)
+back = shapely.Polygon([at(-4.2, -7), at(3, -6), at(14, -4), at(15.3, -40), at(-4.1, -42)])
+spec = models.load()['salon']
+`;
+
+describe('Escenario 36: el Salón San David llega a la esquina', () => {
+  it.skipIf(!existsSync(PY))('el frente mide 19,2 m, termina en la recta de la fachada oeste y se une al cuerpo de atrás', () => {
+    const out = python(`${salonFixture}
+p = models.outline(detections, back)
+west = shapely.LineString([at(-4.2, -7), at(-4.1, -42)])
+a, b = np.array(west.coords)
+off = lambda q: abs((b - a)[0] * (q - a)[1] - (b - a)[1] * (q - a)[0]) / np.linalg.norm(b - a)
+print(json.dumps({'front': float(np.linalg.norm(p['ne'] - p['nw'])), 'off': float(off(p['nw'])), 'parts': len(shapely.get_parts(p['whole'])),
+  'holes': len(p['whole'].interiors), 'gap': p['front'].distance(p['rear']), 'covers': p['whole'].buffer(0.01).covers(back),
+  'tower': [models.width(p['west'], p), models.depth(p['west'], p)]}))
+`);
+    expect(out.front).toBeCloseTo(19.2, 0);
+    expect(out.off).toBeLessThan(0.01);
+    expect(out).toMatchObject({ parts: 1, holes: 0, gap: 0, covers: true });
+    expect(out.tower[0]).toBeCloseTo(5, 1);
+    expect(out.tower[1]).toBeGreaterThan(out.tower[0]);
+  });
+
+  it.skipIf(!existsSync(PY))('si el frente no mide lo previsto o el contorno pisa algo, el bake se detiene y nombra el salón', () => {
+    const out = python(`${salonFixture}
+def error(run):
+    try: run(); return 'ok'
+    except SystemExit as e: return str(e)
+p = models.outline(detections, back)
+far = shapely.Polygon([at(-9, -7), at(3, -6), at(14, -4), at(15.3, -40), at(-9, -42)])
+c = p['whole'].centroid
+print(json.dumps([error(lambda: models.check(p, spec, {})), error(lambda: models.check(models.outline(detections, far), spec, {})),
+  error(lambda: models.check(p, spec, {'a street or sidewalk': [c.buffer(1)]})), error(lambda: models.check(p, spec, {'the tower': [c.buffer(1)]}))]))
+`);
+    expect(out[0]).toBe('ok');
+    expect(out[1]).toMatch(/Salón San David.*front/);
+    expect(out[2]).toMatch(/Salón San David.*street or sidewalk/);
+    expect(out[3]).toMatch(/Salón San David.*tower/);
+  });
+});
+
+describe('Escenario 27: el edificio no se encuentra', () => {
+  it.skipIf(!existsSync(PY))('si falta un identificador o aparece más de una vez, el bake se detiene y no lo coloca', () => {
+    const out = python(`${salonFixture}
+def error(*args):
+    try: models.find(*args); return 'ok'
+    except SystemExit as e: return str(e)
+d = spec['detections']
+rows = {d[0]: ('Google Open Buildings', detections[0]), d[1]: ('Google Open Buildings', detections[1]), 'b': ('OpenStreetMap', back)}
+ways = {spec['backWay']: back, spec['towerWay']: turned(16, 36, 0, 15)}
+rows['t'] = ('OpenStreetMap', ways[spec['towerWay']])
+print(json.dumps([error(spec, rows, ways), error(spec, {k: v for k, v in rows.items() if k != d[0]}, ways),
+  error(spec, rows, {spec['towerWay']: ways[spec['towerWay']]}), error(spec, {**rows, 'again': rows['b']}, ways)]))
+`);
+    expect(out[0]).toBe('ok');
+    for (const message of out.slice(1)) expect(message).toMatch(/Salón San David/);
+  });
+});
+
+// Un tile inventado con el formato del motor: el bloque a reemplazar, un vecino a 0,5 m y el suelo plano.
+const tileFixture = `${salonFixture}
+import os, tempfile, codec, models, pitches
+OUT = tempfile.mkdtemp()
+for k in 'gbml': os.makedirs(OUT + '/' + k)
+def block(poly, h, rb):
+    v = np.array([[x, n, z] for x, n in list(poly.exterior.coords)[:-1] for z in (0, h)])
+    k = len(v) // 2
+    t = [i for j in range(k) for i in (2 * j, 2 * ((j + 1) % k), 2 * j + 1, 2 * ((j + 1) % k), 2 * ((j + 1) % k) + 1, 2 * j + 1)]
+    return v, np.array(t), rb, h
+def tile(path, blocks, size, names, info):
+    p, a, i, count = [], [], [], 0
+    for v, t, rb, h in blocks:
+        p.append(np.column_stack([np.round((v[:, 0] - size / 2) * 16), v[:, 2] * 16, np.round(-(v[:, 1] - size / 2) * 16), v[:, 2] * 8]).astype('i2'))
+        a.append(np.tile(np.array((3, rb, h, 0), 'u1'), (len(v), 1))); i.append(t + count); count += len(v)
+    secs = {'p': np.concatenate(p), 'a': np.concatenate(a), 'i': np.concatenate(i).astype('u2')}
+    if info is not None: secs['info'] = np.array(info, 'i2')
+    codec.write(path, {'names': names} if names else {}, secs)
+offset = np.array((300, 300))
+moved = lambda g: shapely.transform(g, lambda c: c + offset)
+detections = [moved(g) for g in detections]; back = moved(back)
+tower = moved(turned(15.5, 35, -2, 9))
+old = [block(g, 9, models.byte(g)) for g in [*detections, back]]
+neighbour = block(tower, 25, 200)
+record = lambda g, h, name: [*[round((v - 500) * 4) for v in g.bounds], 0, h * 4, name]
+tile(OUT + '/b/0_0.bin', [*old, neighbour], 1000, ['', 'San David'], [*[record(g, 9, 0) for g in [*detections, back]], record(tower, 25, 1)])
+tile(OUT + '/m/0_0.bin', [*old, neighbour], 1000, None, None)
+tile(OUT + '/l/0_0.bin', [old[2], neighbour], 4000, None, None)
+flat = np.array([[x, n] for x, n in ((0, 0), (1000, 0), (1000, 1000), (0, 1000))])
+bp = np.column_stack([(flat[:, 0] - 500) * 16, np.zeros(4), -(flat[:, 1] - 500) * 16, np.zeros(4)]).astype('i2')
+codec.write(OUT + '/g/0_0.bin', {}, {'bp': bp, 'ba': np.zeros((4, 4), 'u1'), 'bi': np.array((0, 1, 2, 0, 2, 3), 'u2')})
+json.dump({'tiles': {'g': [[0, 0]], 'b': [[0, 0]], 'm': [[0, 0]], 'l': [[0, 0]]}}, open(OUT + '/meta.json', 'w'))
+`;
+
+describe('Escenario 26: el modelo reemplaza al bloque', () => {
+  it.skipIf(!existsSync(PY))('quita los bloques, pone el modelo con su nombre y altura, no toca al vecino y repetir da lo mismo', () => {
+    const out = python(`${tileFixture}
+import shutil
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+plan = models.outline(detections, back)
+for d in (OUT, again): models.build(d, spec, plan, [*detections, back])
+read = lambda d, k: pitches.read_tile(d + '/' + k + '/0_0.bin')
+def kept(k, rb):
+    s = read(OUT, k)[1]
+    return int((s['a'][:, 1] == rb).sum())
+head, s = read(OUT, 'b')
+size = {'b': 1000, 'm': 1000, 'l': 4000}
+out, tops = {}, {}
+for k in 'bml':
+    q = read(OUT, k)[1]
+    mine = q['p'][q['a'][:, 1] == models.PAINT]
+    x, n = mine[:, 0] / 16 + size[k] / 2, -mine[:, 2] / 16 + size[k] / 2
+    far = shapely.distance(plan['whole'], shapely.points(x, n))
+    tops[k] = [float(mine[:, 1].max() / 16), float(far.max())]
+info = s['info'].reshape(-1, 7)
+same = all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bml')
+result = {'old': [kept(k, o[2]) for k in 'bml' for o in old], 'neighbour': [kept(k, 200) for k in 'bml'], 'tops': tops,
+  'names': [head['names'][r[6]] for r in info], 'towerInfo': record(tower, 25, 1) in info.tolist(),
+  'same': same}
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out.old).toEqual(Array(9).fill(0));
+    expect(out.neighbour).toEqual([8, 8, 8]);
+    for (const k of ['b', 'm', 'l']) expect(out.tops[k][1]).toBeLessThanOrEqual(1.5);
+    expect(out.tops.b[0]).toBeCloseTo(14, 0); // la punta de los mástiles
+    expect(out.tops.m[0]).toBeCloseTo(11.5, 0);
+    expect(out.names.filter((n: string) => n === 'Salón San David').length).toBeGreaterThan(0);
+    expect(out.names.filter((n: string) => n !== 'Salón San David')).toEqual(['San David']);
+    expect(out).toMatchObject({ towerInfo: true, same: true });
+  });
+
+  it.skipIf(!existsSync(PY))('las paredes lisas salen sin las sombras de ventana del motor', () => {
+    // una pared es lisa cuando todo el triángulo lleva la misma v; las del cuerpo de atrás, con ventanas, no
+    const walls: [number, number, number, number][] = python(`${tileFixture}
+import shutil
+models.build(OUT, spec, models.outline(detections, back), [*detections, back])
+found = set()
+for k in 'bml':
+    s = pitches.read_tile(OUT + '/' + k + '/0_0.bin')[1]
+    p, a = s['p'].astype(float), s['a']
+    for t in s['i'].reshape(-1, 3):
+        n = np.cross(p[t[1], :3] - p[t[0], :3], p[t[2], :3] - p[t[0], :3])
+        if a[t[0], 1] != models.PAINT or abs(n[1]) > 0.01 * np.linalg.norm(n) or len(set(p[t, 3])) > 1: continue
+        found.add((int(a[t[0], 0]), int(a[t[0], 3]), int(a[t[0], 2]), float(p[t[0], 3] / 8)))
+shutil.rmtree(OUT)
+print(json.dumps(sorted(found)))
+`);
+    // piso y alto de ventana de cada material, leídos del sombreado del motor
+    const shader = read(join(ROOT, 'web', 'src', 'engine', 'buildings.ts'));
+    const windows = (rule: string) => {
+      const [, fh, wfh] = shader.match(new RegExp(`${rule}\\)\\{[^}]*?fh=([\\d.]+);[^}]*?wfh=([\\d.]+)`))!;
+      return { fh: Number(fh), wfh: Number(wfh) };
+    };
+    const brick = walls.filter(([style]) => style === 1);
+    expect(brick.length).toBeGreaterThan(0);
+    for (const [style, tint, top, v] of walls.filter(([style]) => style !== 8)) {
+      const { fh, wfh } = windows(tint === 2 ? 'tint==2' : `st==${style}`);
+      const what = `material ${style}, tinte ${tint}, alto ${top}, v ${v}`;
+      expect(v, what).toBeGreaterThan(top - 0.5); // sin ventanas
+      expect((v / fh) % 1, what).toBeGreaterThanOrEqual(0.54 - wfh / 2); // sin la sombra bajo el antepecho
+    }
+  });
+});
+
+describe('Escenario 33: el Salón San David se ubica sin confundirlo con la torre', () => {
+  it('las dos detecciones y el way 1553208790 figuran por identificador y confirmados', () => {
+    const salon = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).salon;
+    expect(salon.detections.map((i: string) => i.slice(0, 8))).toEqual(['45dff6b5', '39e42970']);
+    expect([salon.backWay, salon.towerWay]).toEqual([1553208790, 841980685]);
+    expect(salon.name).toBe('Salón San David');
+    expect(salon.confirmed).toBeTruthy();
+  });
+
+  it('cada valor dice su origen y que es estimado', () => {
+    const values = Object.values(JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).salon.values) as { origin: string; estimated: boolean }[];
+    expect(values.length).toBeGreaterThan(5);
+    for (const v of values) expect([v.estimated, ['photo', 'local knowledge'].includes(v.origin)]).toEqual([true, true]);
+  });
+
+  it('bake.sh corre models.py después de world.sh y antes de codec.py', () => {
+    const src = read(RECIPE);
+    expect(src.indexOf('bake/models.py')).toBeGreaterThan(src.indexOf('sh tools/bake/world.sh'));
+    expect(src.indexOf('bake/models.py')).toBeLessThan(src.indexOf('$B/codec.py "$OUT"'));
+  });
+});
+
+describe('Escenario 28: lo estimado se dice estimado', () => {
+  it('registry/map.json tiene un registro "simulated" con contorno, fuentes, licencias y nombre por conocimiento local', () => {
+    const records = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json')));
+    const r = records.find((x: { id: string }) => x.id === 'modelled-buildings');
+    expect(r.class).toBe('simulated');
+    expect(r.limitations).toMatch(/heights, shapes and colours are estimated from photos and local knowledge/i);
+    expect(r.limitations).toMatch(/front[^.]*join[^.]*estimated/i);
+    expect(r.limitations).toMatch(/name[^.]*local knowledge/i);
+    expect(r.license).toContain('CC BY 4.0');
+    expect(r.license).toContain('ODbL');
+  });
+
+  it('"About" lo dice en inglés', () => {
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(about).toMatch(/Salón San David[^.]*heights, shape and colours are estimated from photos and local knowledge/);
+    expect(about).toMatch(/outline comes from OpenStreetMap, except[^.]*front[^.]*estimated/);
+  });
+});
+
+describe.skipIf(!baked)('Tramo 4 en el mapa generado', () => {
+  const G = join(ROOT, '.geo', 'trelew');
+  const facts = () => python(`
+import json, shapely, numpy as np, models
+spec = models.load()['salon']
+rows, ways = models.sources(${JSON.stringify(G)})
+detections, rear, _ = models.find(spec, rows, ways)
+plan = models.outline(detections, rear)
+replaced = [*detections, rear]
+# otros edificios cercanos a los que el motor dio el mismo byte de color que al modelo
+others = [g for _, g in rows.values() if models.byte(g) == models.PAINT and g.distance(plan['whole']) < 100
+          and not any(g.equals(r) for r in replaced)]
+# cada 1 m dentro de los tres bloques reemplazados, lejos del borde
+def every_metre(poly):
+    x0, n0, x1, n1 = poly.bounds
+    return [[float(x), float(n), 0] for x in np.arange(x0, x1, 1.0) for n in np.arange(n0, n1, 1.0) if poly.buffer(-0.5).contains(shapely.Point(x, n))]
+old = [{'byte': models.byte(g), 'bounds': list(g.bounds), 'ring': list(g.minimum_rotated_rectangle.buffer(0.3).exterior.coords)} for g in replaced]
+obstacles = models.obstacles(${JSON.stringify(G)}, ${JSON.stringify(tiles)}, spec, plan, rows, ways)
+whole = plan['whole']
+hit = {k: float(sum(whole.intersection(g).area for g in v)) for k, v in obstacles.items()}
+print(json.dumps({'ring': list(whole.exterior.coords), 'hit': hit, 'front': float(np.linalg.norm(plan['ne'] - plan['nw'])),
+  'inside': every_metre(whole), 'paint': models.PAINT, 'old': old,
+  # cuánto se mete el cuerpo de atrás al norte del fondo del frente, por donde van las torres
+  'spill': max(float((np.array(q) - plan['sw']) @ plan['v']) for q in plan['rear'].exterior.coords),
+  'others': [list(g.minimum_rotated_rectangle.buffer(2.7).exterior.coords) for g in others]}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+  // distancia de un punto a un contorno (0 si está adentro)
+  const outside = (x: number, n: number, ring: [number, number][] = data().ring) => {
+    let inside = false, near = Infinity;
+    for (let i = 0; i + 1 < ring.length; i++) {
+      const [[ax, an], [bx, bn]] = [ring[i], ring[i + 1]];
+      if ((an > n) !== (bn > n) && x < ((bx - ax) * (n - an)) / (bn - an) + ax) inside = !inside;
+      const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (n - an) * (bn - an)) / ((bx - ax) ** 2 + (bn - an) ** 2)));
+      near = Math.min(near, Math.hypot(x - ax - t * (bx - ax), n - an - t * (bn - an)));
+    }
+    return inside ? 0 : near;
+  };
+  // vértices dibujados a menos de 100 m del contorno, con su byte de color
+  function* drawn(kind: 'b' | 'm' | 'l') {
+    const size = kind === 'l' ? 4000 : 1000;
+    const [cx, cn] = data().ring[0];
+    for (const { tile, x: tx, y: ty } of each(kind)) {
+      for (let v = 0; v < tile.a.length / 4; v++) {
+        const x = tile.p[v * 4] / 16 + tx * size + size / 2, n = -tile.p[v * 4 + 2] / 16 + ty * size + size / 2;
+        if (Math.hypot(x - cx, n - cn) < 100) yield { x, n, z: tile.p[v * 4 + 1] / 16, byte: tile.a[v * 4 + 1] };
+      }
+    }
+  }
+  // vértices del modelo, por su byte de color (salvo los de otros edificios con el mismo), y registros del mapa
+  const salon = () => {
+    const vertices: [number, number, number][] = [], records: { name: string; height: number; box: number[] }[] = [];
+    for (const { x, n, z, byte } of drawn('b'))
+      if (byte === data().paint && data().others.every((ring: [number, number][]) => outside(x, n, ring) > 0)) vertices.push([x, n, z]);
+    for (const { tile, names, x: tx, y: ty } of each('b'))
+      for (let i = 0; i < tile.info.length; i += 7) {
+        const box = [0, 1, 2, 3].map((k) => tile.info[i + k] / 4 + (k % 2 ? ty : tx) * 1000 + 500);
+        records.push({ name: names[tile.info[i + 6]], height: (tile.info[i + 5] - tile.info[i + 4]) / 4, box });
+      }
+    return { vertices, records };
+  };
+
+  it('Escenario 36: el frente mide 19,2 m y el contorno no pisa calzadas, veredas, la torre ni otros edificios', () => {
+    expect(Math.abs(data().front - 19.2)).toBeLessThanOrEqual(0.5);
+    for (const [what, area] of Object.entries(data().hit)) expect(area, what).toBeLessThan(0.05);
+    expect(drawnHits(data().inside, (m) => m === 27 || (m >= 29 && m <= 32)).ground).toBe(0);
+  });
+
+  it('Escenario 36: el cuerpo de atrás llega hasta el frente y no levanta paredes sobre el lado de la torre', () => {
+    expect(data().spill).toBeLessThanOrEqual(0.01);
+  });
+
+  it('Escenario 33: aparece con su nombre, sin bloques superpuestos, y la torre conserva nombre y altura', () => {
+    const { records } = salon();
+    expect(records.filter((r) => r.name === 'Salón San David').length).toBeGreaterThan(1);
+    expect(records.filter((r) => r.name === 'San David').map((r) => r.height)).toEqual([25]);
+    // ni geometría ni registros de los tres bloques reemplazados
+    const old: { byte: number; bounds: number[]; ring: [number, number][] }[] = data().old;
+    for (const block of old) {
+      expect(block.byte).not.toBe(data().paint);
+      expect(records.filter((r) => r.box.every((v, k) => Math.abs(v - block.bounds[k]) <= 0.25))).toEqual([]);
+      for (const kind of ['b', 'm', 'l'] as const)
+        expect([...drawn(kind)].filter((v) => v.byte === block.byte && outside(v.x, v.n, block.ring) === 0), kind).toEqual([]);
+    }
+  });
+
+  it('Escenario 26: su punto más alto es el del mástil y ningún vértice sale más de 1,5 m del contorno', () => {
+    const { vertices } = salon();
+    const zs = vertices.map((v) => v[2]);
+    expect(Math.max(...vertices.map(([x, n]) => outside(x, n)))).toBeLessThanOrEqual(1.5);
+    // la base es la altura del suelo en el frente; los muros bajan hasta 4 m por debajo de ella
+    expect(Math.abs(Math.max(...zs) - Math.min(...zs) - 4 - 14)).toBeLessThanOrEqual(0.5);
+  });
+});
+
 describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !existsSync(join(ROOT, '.git')) || !branches.includes(git('branch', '--show-current')[0] ?? '');
   const changed = () => [...git('diff', '--name-only', git('merge-base', 'origin/main', 'HEAD')[0]), ...git('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
@@ -737,15 +1050,17 @@ function python(script: string) {
   return JSON.parse(execFileSync(PY, ['-B', '-c', script], { env: { ...process.env, CITY: 'trelew', PYTHONPATH: path }, encoding: 'utf8' }));
 }
 
-function* each(kind: 'b' | 'g' | 't') {
+function* each(kind: 'b' | 'm' | 'l' | 'g' | 't') {
   for (const f of readdirSync(join(tiles, kind)).filter((n) => n.endsWith('.gz'))) {
     const [x, y] = f.split('.')[0].split('_').map(Number);
-    yield { tile: tileAt(join(tiles, kind, f)), x, y };
+    const { s, head } = decoded(join(tiles, kind, f));
+    yield { tile: s, names: (head as { names?: string[] }).names ?? [], x, y };
   }
 }
 
 // Cuántos de los puntos quedan dentro de un triángulo dibujado: de un techo, de ciertos materiales del suelo o del agua.
-// Con `covered` anota además los puntos del suelo que tocan un triángulo, bordes incluidos: sirve para exigir cobertura total.
+// Con `covered` anota además los puntos que tocan un triángulo de `of` (suelo o techos), bordes incluidos: sirve para
+// exigir cobertura total.
 function drawnHits(points: [number, number, number][], material: (m: number) => boolean, covered?: Set<string>, of: 'roofs' | 'ground' = 'ground') {
   expect(points.length).toBeGreaterThan(0);
   const grid = new Map<string, [number, number][]>();
