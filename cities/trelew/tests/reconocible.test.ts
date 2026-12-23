@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4) y Capilla Tabernacl y Municipalidad (tramo 5).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5) y colores de techo (tramo 6).
 // Los escenarios 1, 3, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
@@ -1397,21 +1397,63 @@ print(json.dumps(out))
   });
 });
 
+// para mirar el diff (escenarios 20 y 29); sin .git no hay rama y esos tests se saltan
+const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+const branch = existsSync(join(ROOT, '.git')) ? git('branch', '--show-current').trim() : '';
+const base = () => git('merge-base', 'origin/main', 'HEAD').trim();
+const ROOF_BRANCH = 'mejora/colores-de-techo';
+
 describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
-  const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
-  const skip = !existsSync(join(ROOT, '.git')) || !branches.includes(git('branch', '--show-current')[0] ?? '');
-  const changed = () => [...git('diff', '--name-only', git('merge-base', 'origin/main', 'HEAD')[0]), ...git('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
+  const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const skip = !branches.includes(branch);
+  const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
-  it.skipIf(skip)('solo cambian archivos de cities/trelew, specs y ESTADO.md', () => {
-    expect(changed().filter((f) => !/^(cities\/trelew\/|specs\/|ESTADO\.md$)/.test(f))).toEqual([]);
+  it.skipIf(skip)('solo cambian archivos de cities/trelew, specs y ESTADO.md; en el tramo 6, además, buildings.ts', () => {
+    const extra = branch === ROOF_BRANCH ? ['web/src/engine/buildings.ts'] : [];
+    expect(changed().filter((f) => !extra.includes(f) && !/^(cities\/trelew\/|specs\/|ESTADO\.md$)/.test(f))).toEqual([]);
   });
   it.skipIf(skip)('no entran mapas generados, descargas, imágenes ni claves', () => {
     expect(changed().filter((f) => /\.(png|jpe?g|webp|pbf|tiff?|parquet|pkl|npy|gz|bin|env)$/i.test(f))).toEqual([]);
     const key = /-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}/;
     expect(changed().filter((f) => existsSync(join(ROOT, f)) && key.test(read(join(ROOT, f))))).toEqual([]);
+  });
+});
+
+describe('Escenario 29: tintes nuevos, mínimos y sin efecto en otras ciudades', () => {
+  const ENGINE = 'web/src/engine/buildings.ts';
+  const source = () => read(join(ROOT, ENGINE));
+
+  it('10, 11 y 12 pintan el techo de rojo, borravino y turquesa', () => {
+    const code = source().replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''); // una línea comentada no cuenta
+    const line = code.match(/if\(tint>=10&&tint<=12\) roof=tint==10\?vec3\(([^)]*)\):tint==11\?vec3\(([^)]*)\):vec3\(([^)]*)\);/);
+    expect(line).not.toBeNull();
+    // antes de la línea del tinte 9, esta pisaría el color
+    const white = code.indexOf('if(tint==9)');
+    expect(white).toBeGreaterThan(-1);
+    expect(line!.index).toBeGreaterThan(white);
+    const [red, maroon, turquoise] = line!.slice(1).map((c) => c.split(',').map(Number));
+    for (const [r, g, b] of [red, maroon]) expect(r).toBeGreaterThan(2 * Math.max(g, b));
+    expect(maroon[0]).toBeLessThan(red[0]);
+    expect(Math.min(turquoise[1], turquoise[2])).toBeGreaterThan(2 * turquoise[0]);
+  });
+  it('ninguna otra ciudad usa los números nuevos', () => {
+    const others = readdirSync(join(ROOT, 'cities'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => !f.startsWith('trelew') && /\.(py|json)$/.test(f) && /bake/.test(f));
+    expect(others.length).toBeGreaterThan(0);
+    // una regla de material es [expresión, estilo, tinte]
+    for (const f of others) expect(read(join(ROOT, 'cities', f))).not.toMatch(/['"],\s*['"][a-z]+['"],\s*1[012]\s*[\])]/);
+  });
+  // el diff solo se puede mirar en la rama del tramo
+  it.skipIf(branch !== ROOF_BRANCH)('suma 5 líneas o menos, sin quitar ni cambiar ninguna, y no nombra ciudades ni lugares', () => {
+    const diff = git('diff', '-U0', base(), '--', ENGINE).split('\n');
+    const added = diff.filter((l) => /^\+(?!\+\+)/.test(l));
+    expect(added.length).toBeGreaterThan(0);
+    expect(added.length).toBeLessThanOrEqual(5);
+    expect(diff.filter((l) => /^-(?!--)/.test(l))).toEqual([]);
+    expect(added.join('\n')).not.toMatch(/trelew|boston|seattle|banco|glorieta|museo|museum/i);
   });
 });
 
