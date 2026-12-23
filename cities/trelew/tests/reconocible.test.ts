@@ -7,8 +7,8 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Tramo 1 de la etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles desde una fuente abierta y estimados.
-// Los escenarios 1 y 3 son de revisión manual (ver ESTADO.md).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1) y edificios que sobran, canchas y cementerio (tramo 2).
+// Los escenarios 1, 3 y 32 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
 const ROOT = join(CITY_DIR, '..', '..');
@@ -237,6 +237,177 @@ print(json.dumps({'new': len(new), 'outside': len(new) - int(shapely.contains_xy
   });
 });
 
+// Una copia de trabajo inventada: edificios como los de Overture y capas como las de OpenStreetMap, en metros locales.
+// "g1" es una cancha falsa, "g2" y "o1" caen en el cementerio y "g3" es una casa cualquiera.
+const fixture = `
+import json, os, pickle, tempfile, duckdb, shapely, fixes, canopy
+from geo import inv
+G = tempfile.mkdtemp()
+os.makedirs(G + '/overture'); os.makedirs(G + '/osm')
+lonlat = lambda g: shapely.transform(g, lambda c: __import__('numpy').column_stack(inv(c[:, 0], c[:, 1])))
+def square(x, side=10): return shapely.box(x, 0, x + side, side)
+def buildings(rows):
+    con = duckdb.connect()
+    con.execute('create table b (id varchar, height double, ds varchar, wkb blob)')
+    for i, x, ds, h in rows: con.execute('insert into b values (?, ?, ?, ?)', [i, h, ds, lonlat(square(x)).wkb])
+    con.execute(f"copy b to '{G}/overture/building.parquet' (format parquet)")
+buildings([('g1', 0, 'Google Open Buildings', None), ('g2', 105, 'Google Open Buildings', None), ('o1', 130, 'OpenStreetMap', 6.0), ('g3', 300, 'Microsoft ML Buildings', None)])
+layers = {'road': [], 'runway': [], 'water': [], 'osm_building': [], 'rail': [], 'area': [(shapely.box(100, -20, 200, 40), 'cemetery', 'Cementerio', '')]}
+pickle.dump(layers, open(G + '/osm/layers.osm.pkl', 'wb'))
+def entry(i, **more): return {'id': i, 'reason': 'x', 'confirmed': '2026-12-22', **more}
+def left(): return duckdb.connect().execute(f"select id, height from '{G}/overture/building.parquet'").fetchall()
+`;
+const inFixture = (script: string) => python(`${fixture}\n${script}`);
+
+describe('Escenario 22: solo se quita lo confirmado', () => {
+  it('exceptions.json lista los cuatro edificios falsos, con identificador, motivo y confirmación', () => {
+    const list: { id: string; reason: string; confirmed: string }[] = JSON.parse(read(join(CITY_DIR, 'bake', 'exceptions.json'))).falseBuildings;
+    expect(list.map((e) => e.id.slice(0, 8)).sort()).toEqual(['27d0c4ea', '5240c007', '6b9e37ec', '722b0ac2']);
+    for (const e of list) expect(Boolean(e.reason && e.confirmed), e.id).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('se quita solo lo de la lista y repetir da el mismo total', () => {
+    const out = inFixture(`
+fixes.apply(G, [entry('g1')]); first = left(); fixes.apply(G, [entry('g1')])
+print(json.dumps([[r[0] for r in first], first == left()]))
+`);
+    expect(out).toEqual([['g2', 'o1', 'g3'], true]);
+  });
+
+  it.skipIf(!existsSync(PY))('la receta rechaza quitar un edificio que viene de OpenStreetMap', () => {
+    expect(inFixture(`
+try: fixes.apply(G, [entry('o1')]); print(json.dumps('removed'))
+except SystemExit as e: print(json.dumps([str(e), len(left())]))
+`)).toEqual([expect.stringContaining('o1'), 4]);
+  });
+
+  it('bake.sh rehace el original de Overture al descargar de nuevo y corre fixes.py antes de los árboles', () => {
+    const src = read(RECIPE);
+    expect(src).toMatch(/rm -f [^\n]*building\.original\.parquet[^\n]*fetch_overture\.py/);
+    expect(src.indexOf('bake/fixes.py')).toBeGreaterThan(src.indexOf('osm_extract.py'));
+    expect(src.indexOf('bake/fixes.py')).toBeLessThan(src.indexOf('bake/canopy.py'));
+  });
+});
+
+describe('Escenario 23: detección sin confirmar o que ya no existe', () => {
+  it.skipIf(!existsSync(PY))('una detección sin confirmación se conserva', () => {
+    expect(inFixture(`
+fixes.apply(G, [{'id': 'g1', 'reason': 'x'}])
+print(json.dumps(len(left())))
+`)).toBe(4);
+  });
+
+  it.skipIf(!existsSync(PY))('si un identificador de la lista ya no está, el bake se detiene y lo nombra', () => {
+    expect(inFixture(`
+try: fixes.apply(G, [entry('g1'), entry('gone-id')]); print(json.dumps('ok'))
+except SystemExit as e: print(json.dumps(str(e)))
+`)).toContain('gone-id');
+  });
+});
+
+describe('Escenario 24: las dos canchas que no están en OpenStreetMap', () => {
+  it.skipIf(!existsSync(PY))('en su lugar queda el rectángulo de cada detección, sin pisarse y sin árboles encima', () => {
+    const out = inFixture(`
+two = [entry('g1', pitch=True), entry('g3', pitch=True)]
+fixes.apply(G, two)
+new = fixes.dress(layers, G, two)
+pitches = [a[0] for a in new['area'] if a[1] == 'pitch']
+print(json.dumps({'n': len(pitches), 'areas': [round(p.area) for p in pitches], 'overlap': pitches[0].intersection(pitches[1]).area,
+  'trees': canopy.clear([(5, 5), (305, 5), (50, 5)], canopy.obstacles(new, [])).tolist(), 'original': len(layers['area'])}))
+`);
+    expect(out).toEqual({ n: 2, areas: [100, 100], overlap: 0, trees: [false, false, true], original: 1 });
+  });
+
+  it.skipIf(!existsSync(PY))('si OpenStreetMap ya tiene una cancha ahí, no se duplica', () => {
+    expect(inFixture(`
+layers['area'].append((square(0), 'pitch', '', 'soccer'))
+fixes.apply(G, [entry('g1', pitch=True)])
+print(json.dumps(sum(a[1] == 'pitch' for a in fixes.dress(layers, G, [entry('g1', pitch=True)])['area'])))
+`)).toBe(1);
+  });
+
+  it('registry/map.json tiene su registro y "About" lo dice en inglés', () => {
+    const records = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json')));
+    const pitches = records.find((r: { id: string }) => r.id === 'detected-pitches');
+    expect(pitches.provider).toMatch(/Google Open Buildings.*Overture/);
+    expect(pitches.license).toContain('CC BY 4.0');
+    expect(pitches.limitations).toMatch(/approximate/);
+    expect(pitches.limitations).toMatch(/local knowledge/);
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(about).toMatch(/football pitches.*approximate.*Google Open Buildings \(CC BY 4\.0/);
+    expect(about).toMatch(/local knowledge/);
+  });
+});
+
+describe('Escenario 25: el cementerio se lee como cementerio', () => {
+  it.skipIf(!existsSync(PY))('suelo claro, detecciones a 2,6 m, ninguna quitada y OpenStreetMap sin cambios', () => {
+    const out = inFixture(`
+fixes.apply(G, [])
+print(json.dumps({'heights': left(), 'ground': [a[1] for a in fixes.dress(layers, G, [])['area']]}))
+`);
+    expect(out).toEqual({ heights: [['g1', null], ['g2', 2.6], ['o1', 6], ['g3', null]], ground: ['construction'] });
+  });
+});
+
+describe.skipIf(!baked)('Tramo 2 en el mapa generado', () => {
+  const G = join(ROOT, '.geo', 'trelew');
+  // datos de origen: el original de Overture, lo que quedó después de la receta y el extracto de OpenStreetMap
+  const facts = () => python(`
+import json, pickle, duckdb, shapely, fixes, canopy
+from geo import to_local
+G = ${JSON.stringify(G)}
+con = duckdb.connect()
+load = lambda f: {r[0]: r[1:] for r in con.execute(f"select id, height, ds, wkb from '{G}/overture/{f}.parquet'").fetchall()}
+before, after = load('building.original'), load('building')
+shape = lambda r: to_local(shapely.from_wkb(bytes(r[2])))
+layers = pickle.load(open(G + '/osm/layers.osm.pkl', 'rb'))
+listed = [e['id'] for e in fixes.listed()]
+pitches = [a[0] for a in fixes.dress(layers, G)['area'][len(layers['area']):]]
+cem = shapely.union_all([a[0] for a in layers['area'] if a[1] == 'cemetery'])
+shapes = {i: shape(r) for i, r in before.items()}
+ids = list(shapes)
+tree = shapely.STRtree([shapes[i] for i in ids])
+inside = [ids[k] for k in tree.query(cem, predicate='intersects') if shapes[ids[k]].intersection(cem).area >= shapes[ids[k]].area / 2]
+detected = [i for i in inside if before[i][1] != 'OpenStreetMap']
+trees = [t[:2] for n in ('added', 'estimated') for t in json.load(open(G + '/canopy/' + n + '.json'))]
+on = shapely.union_all(pitches)
+grid = lambda g, step: [[x, n, 0] for x in range(int(g.bounds[0]), int(g.bounds[2]), step) for n in range(int(g.bounds[1]), int(g.bounds[3]), step) if g.buffer(-2).contains(shapely.Point(x, n))]
+roads = shapely.union_all([r[0].buffer(8) for r in layers['road']])
+print(json.dumps({
+  'listed': sorted(listed), 'gone': sorted(set(before) - set(after)), 'new': len(set(after) - set(before)),
+  'pitches': len(pitches), 'trees_on_pitches': int(shapely.contains_xy(on, [t[0] for t in trees], [t[1] for t in trees]).sum()),
+  'detected': len(detected), 'low': sum(after[i][0] == 2.6 for i in detected),
+  'osm_changed': sum(after[i][0] != before[i][0] for i in before if i in after and before[i][1] == 'OpenStreetMap'),
+  'others_changed': sum(after[i][0] != before[i][0] for i in before if i in after and i not in set(detected)),
+  'removed_points': [[p.x, p.y, 0] for p in (shapes[i].representative_point() for i in listed)],
+  'pitch_points': grid(on, 4), 'cemetery_points': grid(cem.difference(roads), 25)}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+
+  it('Escenario 22: el total de edificios baja en cuatro y ninguno de los cuatro tiene techo dibujado', () => {
+    expect(data().gone).toEqual(data().listed);
+    expect(data().gone).toHaveLength(4);
+    expect(data().new).toBe(0);
+    expect(drawnHits(data().removed_points, () => false).roofs).toBe(0);
+  });
+  it('Escenario 24: las dos canchas se dibujan como cancha y sin árboles encima', () => {
+    expect(data().pitches).toBe(2);
+    expect(data().trees_on_pitches).toBe(0);
+    const covered = new Set<string>();
+    drawnHits(data().pitch_points, (m) => m === 4, covered);
+    expect(covered.size).toBe(data().pitch_points.length);
+  });
+  it('Escenario 25: el cementerio no tiene suelo verde de cementerio y sus detecciones son bajas', () => {
+    expect(data().detected).toBeGreaterThan(0);
+    expect(data().low).toBe(data().detected);
+    expect(data().osm_changed).toBe(0);
+    expect(data().others_changed).toBe(0);
+    expect(drawnHits(data().cemetery_points, (m) => m === 5).ground).toBe(0);
+    expect(drawnHits(data().cemetery_points, (m) => m === 15).ground).toBeGreaterThan(0);
+  });
+});
+
 describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
@@ -292,7 +463,8 @@ function* each(kind: 'b' | 'g' | 't') {
 }
 
 // Cuántos de los puntos quedan dentro de un triángulo dibujado: de un techo, de ciertos materiales del suelo o del agua.
-function drawnHits(points: [number, number, number][], material: (m: number) => boolean) {
+// Con `covered` anota además los puntos del suelo que tocan un triángulo, bordes incluidos: sirve para exigir cobertura total.
+function drawnHits(points: [number, number, number][], material: (m: number) => boolean, covered?: Set<string>) {
   expect(points.length).toBeGreaterThan(0);
   const grid = new Map<string, [number, number][]>();
   for (const [x, n] of points) {
@@ -315,6 +487,7 @@ function drawnHits(points: [number, number, number][], material: (m: number) => 
             const u = ((bx - px) * (cn - pn) - (bn - pn) * (cx - px)) / area;
             const v = ((cx - px) * (an - pn) - (cn - pn) * (ax - px)) / area;
             if (u > 0.02 && v > 0.02 && u + v < 0.98) hits[what]++;
+            if (what === 'ground' && u > -0.001 && v > -0.001 && u + v < 1.001) covered?.add(`${px},${pn}`);
           }
     }
   };

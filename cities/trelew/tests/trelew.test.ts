@@ -69,7 +69,7 @@ describe('Escenario 8: no se sube nada indebido', () => {
     for (const p of ['.env', '.geo/', 'web/public/', 'data/']) expect(ignored).toContain(p);
   });
   it('los archivos de la ciudad no contienen claves ni tokens', () => {
-    const files = ['city.json', 'bake.json', 'bake.sh', 'bake/canopy.py', 'bake/green.py', 'bake/exceptions.json', 'registry/map.json'].map((f) => join(CITY_DIR, f));
+    const files = ['city.json', 'bake.json', 'bake.sh', 'bake/canopy.py', 'bake/green.py', 'bake/fixes.py', 'bake/exceptions.json', 'registry/map.json'].map((f) => join(CITY_DIR, f));
     const secret = /(api[_-]?key|secret|passw(or)?d|token)\s*["']?\s*[:=]|-----BEGIN|AKIA[0-9A-Z]{16}/i;
     for (const f of files) expect(read(f), f).not.toMatch(secret);
   });
