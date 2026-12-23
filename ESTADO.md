@@ -1,14 +1,14 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los dos ajustes del 2026-12-23)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los tres ajustes del 2026-12-23)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
 | 1 | Comparar con las imágenes de referencia y sumar árboles | mergeado (PR #3) |
 | 2 | Edificios que sobran, canchas y cementerio | mergeado (PR #4) |
 | 3 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | mergeado (PR #5) |
-| 4 | Salón San David con forma propia | en PR |
-| 5 | Capilla Tabernacl y Municipalidad con forma propia | pendiente |
+| 4 | Salón San David con forma propia | mergeado (PR #6) |
+| 5 | Capilla Tabernacl y Municipalidad con forma propia | en PR |
 | 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | pendiente |
 | 7 | Banco de la Nación con forma propia | pendiente |
 | 8 | Glorieta de la Plaza Independencia | pendiente |
@@ -19,9 +19,9 @@
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 5 (Capilla Tabernacl y Municipalidad) cuando se mergee el PR del tramo 4.
+**Siguiente paso:** tramo 6 (colores de techo en el motor) cuando se mergee el PR del tramo 5.
 
-**Capturas:** los tramos 2 a 10 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 4 están aprobadas.
+**Capturas:** los tramos 2 a 10 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 5 están aprobadas.
 
 **Tramo 2, decisiones de la persona responsable:** el 2026-12-22 no aprobó cerrarlo sin código, y se rehízo con el alcance nuevo. El 2026-12-23 aprobó las capturas y confirmó que la construcción de 40 m² en la esquina de la cancha noroeste existe: se queda. **Corregido el mismo día, con las capturas del tramo 3: no existe y se quita.**
 
@@ -33,13 +33,218 @@
 
 **Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración.
 
-**Vuelta de checks:** 2 (tramo 4, ok, con la búsqueda de claves hecha; se repite antes del commit)
+**Vuelta de checks:** 3 (tramo 5, ok; las vueltas 1 y 2 también estaban en ok, y la búsqueda de claves se repite antes del commit)
 
-**Vuelta de revisión:** 2 (tramo 4, aprobado). El tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 3 (tramo 5), aprobado. El tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Tramo 5 de la etapa 1: Capilla Tabernacl y Municipalidad (2026-12-23, rama `nuevo/capilla-y-municipalidad`)
+Los dos se suman a `bake/models.py`. Cada uno se ubica por su nombre en OpenStreetMap (si no está una sola vez, el bake se detiene) y su frente sale de las calles: la capilla, el lado más cercano a Belgrano; la municipalidad, la esquina más cercana a San Martín y Rivadavia. No se toca el motor y no hay dependencias, variables ni fuentes nuevas.
+
+**Qué se ve**
+- **Capilla:** nave de ladrillo con techo gris a dos aguas (alero 4 m, cumbrera 7,5 m), borde blanco en el hastial, puerta apuntada ancha de color madera, una ventana apuntada a cada lado y tres angostas en cada costado. El cuerpo angosto del fondo, que está en el contorno de OpenStreetMap, va bajo el mismo techo.
+- **Municipalidad:** esquina cortada en una ochava de 11,5 m; galería con cuatro columnas sobre pedestales y dintel recto; balcón curvo central sobre dos ménsulas, con su parapeto; tres arcos iguales de medio punto; escalinata con laterales en el tramo central; parapeto de 8 m y mástil de 11 m. Los demás muros llevan las ventanas del motor en una sola planta.
+
+**Ochava: es estimada.** OpenStreetMap dibuja la esquina recta. Se corta por la pregunta 3 de la spec y queda dicho en `registry/map.json` y en "About". El escenario 28 de la spec ya la nombra como excepción al contorno de OpenStreetMap.
+
+**Fotos y capturas de referencia** (aportadas el 2026-12-23, no se suben): solo para forma y materiales, sin medir ni calcar. Las ventanas de los costados de la capilla salen de la mitad histórica de la foto. La persona responsable aprobó dejarlas; siguen siendo estimadas, sin confirmar que hoy existan. No se encontró nada que contradiga el contorno ni la orientación de los dos ways.
+
+**Del Salón San David (pendientes)**
+- Las ventanas del cuerpo de atrás ya no tienen rectángulos oscuros encima. El muro se parte a los 3,2 m (un piso) y no a los 4 m como decía el pendiente: a 4 m la sombra quedaba. Arriba la pared sale lisa y casi con la misma luz.
+- "About" dice "near Juan Manuel de Rosas street" y la ficha nombra al salón como ejemplo.
+- En el código: el lado del bloque de atrás se elige por metros, `outline()` recibe `spec`, los márgenes están explicados y las aberturas pasaron a `models.json`. El título del test del cuerpo de atrás ahora se comprueba entero.
+
+**Descargas:** `canopy.py` espera 60 s como máximo, abre las teselas solo como GeoTIFF y comprueba su sha256 (si la fuente las cambia, el bake se detiene); `bake.sh` pone tiempo de espera a la de OpenStreetMap, sin sha256 porque ese archivo cambia todos los días.
+
+**Qué cambia en el mapa** (contra el mapa del tramo 4): solo el tile `0_-1` de edificios (`b`, `m` y `l`), dentro de los tres edificios. Suelo, `f` y árboles idénticos. Tiles: 7.780.562 a 7.783.403 bytes. Repetir el bake da los mismos tiles `b`, `m`, `g`, `f` y `t`. De lejos la capilla no se dibuja, igual que antes.
+
+**Archivos (9):** `bake.sh`, `bake/canopy.py`, `bake/models.py`, `bake/models.json`, `registry/map.json`, `city.json`, `tests/reconocible.test.ts` (todos en `cities/trelew/`), la spec y `ESTADO.md`.
+
+**Tests** (`reconocible.test.ts`): escenarios 3, 26, 27 y 28, con datos inventados y sobre el mapa generado; la rama se sumó a la del escenario 20. Ajustados: `outline()` recibe `spec`, la comprobación de paredes lisas pasó a una función compartida y el del cuerpo de atrás exige además que llegue al frente.
+
+**Verificación:** typecheck ok; trelew 141 de 141, seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+### Capturas (escenario 32): aprobadas por la persona responsable el 2026-12-23
+Aprobó las capturas de la vuelta 2 y sus valores estimados, aceptando tres puntos: la municipalidad gris al mediodía, el filo claro sobre los vidrios de sus arcos y las facetas suaves de la capilla. El gris del mediodía queda como pendiente a evaluar en el tramo 6.
+
+Fuera del repo. Son las de la vuelta 2, con los mismos encuadres que las de la vuelta 1: `antes-*` y `despues-*` de los dos edificios (de cerca, costados, media, planta) y del salón sobre Belgrano; además de tarde, de noche, de lejos y al tocarlos. Las `antes-*` no cambiaron.
+
+### Revisiones manuales pendientes
+- Parecido con las fotos (escenario 26).
+- La municipalidad sigue gris al mediodía: su frente queda en sombra y la luz es del motor. El tono nuevo es apenas más cálido y se nota de tarde. Aceptado con las capturas; se evalúa en el tramo 6 (ver "Pendientes").
+- Puerta y ventanas en arco: quedan facetas suaves de distinto tono alrededor del centro. Aceptado con las capturas.
+- Arcos de la municipalidad: sobre el vidrio se ve un filo claro (la cara de arriba de la pieza, que el motor pinta como techo). Aceptado con las capturas.
+- Ficha al tocar: 8 m en los dos. Se probó el clic en el centro de cada uno; falta en los bordes y en los edificios pegados.
+- Texto de "About" y de la ficha en 375, 768 y 1280 px, con texto al 200 % y solo con teclado: no se miró. El contraste de la ficha sigue en el incumplimiento conocido del tramo 4.
+- En 375 px con gestos táctiles y en un equipo con tarjeta gráfica: mirar las manchas granuladas junto al balcón y en la galería de la municipalidad, y que las aberturas, los marcos y el borde del hastial no parpadeen.
+- Tocar los vecinos pegados a la capilla: no tienen que responder "Capilla Tabernacl".
+- Bloqueantes descartados: ninguno.
+- La consola muestra respuestas fallidas de los datos en vivo (se capturó sin el servidor, solo con Vite).
+
+## Propuesta de commit (etapa 1, tramo 5)
+```
+Nuevo: Capilla Tabernacl y Municipalidad con forma propia
+
+Por qué: los dos se veían como bloques iguales a cualquier otro. Formas y alturas estimadas a partir de fotos y conocimiento local; la ochava de la municipalidad también. La municipalidad lleva tres arcos con marco de madera y un crema algo más cálido. De paso, se cierran pendientes del salón y de las descargas de árboles.
+Zonas: cities/trelew/ (bake.sh, bake/canopy.py, bake/models.py, bake/models.json, registry/, city.json, tests/), la spec y ESTADO.md. No se toca el motor.
+Cómo se probó: tests con datos inventados y sobre el mapa generado; comparación de tiles; capturas de antes y después; typecheck, tests y build en trelew, seattle y boston.
+```
+
+## Revisión del tramo 5 de la etapa 1, vuelta 3 (2026-12-23)
+Decisión: **aprobado**. Código aprobó sin bloqueantes y dio por resueltos los tres de la vuelta 2. UI y UX valen de la vuelta 2 y Seguridad de la 1: en esta vuelta solo cambiaron `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`. Ninguno descartado en ninguna vuelta.
+
+**Ruta:** `PR`, 9 archivos. Sin cambios en el motor, dependencias ni variables de entorno.
+
+**Para el PR:** los números finales son 146 tests de trelew y tiles de 7.783.622 bytes.
+
+**Antes del commit**
+- [x] La persona responsable aprueba las capturas y los valores estimados.
+- [x] La persona responsable autoriza commit, push y PR.
+- [x] Repetir la búsqueda de claves, porque `ESTADO.md` cambió después de los checks, y revisar el diff completo.
+- [x] Agregar los 9 archivos por nombre; `revisiones/` no entra.
+
+## Checks del tramo 5 de la etapa 1, vuelta 3 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 146 de 146, ninguno saltado, con el mapa generado.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo), sobre una copia de los 9 archivos modificados y de `revisiones/`, fuera del repo: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que se detectó. Sin `.env` en el diff ni sin ignorar (`.env` está en `.gitignore`). Sin lecturas nuevas de variables de entorno. Sin IPs en lo agregado; las URL son las de licencias y una de prueba (`example.invalid`) en un test.
+- Palabras `password`, `pass`, `secret`, `token` y `api key` en las líneas agregadas: ninguna.
+- Cobertura: escenarios 3, 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 9 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 9 archivos modificados están en la lista del tramo 5 de la spec.
+- Propuesta de commit: `Nuevo: Capilla Tabernacl y Municipalidad con forma propia`, 57 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 53 líneas quitadas y 496 agregadas contra `main`. La spec prevé cambios en los escenarios 20, 26, 27 y 28. Lo decide el revisor de Código.
+- `revisiones/` está sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+- Escenario 32 pendiente: las capturas y los valores estimados los aprueba la persona responsable antes del commit.
+- Los `bake.sh` y `bake/canopy.py` cambian descargas (tiempo de espera y sha256). Está previsto en la spec, así que no es alcance ajeno.
+
+## Correcciones del tramo 5 de la etapa 1, vuelta 3 (2026-12-23)
+Los seis hallazgos de la revisión de la vuelta 2 están corregidos, todos en `cities/trelew/tests/reconocible.test.ts`.
+
+1. La escalinata saca sus cajas de `facePieces('municipalidad')` y `span()`.
+2. Los vértices de los tiles se leen en una sola función, `vertices()`; cada test conserva su filtro.
+3. Quitados `styles.brick`, `styles.plain` y la clave `'front'` de `facts()`.
+4. El comentario de la pared lisa está sobre `expectSmooth()`.
+5. `const floor = out.h.floor;`, y en la escalinata el primer valor de `gallery` se llama `bottom`.
+6. El test de las ventanas del salón pasó al `describe` "Escenario 26: el modelo reemplaza al bloque".
+
+Las comprobaciones son las mismas. No cambiaron `bake/`, `city.json`, el registro ni la spec; no se repitieron el bake ni las capturas.
+
+**Verificación:** typecheck ok; trelew 146 de 146 (ninguno saltado), seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+## Correcciones del tramo 5 de la etapa 1, vuelta 2 (2026-12-23)
+Rutas dentro de `cities/trelew/`. Los números son los de la lista de la vuelta 1.
+
+1. Tests nuevos (escenario 26) sobre `models.parts`: tres arcos, losa y parapeto del balcón, y borde del hastial. Cada uno falló al quitar su pieza.
+2. `outside()` y la lectura de fichas (`mapRecords()`) son funciones compartidas, con las mismas comprobaciones.
+3. `along` pasa a `_`.
+4. **Resuelto en parte.** Causa comprobada: el tile redondea cada esquina a 1/16 m y la cara, cortada en abanico desde una esquina, tenía triángulos finos inclinados hasta 24 grados. Ahora se corta desde el centro: la hoja de la puerta llega a 7 grados. Quedan facetas suaves. Ajustar además los puntos a la grilla bajaba a 3 grados, pero deformaba los arcos (una ventana salía hasta 29 cm más ancha): se descartó. El salón no cambia.
+5. La ficha nombra a los tres.
+6. Si falta una calle, el bake se detiene y nombra el edificio y la calle.
+7. Byte de color de la municipalidad: 158 pasa a 29, elegido comparando 158, 58, 29 y 43 en un mismo encuadre. La diferencia es chica.
+8. Marco color madera en los tres arcos.
+
+**Verificación:** typecheck ok; trelew 146 de 146 (ninguno saltado), seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Mapa:** contra el de la vuelta 1 solo cambian los tiles `b`, `m` y `l` `0_-1`, en la capilla y la municipalidad; suelo, `f` y árboles idénticos. Tiles: 7.783.622 bytes. No se repitió el bake para comparar consigo mismo.
+
+**Archivos:** los mismos 9; en esta vuelta cambiaron `bake/models.py`, `city.json`, `tests/reconocible.test.ts` y `ESTADO.md`. No cambian descargas, fuentes ni licencias.
+
+## Checks del tramo 5 de la etapa 1, vuelta 2 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 146 de 146, ninguno saltado, con el mapa generado (los tiles de `web/public/city/` son posteriores a `bake/models.py`).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo), sobre una copia de los 9 archivos modificados y de `revisiones/`, fuera del repo: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que se detectó. Sin `.env` en el diff ni sin ignorar (`.env` está en `.gitignore`). Sin lecturas nuevas de variables de entorno. Sin IPs ni rutas de la sesión en lo agregado.
+- Palabras `password`, `pass`, `secret`, `token`, `api key` y `bearer` en las líneas agregadas: solo aparecen en prosa de `ESTADO.md` (la lista de búsquedas de los checks). Ningún valor escrito a mano.
+- Cobertura: escenarios 3, 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 9 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: todos los archivos modificados están en la lista del tramo 5 de la spec.
+- Propuesta de commit: `Nuevo: Capilla Tabernacl y Municipalidad con forma propia`, 57 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 46 líneas quitadas y 504 agregadas contra `main`. La spec prevé cambios en los escenarios 20, 26, 27 y 28. Lo decide el revisor de Código.
+- `revisiones/` está sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+- Escenario 32 pendiente: las capturas y los valores estimados los aprueba la persona responsable antes del commit.
+- Los `bake.sh` y `bake/canopy.py` cambian descargas (tiempo de espera y sha256). Está previsto en la spec, así que no es alcance ajeno.
+
+## Revisión del tramo 5 de la etapa 1, vuelta 2 (2026-12-23)
+Decisión: **vuelve al Builder**. Tres bloqueantes, todos de Código y todos comprobados. UX y UI aprobaron sin bloqueantes; Seguridad vale de la vuelta 1. Los tres bloqueantes de la vuelta 1 están resueltos. Ninguno descartado.
+
+**A corregir** (todo en `cities/trelew/tests/reconocible.test.ts`)
+1. **Bloqueante** (Código). `:1167-1181`: el test de la escalinata repite en su script la proyección sobre el frente que ya hace `facePieces()` (`:1010`). Sacar las cajas de `facePieces('municipalidad')` y `span()`, con las mismas comprobaciones.
+2. **Bloqueante** (Código). `:1385-1394`: `drawn()` repite la lectura de vértices de los tiles de `:928-937`. Dejar una sola función compartida; cada test conserva su filtro (100 m, distancia al contorno).
+3. **Bloqueante** (Código). `:1027`: `styles.brick` y `styles.plain` no se leen en ningún test; `:1377`: tampoco la clave `'front'` de `facts()`. Quitarlos. En `:1378`, `plan['front']` sí se usa: queda.
+4. Sugerencia (Código). `:1471`: el comentario "Una pared lisa..." quedó encima de `outside()`; va sobre `expectSmooth()` (`:1495`).
+5. Sugerencia (Código). `:1200`: `const floor = out.h.floor;`. En `:1182`, `floor` es el primer valor de `gallery` y no el piso: darle otro nombre.
+6. Sugerencia (Código). `:1270`: mover el test del salón fuera del `describe` de la capilla y la municipalidad.
+
+No aflojar ninguna comprobación ni tocar `bake/`, `city.json` o el registro: así el mapa y las capturas de la vuelta 2 siguen valiendo.
+
+**Revisores de la vuelta 3:** Código. UI y UX no vuelven a correr, salvo que la persona responsable pida cambios sobre las capturas: en ese caso entran en esta misma vuelta, con bake y capturas nuevos, y corren también UI y UX.
+
+**Para mirar al aprobar las capturas** (UI y UX, sin bloquear): al mediodía la municipalidad se sigue viendo gris y se lee crema solo de tarde, cuando la spec dice "color crema"; el filo claro sobre los vidrios de sus arcos; las facetas suaves de la puerta y las ventanas de la capilla.
+
+**Ruta:** `PR`, 9 archivos. Sin cambios en el motor, dependencias ni variables de entorno.
+
+## Revisión del tramo 5 de la etapa 1, vuelta 1 (2026-12-23)
+Decisión: **vuelve al Builder**. Tres bloqueantes, todos de Código y todos comprobados. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir** (rutas dentro de `cities/trelew/`)
+1. **Bloqueante** (Código). `tests/reconocible.test.ts:1145-1174`: ningún test comprueba los tres arcos de la municipalidad (`bake/models.py:465`) ni la pieza dibujada del balcón (`bake/models.py:451-459`): de él solo se miran las ménsulas y números de `models.json` (`:1170-1173`). Tampoco el borde blanco del hastial de la capilla (`bake/models.py:394-398`). Comprobarlos sobre las piezas que devuelve `models.parts`, y ver que cada test falla si se quita su pieza. Lo pide el escenario 26.
+2. **Bloqueante** (Código). `tests/reconocible.test.ts:1290-1300`: `outside()` repite la de `:928-938`, y la lectura de registros de `b` (`:1328-1331`) repite la de `salon()` (desde `:950`). Pasarlas a funciones compartidas, sin aflojar ninguna comprobación.
+3. **Bloqueante** (Código). `bake/models.py:419`: en `_hall`, `along` no se usa. Cambiarlo por `_`.
+4. Sugerencia (UI). `bake/models.py:302` (`arch`) y `:312` (`opening`): la hoja de la puerta de la capilla muestra cuñas claras y oscuras en abanico. UI supone que es el redondeo a 1/16 m, sin comprobarlo: buscar primero la causa. Si no se arregla con un cambio chico y sin tocar el motor, dejarlo y anotarlo para las capturas.
+5. Sugerencia (UX). `city.json:42`: la ficha de la capilla y la de la municipalidad ponen de ejemplo solo al Salón San David. Nombrar los tres y ajustar el test de `tests/reconocible.test.ts:1211`.
+6. Sugerencia (Código). `bake/models.py:231` y `:243`: si falta una calle, el bake se detiene con un `KeyError` que no nombra el edificio. Usar `_stop(spec, ...)`, con su test.
+7. Pedido aprobado. Tono más cálido para la municipalidad, con la gama del motor y sin tocarlo. UI propone un byte menor de 64 en lugar de `CREAM = 158`; al mediodía seguirá algo apagada.
+8. Pedido aprobado. Marco simple color madera en los tres arcos de la municipalidad, con su test sobre las piezas de `models.parts` (escenario 26). Los vidrios en abanico y el resto de la carpintería siguen fuera.
+
+**Respondido por la persona responsable (2026-12-23)**
+- Tono más cálido para la municipalidad: sí (corrección 7).
+- Marco color madera en sus tres arcos: sí (corrección 8). La spec ya lo pasa a "Se verá".
+- Ventanas de los costados de la capilla: se quedan las tres de cada lado. Aprobó dejarlas, no afirmó que hoy existan: siguen siendo estimadas.
+- Ochava estimada: el escenario 28 de la spec ya la nombra.
+- Noche: los frentes de los dos edificios quedan sin ventanas encendidas. No se cambia nada.
+
+**Revisores de la vuelta 2:** Código, UI y UX. Seguridad no vuelve a correr, salvo que cambien las descargas, las fuentes o las licencias.
+
+**Capturas:** cambian el color y los arcos de la municipalidad, así que hay que repetir el bake y las capturas; se aprueban las nuevas.
+
+**Ruta:** `PR`, 9 archivos, con la spec. Sin cambios en el motor, dependencias ni variables de entorno.
+
+**Se suma a las revisiones manuales:** tocar los vecinos pegados a la capilla, que no tienen que responder "Capilla Tabernacl"; y mirar con tarjeta gráfica las manchas granuladas junto al balcón y en la galería, y que las aberturas y el borde del hastial no parpadeen.
+
+## Checks del tramo 5 de la etapa 1, vuelta 1 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El tramo no cambia `package.json` ni el lock, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 141 de 141, ninguno saltado, con el mapa generado (escrito después del último cambio de `bake/`).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (instalado fuera del repo), sobre una copia de los 8 archivos del tramo, `ESTADO.md` incluido: sin hallazgos. Control con una clave sintética: detectada. Búsqueda de `password`, `pass`, `secret`, `token`, `api key` y `bearer` en las líneas agregadas: ninguna. Sin `.env` en el diff (`.env` está en `.gitignore`). Sin lecturas nuevas de variables de entorno. Las URL agregadas son de licencias y una de prueba en un test.
+- Cobertura: escenarios 3, 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo, sin cambios en el motor. Se mantiene `PR`.
+- Propuesta de commit: `Nuevo: Capilla Tabernacl y Municipalidad con forma propia`, 57 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 27 líneas quitadas y 381 agregadas. La spec prevé cambios en los escenarios 20, 26, 27 y 28. Lo decide el revisor de Código.
+- `revisiones/` está sin seguimiento en la raíz (cinco notas del tramo 4) y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+- El texto del escenario 28 de la spec solo nombra al salón como excepción al contorno de OpenStreetMap. La ochava de la municipalidad también es estimada (lo anotó el Builder). Resuelto el 2026-12-23: la spec ya la nombra.
+- Escenario 32 pendiente: las capturas y los valores estimados los aprueba la persona responsable antes del commit.
 
 ## Revisión del tramo 4 de la etapa 1, vuelta 2 (2026-12-23)
 Decisión: **aprobado**. La persona responsable aprobó el 2026-12-23 las capturas, los valores estimados y los puntos a decidir: pared de Belgrano lisa, frente sin luces de noche, rectángulos oscuros del cuerpo de atrás (se quitan en el tramo 5) y contraste de la ficha como incumplimiento conocido. Código, UI y UX aprobaron sin bloqueantes; Seguridad vale de la vuelta 1, porque no cambiaron las descargas, las fuentes ni las licencias. Los cuatro bloqueantes de la vuelta 1 están resueltos. Ninguno descartado en ninguna vuelta.
@@ -883,12 +1088,14 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Tramo 6, a evaluar: la municipalidad se ve gris al mediodía (su frente queda en sombra y la luz es del motor), cuando la spec dice "color crema". Aceptado así en las capturas del tramo 5.
 - Para repetir la comprobación de edificios del tramo 2: borrar antes `layers.osm.pkl` y las descargas de Overture en `.geo/trelew/`, porque la receta las reutiliza, y pasar `building.parquet` de longitud y latitud a metros locales, como hace `tools/bake/bake.py` (líneas 394-397). Sin esa conversión, los 1.248 edificios darían como faltantes.
-- Tramo 5, descargas de `cities/trelew/bake.sh` y `bake/canopy.py` (no van en el 3 para no llevarlo al límite de archivos): tiempo de espera, abrir las teselas solo como GeoTIFF (`driver='GTiff'`) y comprobar su sha256.
 - Sin tramo asignado (el 4 no toca `bake/pitches.py`, para no pasar de 10 archivos): antes de reutilizar `_box` de ese archivo, corregir sus tapas, que quedan con las normales hacia adentro. En los arcos no se ven huecos, porque el material se dibuja de los dos lados.
 - Sin tramo asignado, por lo mismo: leer de `exceptions.json` los identificadores que `bake/pitches.py` copia a mano; aclarar en el comentario de `plan()` que solo esquiva calles a los costados, no en los extremos.
-- Tramo 5, en `bake/models.py`, antes de sumar modelos: elegir el lado del bloque de atrás por metros y no por cantidad de vértices (`:78`); recibir `spec` en `outline()` en lugar de leerlo por dentro (`:84`); explicar los márgenes 0,3 y 2,7; pasar las medidas de las aberturas a `models.json`.
-- Tramo 5, del Salón San David: si las capturas se aprueban con ellos, quitar los rectángulos oscuros del cuerpo de atrás (partir el muro a los 4 m y dejar lisa la parte de arriba, `v` = 11,25). En `city.json`, decir "near Juan Manuel de Rosas street" y nombrar el salón como ejemplo en `text.buildingRest`. En `reconocible.test.ts:975`, el título "llega hasta el frente" promete más de lo que comprueba.
+- Sin tramo asignado, descargas: sumar `--proto '=https'` al `curl` de `cities/trelew/bake.sh`, para que una redirección no baje a HTTP; y en `bake/canopy.py`, reintentar una descarga cortada, que hoy falla por sha256 con un mensaje que pide borrar un archivo que ya no está.
+- Sin tramo asignado (UI, tramo 5): el árbol simulado delante de la capilla tapa parte de la puerta en la vista de frente, y el edificio vecino muestra ventanas moteadas.
+- Tramo 7, orden del código (Código, tramo 5): en `tests/reconocible.test.ts`, unir los dos tests de "origen y estimado" sin perder la exigencia de más de 5 valores del salón, corregir la cabecera (el escenario 3 ya tiene tests), renombrar la variable `vertices` que tapa a la función y usar `styles.wood` en lugar de `2`; en `bake/models.py`, renombrar los parámetros `plan` y `outline`, que tapan a las funciones.
+- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos).
 - Sin tramo asignado: el salón muestra alturas distintas en la ficha según dónde se toque (12, 11 y 7 m), y el buscador no lo encuentra por su nombre.
 - Motor, sin tocar por ahora: la ficha de un edificio solo se abre con clic o toque, no con teclado; y su texto chico (`--faint`), con la frase sobre los modelos simplificados que sumó el tramo 4, tiene contraste 3,2:1 a 3,5:1, pide 4,5:1 (AA).
 - Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Falta ver la causa.

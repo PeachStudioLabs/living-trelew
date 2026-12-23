@@ -3,7 +3,7 @@
 
 Run by cities/trelew/bake.sh. Reads G/osm/layers.osm.pkl, writes G/osm/layers.pkl (the same, fixed by fixes.dress() and
 plus the trees), and the two kinds of tree apart, in local metres, as G/canopy/added.json and G/canopy/estimated.json."""
-import json, math, os, pickle, sys, urllib.request
+import hashlib, json, math, os, pickle, shutil, sys, urllib.request
 import numpy as np, shapely, shapely.affinity
 from scipy import ndimage
 from scipy.spatial import cKDTree
@@ -12,6 +12,12 @@ from geo import S, W, N, E, fwd, to_local
 
 SOURCE = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm'
 ZOOM = 9  # nivel de los quadkeys con que se reparte la fuente
+# las dos teselas que cubren Trelew, como se descargaron el 2026-12-23: si la fuente las cambia, hay que revisarlas
+SHA256 = {
+    '212100210': 'e202d77b579af56195cddaeed6c41daef8097694d39c6d08a408af2e63bc667a',
+    '212100211': '3619e6e4b4246f4108d2f1348cf4dbb2698465f97a918feaac6ab3c9e9b18b36',
+}
+TIMEOUT = 60  # segundos sin respuesta antes de abandonar una descarga
 MERCATOR_R = 6378137
 MIN_HEIGHT = 3  # metros: por debajo son arbustos, cercos o ruido
 MIN_GAP = 6.0  # metros entre dos árboles
@@ -28,16 +34,23 @@ def quadkeys():
     return [''.join(str((x >> i & 1) + 2 * (y >> i & 1)) for i in range(ZOOM - 1, -1, -1))
             for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)]
 
-def download(url, path):
-    if os.path.exists(path): return
-    print('downloading', url, flush=True)
-    for attempt in range(3):
-        try:
-            urllib.request.urlretrieve(url, path + '.part')
-            break
-        except OSError:
-            if attempt == 2: raise
-    os.replace(path + '.part', path)
+def download(url, path, sha256):
+    """Leave at path the file with that hash, downloading it if it is not there yet. Anything else stops the bake."""
+    part = path
+    if not os.path.exists(path):
+        part = path + '.part'
+        print('downloading', url, flush=True)
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(url, timeout=TIMEOUT) as r, open(part, 'wb') as f: shutil.copyfileobj(r, f)
+                break
+            except OSError:
+                if attempt == 2: raise
+    with open(part, 'rb') as f: found = hashlib.file_digest(f, 'sha256').hexdigest()
+    if found != sha256:
+        if part != path: os.remove(part)
+        raise SystemExit(f'canopy.py: {path} does not have the expected sha256. Delete it, or check the source again.')
+    os.replace(part, path)
 
 def treetops(path, gap, block=2048, pad=16):
     """Local maxima of canopy height: (x, n) in local metres and the height of each."""
@@ -45,7 +58,7 @@ def treetops(path, gap, block=2048, pad=16):
     from rasterio.windows import Window
     merc = lambda lon, lat: (MERCATOR_R * math.radians(lon), MERCATOR_R * math.asinh(math.tan(math.radians(lat))))
     xy, hs = [], []
-    with rasterio.open(path) as r:
+    with rasterio.open(path, driver='GTiff') as r:  # solo GeoTIFF: GDAL elige el formato por el contenido
         c0, r0 = (int(v) for v in ~r.transform * merc(W, N))
         c1, r1 = (int(v) for v in ~r.transform * merc(E, S))
         c0, r0, c1, r1 = max(c0, 0), max(r0, 0), min(c1, r.width), min(r1, r.height)
@@ -148,7 +161,7 @@ def main(geo_dir):
     points, heights = [], []
     for q in quadkeys():
         path = os.path.join(folder, q + '.tif')
-        download(f'{SOURCE}/{q}.tif', path)
+        download(f'{SOURCE}/{q}.tif', path, SHA256[q])
         for gap, wanted in ((MIN_GAP, False), (GREEN_GAP, True)):
             xy, h = treetops(path, gap)
             mine = in_parks(xy) == wanted

@@ -3,7 +3,12 @@
 Estado: aprobada
 Fecha: 2026-12-22, ajustada el 2026-12-23
 
-**Aprobación:** toda la spec, con los dos ajustes del 2026-12-23. Los tramos 1 a 3 están mergeados.
+**Aprobación:** toda la spec, con los tres ajustes del 2026-12-23. Los tramos 1 a 4 están mergeados.
+
+**Ajuste del tramo 5 (2026-12-23), aprobado**
+- Los tres arcos de la Municipalidad llevan un marco simple color madera. Los vidrios en abanico y el resto de la carpintería siguen fuera.
+- La ochava de la Municipalidad es estimada, porque OpenStreetMap dibuja la esquina recta: es otra excepción al contorno. Cambia el escenario 28.
+- Decisiones sobre tono, ventanas y noche: sección 9.
 
 **Ajuste del tramo 4 (2026-12-23), aprobado**
 - El frente del Salón San David pasa de 15 a unos 19,2 m: llega a la línea de fachada sobre Belgrano, y el cuerpo de atrás se une al frente.
@@ -91,7 +96,9 @@ La persona responsable aportó capturas de Google Maps. Sirven **solo para mirar
 - Todo lo que se agrega al mapa sale de una fuente abierta con licencia registrada o del conocimiento propio de la persona responsable. Los árboles estimados salen de una regla de cálculo, no de las capturas: ni su posición ni su cantidad se miden sobre ellas.
 
 **Fotos de fachada.** No se conoce su autor ni su licencia: tampoco se suben, se enlazan ni se usan como textura. Sirven para describir con palabras y números redondos la forma, la altura y el color:
-- El contorno en planta sale siempre de OpenStreetMap. La única excepción es el frente del Salón San David y su unión con el cuerpo de atrás, que OpenStreetMap no tiene: ahí se estima a partir de dos detecciones abiertas y de la fachada del way 1553208790 (ver "Ubicación de los tres edificios nuevos"). Las imágenes solo indican que el salón llega a la esquina y que no hay hueco; ninguna medida sale de ellas.
+- El contorno en planta sale siempre de OpenStreetMap, con dos excepciones estimadas:
+  - El frente del Salón San David y su unión con el cuerpo de atrás, que OpenStreetMap no tiene: se estima a partir de dos detecciones abiertas y de la fachada del way 1553208790 (ver "Ubicación de los tres edificios nuevos"). Las imágenes solo indican que el salón llega a la esquina y que no hay hueco; ninguna medida sale de ellas.
+  - La ochava de la Municipalidad: OpenStreetMap dibuja la esquina recta y el modelo la corta. Su ancho es estimado.
 - Alturas, posición de la torre, cantidad de columnas y colores se anotan en un archivo de `bake/`, cada uno con su origen (`photo` o `local knowledge`) y `"estimated": true`. No se llaman medidas.
 - La persona responsable confirma esos valores antes del commit.
 
@@ -126,7 +133,7 @@ Las alturas son estimaciones a ojo sobre las fotos. La persona responsable acept
 |---|---|---|---|
 | **Salón San David** | Paredes de ladrillo rojizo; frente sobre San Martín, hasta la esquina con Belgrano, con una torre en cada extremo; torre de la esquina más profunda sobre Belgrano que ancha sobre San Martín; techos grises a cuatro aguas, alargados y con cumbrera paralela a Belgrano; cuerpo central con remate escalonado y un tramo de hastial inclinado a cada lado; ventanal central en arco; cuerpo más bajo detrás, sobre Belgrano, unido al frente | Contorno estimado: frente de 19,2 x 8,7 m; torres de 5 m de ancho y todo el fondo del frente, 8,7 m; la torre del otro extremo se supone igual a la de la esquina. Muros de las torres 9 m, puntas 11,5 m, remate central 10,5 m, cuerpo de atrás 7 m, a dos aguas y con faldón en el extremo sur; el color sale de la gama ladrillo del motor, no del tono exacto; ventanal y ventanas en arco simple; un mástil en cada torre | Cornisas dentadas, arcos ciegos en relieve, zócalo, rejas, carteles, banderas |
 | **Capilla Tabernacl** | Nave única de ladrillo rojizo; techo gris a dos aguas; hastial al frente, sobre Belgrano, con borde blanco; puerta central y una ventana a cada lado, terminadas en punta y con marco claro | Alero 4 m, cumbrera 7,5 m; tono del ladrillo; la mitad izquierda se supone igual a la derecha; laterales con ventanas simples | Hiladas del ladrillo, placa, verja y pilares, árbol, revoque de los edificios vecinos |
-| **Municipalidad de Trelew** | Una planta alta de color crema, con techo plano; galería al frente con cuatro columnas claras; tres aberturas grandes en arco; escalinata central; balcón curvo saliente y parapeto claro | Piso 1 m, cornisa 6,5 m, parapeto 8 m, mástil 11 m; aberturas como piezas oscuras; escalera de pocos escalones; frente sobre la ochava (pregunta 3); parapeto liso | Carpintería de madera y vidrios en abanico, juntas del revoque, calados del parapeto, rejas, canteros, escudos, banderas, farol |
+| **Municipalidad de Trelew** | Una planta alta de color crema, con techo plano; galería al frente con cuatro columnas claras; tres aberturas grandes en arco, con un marco simple color madera; escalinata central; balcón curvo saliente y parapeto claro | Piso 1 m, cornisa 6,5 m, parapeto 8 m, mástil 11 m; aberturas como piezas oscuras; escalera de pocos escalones; frente sobre la ochava (pregunta 3), que es estimada; parapeto liso | Vidrios en abanico y el resto de la carpintería, juntas del revoque, calados del parapeto, rejas, canteros, escudos, banderas, farol |
 | **Banco de la Nación** | Paredes blancas; techo rojo de varias aguas; frontones triangulares en la esquina y los costados; entrada en la ochava con dos columnas; torre blanca con balcón, campanario más angosto y techitos rojos | Alero 8 m, cumbrera 12 m, torre 24 m; posición de la torre; reloj como disco claro con borde oscuro, sin agujas; ventanas altas en arco simple | Molduras, capiteles, números del reloj, campanas, zócalo celeste, baranda calada |
 | **Glorieta** | Plataforma baja; postes claros con aire entre ellos; techo rojo ancho; cuerpo superior claro y aguja roja con mástil | Plataforma 1 m, alero 5 m, aguja 10 m; baranda y escalera simples; un frontón | Encaje de madera, cruces de la baranda, calados y ventanitas de la aguja, cartel, pintadas |
 | **Museo Municipal de Artes Visuales** | Paredes crema; techo borravino a dos aguas con hastial al frente; galería con techo bajo y postes blancos | Galería 3 m, cumbrera 7 m; baranda simple; ventanas del motor | Puntillas del alero, postigos, listones, faroles |
@@ -396,7 +403,7 @@ Escenario 28: lo estimado se dice estimado
   Dado los modelos y el sector de techos turquesas
   Cuando se leen registry/map.json y "About"
   Entonces hay un registro propio de clase "simulated" que dice que alturas, formas y colores son estimados a partir de fotos y conocimiento local
-  Y dice que el contorno es de OpenStreetMap, salvo el frente del Salón San David y su unión con el cuerpo de atrás, que son estimados
+  Y dice que el contorno es de OpenStreetMap, salvo el frente del Salón San David, su unión con el cuerpo de atrás y la ochava de la Municipalidad, que son estimados
   Y "About" lo dice en inglés y en palabras simples
   Y ningún archivo incluye las fotos, enlaces a ellas ni nombres de personas
 ```
@@ -681,7 +688,7 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 ### Tramo 5: Capilla Tabernacl y Municipalidad
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/capilla-y-municipalidad`.
 - **Escenarios:** 20, 26 a 28 y 32.
-- **Commit (hasta 9 archivos):** `bake/` (paso de los modelos y valores), `registry/map.json` y `city.json` si cambia su texto, los dos tests y `ESTADO.md`; más `bake.sh` y `bake/canopy.py` por el pendiente de abajo.
+- **Commit (hasta 10 archivos):** `bake/` (paso de los modelos y valores), `registry/map.json` y `city.json` si cambia su texto, los dos tests, esta spec y `ESTADO.md`; más `bake.sh` y `bake/canopy.py` por el pendiente de abajo.
 - Van juntos porque los dos tienen nombre y contorno en OpenStreetMap y usan el paso del tramo 4.
 - **Suma un pendiente:** descargas de `bake.sh` y `bake/canopy.py` con tiempo de espera, teselas abiertas solo como GeoTIFF y comprobación de su sha256. No va en el tramo 3 para no llevarlo al límite de archivos.
 
@@ -753,6 +760,12 @@ Ninguna.
 3. **¿El frente de la Municipalidad que muestra la foto da a la ochava de San Martín y Rivadavia?** Propuesta: sí, en la ochava. Si da a una de las dos calles, decir a cuál.
 4. **¿Se corrige el terreno de las tres canchas en el tramo 3, solo dentro de `cities/trelew/`?** Propuesta: sí; si no se puede sin tocar el motor, se para y se decide con capturas.
 5. **En la foto de la Capilla Tabernacl, ¿la mitad derecha es la actual?** Propuesta: sí, y el lado izquierdo del frente se hace igual al derecho.
+
+**Decidido para el tramo 5 (2026-12-23):**
+- **Municipalidad, arcos:** marco simple color madera en los tres.
+- **Municipalidad, tono:** más cálido, con la gama del motor y sin tocarlo. Al mediodía seguirá algo apagada.
+- **Capilla Tabernacl, costados:** se quedan las tres ventanas angostas de cada lado. Siguen siendo estimadas: no está confirmado que hoy existan.
+- **Noche:** los frentes de los dos edificios quedan sin ventanas encendidas.
 
 **Ya decidido por la persona responsable (2026-12-23):**
 - **Tres edificios más con forma propia**, después de las líneas y los arcos y antes de los colores de techo.
