@@ -90,5 +90,28 @@
    "result": "Drawn on the three pitches; the written tiles are read back with the engine's decoder."
   },
   "limitations": "The lines and goals are estimated from the proportions of a regulation pitch, scaled to fit each outline: they are not the real markings or goals. Lines are 0.3 m wide, wider than real ones, so that they show from the air. Where a sidewalk or street covers one side, the lines are drawn beside it."
+ },
+ {
+  "id": "modelled-buildings",
+  "name": "Buildings with a shape of their own",
+  "provider": "Living Trelew (its own model)",
+  "category": "map",
+  "docs": "https://wiki.openstreetmap.org/wiki/Key:building",
+  "endpoint": "cities/trelew/bake/models.py",
+  "dataType": "Simplified 3D model built from the values in bake/models.json",
+  "coverage": "The Salón San David",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not applicable",
+  "updateFrequency": "on every bake, with the same result",
+  "observedLatency": null,
+  "license": "Own model. Its outline uses OpenStreetMap (© its contributors, ODbL 1.0, https://www.openstreetmap.org/copyright) and Google Open Buildings (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), distributed by Overture Maps.",
+  "class": "simulated",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "Written on the near, middle and far building tiles and read back with the engine's decoder."
+  },
+  "limitations": "Heights, shapes and colours are estimated from photos and local knowledge; they are not measurements. The front of the Salón San David and its join with the rear block are estimated: they extend the box around two building detections to the line of the rear block's facade, a modified version of the CC BY 4.0 data. The rest of the outline is from OpenStreetMap. The name is local knowledge."
  }
 ]

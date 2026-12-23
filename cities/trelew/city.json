@@ -39,11 +39,13 @@
   ],
   "text": {
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions.",
+    "buildingRest": "Footprint: OpenStreetMap and Overture. Height: recorded where known, otherwise estimated from the kind of building. Some buildings are simplified models with estimated shapes and heights: see About.",
     "more": [
       "Most trees are estimated, not surveyed. Their positions and heights are read from the Meta and WRI High Resolution Canopy Height Maps (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), a model of satellite imagery (source imagery © 2016 Maxar).",
       "Some trees in parks and squares are simulated: where the data already shows a wooded space, extra trees fill it up to an assumed density. Their positions do not come from any data. The map engine also scatters trees of its own in parks and woods, and those positions do not come from data either.",
       "Two football pitches that OpenStreetMap lacks had been detected by mistake as buildings. Each is now an approximate rectangle around that detection, a modified version of data from Google Open Buildings (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) through Overture Maps, and their use as pitches is local knowledge. In cemeteries, buildings detected from imagery are drawn low: that height is an assumption.",
-      "The lines and goals on three football pitches are estimated from the proportions of a regulation pitch. They are not the real markings."
+      "The lines and goals on three football pitches (two by Victoriano Ayuso street, near National Route 3, and one in the south-east, near Juan Manuel de Rosas) are estimated from the proportions of a regulation pitch. They are not the real markings.",
+      "The Salón San David is a simplified model: its heights, shape and colours are estimated from photos and local knowledge. Its outline comes from OpenStreetMap, except the front and its link to the building behind, which are estimated. That estimate uses the facade of the building behind and two building detections of Google Open Buildings (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), through Overture Maps."
     ]
   }
 }

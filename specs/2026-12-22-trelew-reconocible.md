@@ -3,7 +3,14 @@
 Estado: aprobada
 Fecha: 2026-12-22, ajustada el 2026-12-23
 
-**Aprobación:** toda la spec, con el ajuste del 2026-12-23. Los tramos 1 y 2 están mergeados.
+**Aprobación:** toda la spec, con los dos ajustes del 2026-12-23. Los tramos 1 a 3 están mergeados.
+
+**Ajuste del tramo 4 (2026-12-23), aprobado**
+- El frente del Salón San David pasa de 15 a unos 19,2 m: llega a la línea de fachada sobre Belgrano, y el cuerpo de atrás se une al frente.
+- La torre de la esquina es más profunda que ancha, con techo alargado.
+- La detección de 17 m² de la esquina se quita: la persona responsable confirmó que no existe como edificio aparte.
+- Nuevo: escenario 36. Cambian el 22, el 28 y el 33, y el tramo 4 pasa a 10 archivos.
+- Preguntas: sección 9.
 
 **Ajuste del 2026-12-23, aprobado**
 - Tres edificios más con forma propia: Salón San David, Capilla Tabernacl y Municipalidad de Trelew (tramos 4 y 5). En total son siete.
@@ -84,7 +91,7 @@ La persona responsable aportó capturas de Google Maps. Sirven **solo para mirar
 - Todo lo que se agrega al mapa sale de una fuente abierta con licencia registrada o del conocimiento propio de la persona responsable. Los árboles estimados salen de una regla de cálculo, no de las capturas: ni su posición ni su cantidad se miden sobre ellas.
 
 **Fotos de fachada.** No se conoce su autor ni su licencia: tampoco se suben, se enlazan ni se usan como textura. Sirven para describir con palabras y números redondos la forma, la altura y el color:
-- El contorno en planta sale siempre de OpenStreetMap. La única excepción propuesta es la esquina del Salón San David, que OpenStreetMap no tiene: ahí sale de dos detecciones abiertas (ver "Ubicación de los tres edificios nuevos").
+- El contorno en planta sale siempre de OpenStreetMap. La única excepción es el frente del Salón San David y su unión con el cuerpo de atrás, que OpenStreetMap no tiene: ahí se estima a partir de dos detecciones abiertas y de la fachada del way 1553208790 (ver "Ubicación de los tres edificios nuevos"). Las imágenes solo indican que el salón llega a la esquina y que no hay hueco; ninguna medida sale de ellas.
 - Alturas, posición de la torre, cantidad de columnas y colores se anotan en un archivo de `bake/`, cada uno con su origen (`photo` o `local knowledge`) y `"estimated": true`. No se llaman medidas.
 - La persona responsable confirma esos valores antes del commit.
 
@@ -117,7 +124,7 @@ Las alturas son estimaciones a ojo sobre las fotos. La persona responsable acept
 
 | Edificio | Se verá | Aproximado | No se verá |
 |---|---|---|---|
-| **Salón San David** | Paredes de ladrillo rojizo; frente sobre San Martín con dos torres cuadradas en los extremos, techos grises a cuatro aguas y cuerpo central más alto, de remate escalonado; ventanal central; cuerpo más bajo detrás, sobre Belgrano (pregunta 1) | Muros de las torres 9 m, puntas 11,5 m, remate central 10,5 m, cuerpo de atrás 7 m; el color sale de la gama ladrillo del motor, no del tono exacto; ventanal y ventanas en arco simple; un mástil | Cornisas dentadas, arcos ciegos en relieve, zócalo, rejas, carteles, banderas |
+| **Salón San David** | Paredes de ladrillo rojizo; frente sobre San Martín, hasta la esquina con Belgrano, con una torre en cada extremo; torre de la esquina más profunda sobre Belgrano que ancha sobre San Martín; techos grises a cuatro aguas, alargados y con cumbrera paralela a Belgrano; cuerpo central con remate escalonado y un tramo de hastial inclinado a cada lado; ventanal central en arco; cuerpo más bajo detrás, sobre Belgrano, unido al frente | Contorno estimado: frente de 19,2 x 8,7 m; torres de 5 m de ancho y todo el fondo del frente, 8,7 m; la torre del otro extremo se supone igual a la de la esquina. Muros de las torres 9 m, puntas 11,5 m, remate central 10,5 m, cuerpo de atrás 7 m, a dos aguas y con faldón en el extremo sur; el color sale de la gama ladrillo del motor, no del tono exacto; ventanal y ventanas en arco simple; un mástil en cada torre | Cornisas dentadas, arcos ciegos en relieve, zócalo, rejas, carteles, banderas |
 | **Capilla Tabernacl** | Nave única de ladrillo rojizo; techo gris a dos aguas; hastial al frente, sobre Belgrano, con borde blanco; puerta central y una ventana a cada lado, terminadas en punta y con marco claro | Alero 4 m, cumbrera 7,5 m; tono del ladrillo; la mitad izquierda se supone igual a la derecha; laterales con ventanas simples | Hiladas del ladrillo, placa, verja y pilares, árbol, revoque de los edificios vecinos |
 | **Municipalidad de Trelew** | Una planta alta de color crema, con techo plano; galería al frente con cuatro columnas claras; tres aberturas grandes en arco; escalinata central; balcón curvo saliente y parapeto claro | Piso 1 m, cornisa 6,5 m, parapeto 8 m, mástil 11 m; aberturas como piezas oscuras; escalera de pocos escalones; frente sobre la ochava (pregunta 3); parapeto liso | Carpintería de madera y vidrios en abanico, juntas del revoque, calados del parapeto, rejas, canteros, escudos, banderas, farol |
 | **Banco de la Nación** | Paredes blancas; techo rojo de varias aguas; frontones triangulares en la esquina y los costados; entrada en la ochava con dos columnas; torre blanca con balcón, campanario más angosto y techitos rojos | Alero 8 m, cumbrera 12 m, torre 24 m; posición de la torre; reloj como disco claro con borde oscuro, sin agujas; ventanas altas en arco simple | Molduras, capiteles, números del reloj, campanas, zócalo celeste, baranda calada |
@@ -134,14 +141,32 @@ La persona responsable indicó dónde está cada uno. La posición y el contorno
 |---|---|---|
 | Municipalidad de Trelew | OpenStreetMap, way 324619631, con nombre, 514 m² (-43.25318, -65.30831), San Martín y Rivadavia | resuelta |
 | Capilla Tabernacl | OpenStreetMap, way 767477975, con nombre, 266 m² (-43.2525, -65.30779), sobre Belgrano | resuelta |
-| Salón San David, esquina | San Martín y Belgrano. Sin edificio en OpenStreetMap; en Overture hay dos detecciones chicas de Google, con identificadores que empiezan por `45df` y `39e4` | pregunta 2 |
-| Salón San David, cuerpo de atrás | OpenStreetMap, way 1553208790, sin nombre, 670 m² (-43.25322, -65.30669), sobre Belgrano. Que sea parte del salón es una deducción, no un dato | pregunta 1 |
+| Salón San David, esquina | San Martín y Belgrano. Sin edificio en OpenStreetMap; en Overture hay dos detecciones chicas de Google: `45dff6b5-a961-4e94-8f2b-00f66e3b9eba` (89 m²) y `39e42970-4311-43c1-bcb9-ce0073373a4e` (40 m²) | uso aprobado; contorno ampliado, pregunta A |
+| Salón San David, cuerpo de atrás | OpenStreetMap, way 1553208790, sin nombre, 670 m² (-43.25322, -65.30669), sobre Belgrano. Que sea parte del salón lo confirmó la persona responsable, no es un dato | resuelta; unión con el frente, pregunta B |
 
-**Propuesta para el salón**
-- El frente ocupa la envolvente de las dos detecciones, recortada para no pisar la torre vecina, las calzadas ni otros edificios. Es un contorno aproximado y así se registra, con la licencia de Google Open Buildings (CC BY 4.0).
-- El cuerpo de atrás usa el contorno del way 1553208790.
+**Contorno propuesto para el salón (preguntas A a D)**
+
+Las dos detecciones solas dan 15 x 8,7 m y no llegan a la esquina. La persona responsable remitió a dos imágenes, en las que el salón ocupa la esquina y sigue sin hueco por Belgrano. La regla usa solo datos abiertos:
+1. **Frente y fondo:** los de la envolvente de las dos detecciones. No cambian la línea sobre San Martín ni los 8,7 m de fondo.
+2. **Lado de Belgrano:** la recta del frente se prolonga hasta cortar la recta de la fachada oeste del way 1553208790, también prolongada.
+3. **Unión:** el cuerpo de atrás se prolonga hacia el norte hasta tocar el frente: por Belgrano, sobre esa misma recta; del otro lado, con una recta entre las dos esquinas este.
+
+| Resultado | Medida aproximada |
+|---|---|
+| Frente sobre San Martín | 19,2 m (4,2 m más que las detecciones), con 167 m² |
+| Reparto del frente | torres de 5 m y centro de 9,2 m; es una propuesta, no una medida |
+| Unión con el cuerpo de atrás | cubre un hueco de 6,9 a 8 m, con 136 m² |
+| Superficie total | unos 970 m², de los que unos 170 no figuran en ninguna fuente |
+| Hasta la vereda que dibuja el motor | 3,5 m en San Martín y 4,9 m en Belgrano: no la pisa, tampoco la calzada |
+| Hasta la torre vecina (way 841980685) | 0,5 m, igual que antes; la unión no la toca |
+
+- **Precisión:** las medidas nuevas se leyeron sobre el plano hecho con datos abiertos, con unos 0,2 m de margen. El Builder las recalcula con las coordenadas originales antes de modelar.
+- **Control:** el edificio de la esquina de enfrente, cruzando San Martín, queda en los datos a unos 4,7 m de la vereda de Belgrano. Los 4,9 m del salón son coherentes con eso.
+- **Descartado, cerrar en el borde de vereda del motor:** daría un frente de unos 24 m que sobresale unos 5 m de la fachada del cuerpo de atrás, sobre la vereda real. En las imágenes los dos cuerpos siguen la misma línea.
+- **Detección de 17 m²** (`ff2d1129…`): no queda dentro del contorno, sino casi toda entre él y la vereda de Belgrano, pegada a la torre de la esquina. Puede ser la propia torre mal ubicada; es una deducción. Si se dejara, se vería un bloque suelto contra el salón. Solo se quita con confirmación (escenario 22).
+- El contorno se registra como estimado, con Google Open Buildings (CC BY 4.0) y OpenStreetMap (ODbL) como base.
 - Se ubica por identificador, nunca buscando "San David": ese nombre es el de la torre. En su ficha figura "Salón San David", que es conocimiento local.
-- Si en esa envolvente no entra un frente con dos torres, el Builder para y muestra el contorno. No lo agranda a ojo. La alternativa es dibujar antes el salón en OpenStreetMap, con imágenes que ese proyecto autorice.
+- Si al recalcular el contorno pisa algo o el frente difiere en más de 0,5 m, el Builder para y lo muestra. No lo ajusta a ojo. La alternativa es dibujar antes el salón en OpenStreetMap, con imágenes que ese proyecto autorice.
 
 ### Zona del cementerio, las canchas y los techos turquesas
 **Leído en el código**
@@ -260,7 +285,7 @@ Escenario 5: la receta propia no reemplaza al motor
 Escenario 22: solo se quita lo confirmado
   Dado la lista de edificios falsos de exceptions.json, cada uno con identificador, motivo y confirmación
   Cuando se ejecuta la receta
-  Entonces esos edificios no llegan al mapa: hoy son cinco, los de la tabla "Medido"
+  Entonces esos edificios no llegan al mapa: hoy son seis, los cinco de la tabla "Medido" y la detección de 17 m² junto al Salón San David (confirmado el 2026-12-23)
   Y el total de edificios baja exactamente en esa cantidad
   Y los demás edificios dentro de canchas, del hipódromo y de los cementerios siguen estando
   Y la receta rechaza quitar un edificio que viene de OpenStreetMap
@@ -353,15 +378,25 @@ Escenario 33: el Salón San David se ubica sin confundirlo con la torre
   Y al tocarlo aparece "Salón San David"
   Y la torre del way 841980685 conserva su forma, su altura y su nombre
   Y el modelo no se superpone con la torre, con otros edificios ni con las calzadas
-  Y registry/map.json dice que el contorno de la esquina es aproximado, con su fuente y su licencia, y que el nombre es conocimiento local
-  Y si en ese contorno no entra el frente, el Builder para y consulta
+  Y registry/map.json dice que el contorno del frente y su unión con el cuerpo de atrás son estimados, con sus fuentes y licencias, y que el nombre es conocimiento local
+```
+```
+Escenario 36: el Salón San David llega a la esquina
+  Dado las dos detecciones de la esquina y la fachada oeste del way 1553208790
+  Cuando la receta calcula el contorno con la regla de "Contorno propuesto para el salón"
+  Entonces el frente mide 19,2 m, con 0,5 m de tolerancia, y su extremo oeste cae sobre la recta de esa fachada
+  Y el frente y el cuerpo de atrás forman un solo contorno, sin hueco entre ellos
+  Y el contorno no pisa calzadas, veredas, la torre del way 841980685 ni otros edificios
+  Y la torre de la esquina es más profunda sobre Belgrano que ancha sobre San Martín
+  Y si se confirmó que la detección de 17 m² no existe, no se dibuja
+  Y si alguna medida o distancia no se cumple, el bake se detiene con un mensaje que nombra el salón
 ```
 ```
 Escenario 28: lo estimado se dice estimado
   Dado los modelos y el sector de techos turquesas
   Cuando se leen registry/map.json y "About"
   Entonces hay un registro propio de clase "simulated" que dice que alturas, formas y colores son estimados a partir de fotos y conocimiento local
-  Y dice que el contorno es de OpenStreetMap, salvo la esquina del Salón San David
+  Y dice que el contorno es de OpenStreetMap, salvo el frente del Salón San David y su unión con el cuerpo de atrás, que son estimados
   Y "About" lo dice en inglés y en palabras simples
   Y ningún archivo incluye las fotos, enlaces a ellas ni nombres de personas
 ```
@@ -523,7 +558,7 @@ Escenario 20: no se rompe nada ni se toca el motor
   Y no hay claves, datos personales, mapas generados, imágenes de referencia ni menciones privadas
 ```
 
-Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parecido del 26 y el 30 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30, 31, 33 y 34) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
+Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parecido del 26 y el 30 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30, 31, 33, 34 y 36) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
 
 ### Notas para construir
 - **Quitar edificios:** `building.parquet` se reutiliza entre bakes. La receta guarda aparte el original de Overture y rehace el recortado desde él. Va antes de `canopy.py`, que usa los edificios como obstáculos.
@@ -585,7 +620,8 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 - **Formato de los tiles:** el paso propio (líneas, arcos, modelos y techos) depende de un formato interno. Un test comprueba que lo escrito se lee con el decodificador del motor.
 - **Parecido:** las formas se estiman de una o dos caras visibles en cada foto; las caras que no se ven quedan simples.
 - **Identificadores:** si una versión nueva de Overture cambia los de la lista, el bake se detiene y hay que revisarla. Vale también para las dos detecciones del Salón San David.
-- **Salón San David:** el contorno de la esquina sale de dos detecciones chicas y puede no alcanzar para el frente. Por eso su tramo empieza mostrando el contorno.
+- **Salón San David:** unos 170 m² del contorno no están en ninguna fuente abierta: se deducen prolongando líneas de datos abiertos. La forma puede no coincidir con la real en uno o más metros. Se registra como estimado y se corrige si alguien dibuja el edificio en OpenStreetMap.
+- **Tramo 4 en el límite de 10 archivos:** si hace falta otro, se para y se divide.
 - **Terreno de las canchas:** la solución propuesta no está probada. Si no funciona, el tramo 3 se detiene (escenario 35).
 - **Falsos que quedan:** al no haber regla automática, puede haber otros edificios falsos en la ciudad. Se corrigen a medida que se confirman.
 - **Cobertura:** no está comprobado que las fuentes de copas distingan los árboles de vereda, ni qué barrios y edificios tienen nombre en los datos. Cada tramo empieza por consultarlo.
@@ -636,10 +672,11 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 
 ### Tramo 4: Salón San David
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/salon-san-david`.
-- **Escenarios:** 20, 26 a 28, 32 y 33.
-- **Commit (hasta 9 archivos):** `bake.sh`, un archivo con el paso de los modelos y otro con sus valores estimados en `bake/`, `registry/map.json`, `text.more` en `city.json`, los dos tests, `ESTADO.md` y, si cambia, esta spec.
+- **Escenarios:** 20, 22, 26 a 28, 32, 33 y 36.
+- **Commit (10 archivos, en el límite):** `bake.sh`, un archivo con el paso de los modelos y otro con sus valores estimados en `bake/`, `bake/exceptions.json` (solo si se quita la detección de 17 m²), `registry/map.json`, `text.more` en `city.json`, los dos tests, esta spec y `ESTADO.md`.
 - Va solo porque es el más incierto de los tres y, además, crea el paso que usan todos los modelos.
-- **Empieza por el contorno:** se leen los identificadores completos, se comprueba que entre el frente y se le muestra a la persona responsable antes de modelar.
+- **Empieza recalculando el contorno** con las coordenadas originales (escenario 36). Si cumple, se modela; si no, se para y se muestra. No empieza hasta que se apruebe este ajuste.
+- **No toca `bake/pitches.py`**, para no pasar de 10 archivos: el paso de los modelos trae sus propias piezas, con las normales hacia afuera. Los arreglos de ese archivo quedan en "Pendientes" de `ESTADO.md`.
 
 ### Tramo 5: Capilla Tabernacl y Municipalidad
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/capilla-y-municipalidad`.
@@ -700,7 +737,16 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - Empieza cuando la persona responsable está conforme con los anteriores. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
 
 ## 9. Preguntas abiertas
-Ninguna. Las cinco del ajuste del 2026-12-23 quedaron cerradas ese día: la persona responsable respondió que sí a las cinco propuestas.
+Ninguna.
+
+**Del ajuste del tramo 4, cerradas.** La persona responsable aprobó las cuatro propuestas el 2026-12-23:
+
+- **A. ¿El frente llega hasta la línea de fachada del cuerpo de atrás, sobre Belgrano?** Propuesta: sí, 19,2 x 8,7 m, rotulado como estimado.
+- **B. ¿El frente y el cuerpo de atrás están unidos, sin patio ni pasillo entre ellos?** Propuesta: sí; se rellena el hueco de unos 7 m con el cuerpo más bajo.
+- **C. ¿La construcción de 17 m² de la esquina no existe como edificio aparte?** Propuesta: no existe y se quita por su identificador.
+- **D. ¿Las dos torres son iguales, de unos 5 m de ancho y 8,7 m de fondo, con techo alargado hacia Belgrano?** Propuesta: sí. La de la esquina se deduce de la foto; el fondo de la otra no se ve y se supone igual.
+
+**Cerradas.** A las cinco del primer ajuste del 2026-12-23, la persona responsable respondió que sí ese día:
 
 1. **¿El Salón San David llega hasta el bloque de atrás, sobre Belgrano (way 1553208790)?** Propuesta: sí, como un cuerpo más bajo, de ladrillo y con techo gris a dos aguas. Si no es parte del salón, se modela solo la esquina y ese bloque queda como está.
 2. **¿Vale usar las dos detecciones de Google para el contorno de la esquina, que falta en OpenStreetMap?** Propuesta: sí, rotulado como aproximado. Si no alcanza para el frente, se para y se consulta.
