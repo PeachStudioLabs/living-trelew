@@ -18,7 +18,7 @@
   "status": "baked",
   "tested": {
    "at": "2026-12-22",
-   "result": "HTTP 200; the two tiles cover 100% of Trelew's bounds. Licence read in the dataset's entry in the AWS Registry of Open Data."
+   "result": "HTTP 200; the two tiles cover 100% of Trelew's bounds. License read in the dataset's entry in the AWS Registry of Open Data."
   },
   "limitations": "Tree positions and heights are estimated: they come from a model of satellite imagery, not from a survey. The imagery is several years old, so trees may be missing, extra or out of place."
  },
@@ -64,8 +64,31 @@
   "status": "baked",
   "tested": {
    "at": "2026-12-22",
-   "result": "Licence read in the sources of the Overture attribution page (github.com/OvertureMaps/docs) and of Google's Earth Engine catalogue entry (github.com/google/earthengine-catalog)."
+   "result": "License read in the sources of the Overture attribution page (github.com/OvertureMaps/docs) and of Google's Earth Engine catalogue entry (github.com/google/earthengine-catalog)."
   },
-  "limitations": "The outline is approximate: it is what a model detected, not the field of play. That these are pitches is local knowledge. They are drawn with the engine's green pitch material."
+  "limitations": "What is drawn is the rectangle that encloses each detection, a modified version of the CC BY 4.0 data. The outline is approximate: it is what a model detected, not the field of play. That these are pitches is local knowledge. They are drawn with the engine's green pitch material."
+ },
+ {
+  "id": "pitch-markings",
+  "name": "Lines and goals on three football pitches",
+  "provider": "Living Trelew (its own calculation rule)",
+  "category": "map",
+  "docs": "https://wiki.openstreetmap.org/wiki/Tag:leisure%3Dpitch",
+  "endpoint": "cities/trelew/bake/pitches.py",
+  "dataType": "Lines and goals computed inside the outline of each pitch",
+  "coverage": "The two pitches next to Victoriano Ayuso and one in the south-east",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not applicable",
+  "updateFrequency": "on every bake, with the same result",
+  "observedLatency": null,
+  "license": "Own calculation. It is drawn inside outlines from OpenStreetMap (© its contributors, ODbL 1.0, https://www.openstreetmap.org/copyright) and from Google Open Buildings (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).",
+  "class": "simulated",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "Drawn on the three pitches; the written tiles are read back with the engine's decoder."
+  },
+  "limitations": "The lines and goals are estimated from the proportions of a regulation pitch, scaled to fit each outline: they are not the real markings or goals. Lines are 0.3 m wide, wider than real ones, so that they show from the air. Where a sidewalk or street covers one side, the lines are drawn beside it."
  }
 ]

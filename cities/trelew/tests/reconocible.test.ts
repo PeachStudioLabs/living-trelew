@@ -7,8 +7,8 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1) y edificios que sobran, canchas y cementerio (tramo 2).
-// Los escenarios 1, 3 y 32 son de revisión manual (ver ESTADO.md).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2) y líneas y arcos de las canchas (tramo 3).
+// Los escenarios 1, 3, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
 const ROOT = join(CITY_DIR, '..', '..');
@@ -19,6 +19,8 @@ const ADDED = join(ROOT, '.geo', 'trelew', 'canopy', 'added.json');
 const ESTIMATED = join(ROOT, '.geo', 'trelew', 'canopy', 'estimated.json');
 const tiles = tilesDir();
 const baked = existsSync(join(tiles, 'meta.json')) && tilesCity() === 'trelew';
+// materiales de tools/bake/bake.py: 29 a 34 son servicio, calle, avenida, ruta, pista y rodaje
+const STREET = (m: number) => m >= 29 && m <= 34;
 
 describe('Escenario 2: se suman árboles desde una fuente abierta', () => {
   it('registry/map.json indica la fuente, su licencia y que las posiciones son estimadas', () => {
@@ -96,15 +98,16 @@ roads = sorted((r[0] for r in layers['road'] if r[1] == 5 and not r[3] and not r
 at = lambda p: [p.x, p.y, 0]
 print(json.dumps([[at(g.representative_point()) for g in large], [at(g.interpolate(0.5, normalized=True)) for g in roads]]))
 `);
-      const street = (m: number) => m >= 29 && m <= 34;
-      expect(drawnHits(roofs, street).roofs).toBeGreaterThan(0);
-      expect(drawnHits(streets, street).ground).toBeGreaterThan(0);
+      const covered = new Set<string>();
+      drawnHits(roofs, STREET, covered, 'roofs');
+      expect(covered.size).toBeGreaterThanOrEqual(roofs.length / 2);
+      expect(drawnHits(streets, STREET).ground).toBeGreaterThan(0);
     });
 
     // Se compara contra lo que el mapa dibuja, no contra los filtros de la receta.
     it('ningún árbol agregado queda bajo un techo, una calzada, la pista o el agua dibujados', () => {
       const added: [number, number, number][] = [...JSON.parse(read(ADDED)), ...JSON.parse(read(ESTIMATED))];
-      expect(drawnHits(added, (m) => m >= 29 && m <= 34)).toEqual({ roofs: 0, ground: 0, water: 0 });
+      expect(drawnHits(added, STREET)).toEqual({ roofs: 0, ground: 0, water: 0 });
     });
   });
 });
@@ -260,9 +263,9 @@ def left(): return duckdb.connect().execute(f"select id, height from '{G}/overtu
 const inFixture = (script: string) => python(`${fixture}\n${script}`);
 
 describe('Escenario 22: solo se quita lo confirmado', () => {
-  it('exceptions.json lista los cuatro edificios falsos, con identificador, motivo y confirmación', () => {
+  it('exceptions.json lista los cinco edificios falsos, con identificador, motivo y confirmación', () => {
     const list: { id: string; reason: string; confirmed: string }[] = JSON.parse(read(join(CITY_DIR, 'bake', 'exceptions.json'))).falseBuildings;
-    expect(list.map((e) => e.id.slice(0, 8)).sort()).toEqual(['27d0c4ea', '5240c007', '6b9e37ec', '722b0ac2']);
+    expect(list.map((e) => e.id.slice(0, 8)).sort()).toEqual(['10a6f69a', '27d0c4ea', '5240c007', '6b9e37ec', '722b0ac2']);
     for (const e of list) expect(Boolean(e.reason && e.confirmed), e.id).toBe(true);
   });
 
@@ -290,6 +293,15 @@ except SystemExit as e: print(json.dumps([str(e), len(left())]))
 });
 
 describe('Escenario 23: detección sin confirmar o que ya no existe', () => {
+  it.skipIf(!existsSync(PY))('avisa de la entrada de la lista que no tiene confirmación', () => {
+    expect(inFixture(`
+import contextlib, io
+out = io.StringIO()
+with contextlib.redirect_stderr(out): fixes.apply(G, [{'id': 'g1', 'reason': 'x'}, entry('g3')])
+print(json.dumps(out.getvalue()))
+`)).toMatch(/warning.*g1.*confirmed/);
+  });
+
   it.skipIf(!existsSync(PY))('una detección sin confirmación se conserva', () => {
     expect(inFixture(`
 fixes.apply(G, [{'id': 'g1', 'reason': 'x'}])
@@ -333,9 +345,11 @@ print(json.dumps(sum(a[1] == 'pitch' for a in fixes.dress(layers, G, [entry('g1'
     expect(pitches.license).toContain('CC BY 4.0');
     expect(pitches.limitations).toMatch(/approximate/);
     expect(pitches.limitations).toMatch(/local knowledge/);
+    expect(pitches.limitations).toMatch(/rectangle that encloses.*modified version of the CC BY 4\.0 data/);
     const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
     expect(about).toMatch(/football pitches.*approximate.*Google Open Buildings \(CC BY 4\.0/);
     expect(about).toMatch(/local knowledge/);
+    expect(about).toMatch(/rectangle around that detection, a modified version/);
   });
 });
 
@@ -385,9 +399,9 @@ print(json.dumps({
   let cached: ReturnType<typeof facts>;
   const data = () => (cached ??= facts());
 
-  it('Escenario 22: el total de edificios baja en cuatro y ninguno de los cuatro tiene techo dibujado', () => {
+  it('Escenario 22: el total de edificios baja en cinco y ninguno de los cinco tiene techo dibujado', () => {
     expect(data().gone).toEqual(data().listed);
-    expect(data().gone).toHaveLength(4);
+    expect(data().gone).toHaveLength(5);
     expect(data().new).toBe(0);
     expect(drawnHits(data().removed_points, () => false).roofs).toBe(0);
   });
@@ -404,7 +418,271 @@ print(json.dumps({
     expect(data().osm_changed).toBe(0);
     expect(data().others_changed).toBe(0);
     expect(drawnHits(data().cemetery_points, (m) => m === 5).ground).toBe(0);
-    expect(drawnHits(data().cemetery_points, (m) => m === 15).ground).toBeGreaterThan(0);
+    const light = new Set<string>();
+    drawnHits(data().cemetery_points, (m) => m === 15, light);
+    expect(light.size).toBeGreaterThanOrEqual(data().cemetery_points.length * 0.95);
+  });
+});
+
+// Una cancha inventada de 60 x 38 m, girada, sobre un suelo alabeado que en partes tapa la superficie dibujada.
+// El tile se escribe con el formato del motor y se le pasa el paso de las canchas.
+const pitchFixture = `
+import json, os, tempfile, numpy as np, shapely, shapely.affinity, codec, pitches
+surface = shapely.affinity.rotate(shapely.box(100, 100, 160, 138), 30, origin=(130, 119))
+ground = lambda x, n: 10 + 0.3 * np.sin(x / 9) + 0.25 * np.cos(n / 7)
+OUT = tempfile.mkdtemp(); os.makedirs(OUT + '/g'); os.makedirs(OUT + '/b')
+def tri(ring, mat, dz):
+    v = np.array(ring, float)
+    p = np.column_stack([np.round((v[:, 0] - 500) * 16), np.round((ground(v[:, 0], v[:, 1]) + dz) * 16), np.round(-(v[:, 1] - 500) * 16), np.zeros(3)]).astype('i2')
+    return p, np.tile(np.array([mat, 128, 0, 7], 'u1'), (3, 1))
+def mesh(tris):
+    return np.concatenate([t[0] for t in tris]), np.concatenate([t[1] for t in tris]), np.arange(3 * len(tris), dtype='u2')
+def cells(x0, x1, n0, n1, step, mat, dz):
+    out = []
+    for x in range(x0, x1, step):
+        for n in range(n0, n1, step):
+            a, b, c, d = (x, n), (x + step, n), (x + step, n + step), (x, n + step)
+            out += [tri([a, b, c], mat, dz), tri([a, c, d], mat, dz)]
+    return out
+base = mesh(cells(64, 192, 64, 192, 16, 0, 0))
+# encima: césped fuera de la cancha, la cancha (apoyada con otros triángulos) y, después, una calle lejos de ella
+ring = list(surface.exterior.coords)
+before = cells(10, 30, 10, 30, 10, 3, 0)
+pitch = [tri([ring[0], ring[1], ring[2]], 4, 0), tri([ring[0], ring[2], ring[3]], 4, 0)]
+after = cells(200, 220, 200, 220, 10, 30, 0)
+over = mesh(before + pitch + after)
+codec.write(OUT + '/g/0_0.bin', {}, {'bp': base[0], 'ba': base[1], 'bi': base[2], 'op': over[0], 'oa': over[1], 'oi': over[2]})
+json.dump({'tiles': {'g': [[0, 0]], 'b': []}}, open(OUT + '/meta.json', 'w'))
+`;
+// pitches.plan() da el trazado; acá se muestrean puntos cada 1 m dentro de la cancha y a lo largo de las líneas
+const samples = `
+def every_metre(g):
+    x0, n0, x1, n1 = g.bounds
+    return [[float(x), float(n), 0] for x in np.arange(x0, x1, 1.0) for n in np.arange(n0, n1, 1.0) if g.contains(shapely.Point(x, n))]
+def along(lines, blocked):
+    out = []
+    for _, xy in lines:
+        g = shapely.LineString(xy)
+        out += [[p.x, p.y, 0] for p in (g.interpolate(s) for s in np.arange(0.5, g.length, 1.0)) if not blocked.intersects(p)]
+    return out
+`;
+
+type Pt = [number, number, number];
+type Sec = ReturnType<typeof decodeTile>['s'];
+type Tiles = () => Iterable<{ tile: Sec; x: number; y: number }>;
+
+function tileAt(file: string) {
+  const z = gunzipSync(readFileSync(file));
+  return decodeTile(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer).s;
+}
+
+// Altura dibujada más alta en cada punto, entre los triángulos que pasan `keep`; NaN donde no hay ninguno.
+function heights(points: Pt[], source: Tiles, part: 'b' | 'o' | '', keep: (mat: number) => boolean) {
+  const out = points.map(() => NaN);
+  const [west, east, south, north] = [0, 0, 1, 1].map((axis, k) => (k % 2 ? Math.max : Math.min)(...points.map((p) => p[axis])));
+  for (const { tile, x: tx, y: ty } of source()) {
+    const p = tile[`${part}p`], a = tile[`${part}a`], idx = tile[`${part}i`];
+    if (!p) continue;
+    for (let i = 0; i < idx.length; i += 3) {
+      if (!keep(a[idx[i] * 4])) continue;
+      const [A, B, C] = [0, 1, 2].map((k) => { const v = idx[i + k] * 4; return [p[v] / 16 + tx * 1000 + 500, -p[v + 2] / 16 + ty * 1000 + 500, p[v + 1] / 16]; });
+      const area = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+      if (Math.abs(area) < 0.01) continue;
+      const [x0, x1] = [Math.min(A[0], B[0], C[0]) - 0.1, Math.max(A[0], B[0], C[0]) + 0.1];
+      const [n0, n1] = [Math.min(A[1], B[1], C[1]) - 0.1, Math.max(A[1], B[1], C[1]) + 0.1];
+      if (x1 < west || x0 > east || n1 < south || n0 > north) continue;
+      points.forEach(([px, pn], k) => {
+        if (px < x0 || px > x1 || pn < n0 || pn > n1) return;
+        const u = ((B[0] - px) * (C[1] - pn) - (B[1] - pn) * (C[0] - px)) / area;
+        const v = ((C[0] - px) * (A[1] - pn) - (C[1] - pn) * (A[0] - px)) / area;
+        if (u < -0.02 || v < -0.02 || u + v > 1.02) return;
+        const z = u * A[2] + v * B[2] + (1 - u - v) * C[2];
+        if (!(out[k] >= z)) out[k] = z;
+      });
+    }
+  }
+  return out;
+}
+
+// Puntos donde la superficie de `mat` no está dibujada, queda bajo el suelo base o a más de 0,3 m de él
+function badHeights(points: Pt[], source: Tiles, mat: number) {
+  expect(points.length).toBeGreaterThan(0);
+  const base = heights(points, source, 'b', () => true), top = heights(points, source, 'o', (m) => m === mat);
+  return points.map((p, k) => ({ x: p[0], n: p[1], gap: top[k] - base[k] })).filter((r) => !(r.gap > 0 && r.gap <= 0.3));
+}
+
+const triangles = (s: Sec, part: 'o' | 'b', mats: number[]) => {
+  const out: string[] = [];
+  for (let i = 0; i < s[`${part}i`].length; i += 3) {
+    const v = [0, 1, 2].map((k) => s[`${part}i`][i + k]);
+    if (mats.includes(s[`${part}a`][v[0] * 4])) out.push(v.map((j) => [...s[`${part}p`].slice(j * 4, j * 4 + 4), ...s[`${part}a`].slice(j * 4, j * 4 + 4)].join(',')).join(';'));
+  }
+  return out;
+};
+
+describe('Escenario 31: líneas y arcos de las canchas de fútbol', () => {
+  const plan = (streets: string) => python(`
+import json, shapely, pitches
+surface = shapely.box(0, 0, 60, 38)
+streets = ${streets}
+lines, goals = pitches.plan(surface, streets)
+drawn = pitches.painted(lines, surface, streets)
+print(json.dumps({
+  'names': sorted(n for n, _ in lines), 'outside': drawn.difference(surface.buffer(0.001)).area,
+  'bounds': [round(v, 2) for v in drawn.bounds], 'on_street': drawn.intersection(shapely.union_all(streets)).area,
+  'goals': [{'x': round(g['at'][0], 2), 'n': round(g['at'][1], 2), 'width': round(g['width'], 2), 'height': round(g['height'], 2)} for g in goals]}))
+`);
+
+  it.skipIf(!existsSync(PY))('borde, línea media, círculo y áreas dentro de la superficie, y dos arcos en los lados cortos', () => {
+    const out = plan('[]');
+    expect(out.names).toEqual(['area', 'area', 'boundary', 'circle', 'goal area', 'goal area', 'halfway']);
+    expect(out.outside).toBeLessThan(0.001);
+    expect(out.goals.map((g: { x: number; n: number }) => [g.x, g.n]).sort()).toEqual([[1, 19], [59, 19]].sort());
+    for (const g of out.goals) {
+      expect(g.width).toBeGreaterThanOrEqual(5);
+      expect(g.width).toBeLessThanOrEqual(7.32);
+      expect(g.height).toBeGreaterThanOrEqual(2);
+      expect(g.height).toBeLessThanOrEqual(2.4);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('una calle que tapa un costado deja las líneas y los arcos en la parte que se ve', () => {
+    const out = plan('[shapely.box(-5, 35, 65, 40)]');
+    expect(out.on_street).toBe(0);
+    expect(out.bounds[3]).toBeLessThan(35);
+    expect([out.bounds[0], out.bounds[2]]).toEqual([0.85, 59.15]); // el largo no se recorta
+    expect(out.goals.map((g: { n: number }) => g.n)).toEqual([17.75, 17.75]);
+  });
+
+  it.skipIf(!existsSync(PY))('crea el tile de edificios de los arcos si no existe, lo suma a meta.json y repetir da lo mismo', () => {
+    const [out, same] = python(`${pitchFixture}
+import shutil
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+pitches.draw(OUT, [surface], []); pitches.draw(again, [surface], [])
+read = lambda d, k: open(d + '/' + k + '/0_0.bin.gz', 'rb').read()
+print(json.dumps([OUT, all(read(OUT, k) == read(again, k) for k in 'gb')]))
+`);
+    try {
+      expect(same).toBe(true);
+      expect(JSON.parse(read(join(out, 'meta.json'))).tiles.b).toEqual([[0, 0]]);
+      const goals = tileAt(join(out, 'b', '0_0.bin.gz'));
+      expect(goals.p.length / 4).toBeGreaterThan(0);
+      expect(goals.info.length).toBe(0); // sin ficha ni nombre
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it('registry/map.json y "About" dicen que líneas y arcos son estimados a partir de proporciones reglamentarias', () => {
+    const records = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json')));
+    const markings = records.find((r: { id: string }) => r.id === 'pitch-markings');
+    expect(markings.class).toBe('simulated');
+    expect(markings.limitations).toMatch(/estimated.*proportions of a regulation pitch/);
+    const more: string[] = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more;
+    expect(more.join(' ')).toMatch(/lines and goals[^.]*estimated[^.]*proportions of a regulation pitch/);
+  });
+});
+
+describe('Escenario 34: el terreno no tapa las canchas ni corta sus líneas', () => {
+  it.skipIf(!existsSync(PY))('la superficie y las líneas quedan sobre el suelo, a 0,3 m como máximo, y lo demás no cambia', () => {
+    const [before, out, inside, onLines] = python(`${pitchFixture}
+${samples}
+import shutil
+before = tempfile.mkdtemp(); shutil.copytree(OUT, before, dirs_exist_ok=True)
+pitches.draw(OUT, [surface], [])
+lines, _ = pitches.plan(surface, [])
+print(json.dumps([before, OUT, every_metre(surface.buffer(-0.2)), along(lines, shapely.Polygon())]))
+`);
+    try {
+      const [a, b] = [before, out].map((d) => tileAt(join(d, 'g', '0_0.bin.gz')));
+      const only = (s: Sec): Tiles => () => [{ tile: s, x: 0, y: 0 }];
+      // control: antes del paso el suelo sí tapaba parte de la cancha
+      expect(badHeights(inside, only(a), 4).length).toBeGreaterThan(0);
+      expect(badHeights(inside, only(b), 4)).toEqual([]);
+      expect(badHeights(onLines, only(b), 33)).toEqual([]);
+      expect(triangles(b, 'b', [0])).toEqual(triangles(a, 'b', [0]));
+      expect(triangles(b, 'o', [3, 30])).toEqual(triangles(a, 'o', [3, 30]));
+      // la cancha se sigue dibujando antes que la calle, y las líneas al final
+      const order = [...b.oi].filter((_, i) => i % 3 === 0).map((v) => b.oa[v * 4]);
+      expect(order.indexOf(4)).toBeLessThan(order.indexOf(30));
+      expect(order.at(-1)).toBe(33);
+    } finally {
+      for (const d of [before, out]) rmSync(d, { recursive: true, force: true });
+    }
+  });
+});
+
+describe.skipIf(!baked)('Tramo 3 en el mapa generado', () => {
+  const G = join(ROOT, '.geo', 'trelew');
+  const facts = () => python(`
+import json, numpy as np, shapely, fixes, pitches
+${samples}
+surfaces, streets = pitches.sources(${JSON.stringify(G)}, ${JSON.stringify(tiles)})
+blocked = shapely.union_all(streets)
+# las construcciones salen de los edificios de Overture, no del trazado
+import duckdb
+rows = duckdb.connect().execute("select wkb from '${G}/overture/building.parquet'").fetchall()
+# se miran todos, pero solo se unen los que tocan una cancha: unir la ciudad entera tarda demasiado
+shapes = fixes._shapes([r[0] for r in rows])
+built = shapely.union_all(shapes[shapely.intersects(shapes, shapely.union_all(surfaces))])
+out = []
+for s in surfaces:
+    lines, goals = pitches.plan(s, streets)
+    rect = np.asarray(s.minimum_rotated_rectangle.exterior.coords)
+    edge = dict(lines)['boundary']
+    out.append({'inside': every_metre(s.buffer(-0.2)), 'lines': along(lines, blocked.buffer(0.3)), 'names': sorted(n for n, _ in lines),
+      'long': float(max(np.linalg.norm(rect[1] - rect[0]), np.linalg.norm(rect[2] - rect[1]))), 'marked': float(np.linalg.norm(np.subtract(edge[1], edge[0]))),
+      'built': float(s.buffer(-1).intersection(built).area),
+      'bars': [[float(v) for v in np.mean(pitches.posts(g), axis=0)] + [g['height']] for g in goals]})
+print(json.dumps({'pitches': out, 'bounds': [list(s.bounds) for s in surfaces], 'count': len(surfaces)}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+  const ground: Tiles = () => each('g');
+
+  it('Escenario 34: en las tres canchas la superficie y las líneas quedan sobre el suelo base, a 0,3 m como máximo', () => {
+    expect(data().count).toBe(3);
+    for (const p of data().pitches) {
+      expect(badHeights(p.inside, ground, 4)).toEqual([]);
+      expect(badHeights(p.lines, ground, 33)).toEqual([]);
+      // 27 es la vereda y 29 a 32 las calles, que se dibujan encima de la cancha
+      expect(drawnHits(p.lines, (m) => m === 27 || (m >= 29 && m <= 32)).ground).toBe(0);
+    }
+  });
+
+  it('Escenario 31: sin construcciones encima, las líneas de fondo y los arcos van a 1 m de cada extremo', () => {
+    for (const p of data().pitches) {
+      expect(p.built).toBe(0);
+      expect(p.marked).toBeCloseTo(p.long - 2, 1);
+    }
+  });
+
+  it('Escenario 31: cada una tiene todas sus líneas y dos arcos, y ninguna otra cancha cambia', () => {
+    for (const p of data().pitches) {
+      expect(p.names).toHaveLength(7);
+      expect(p.bars).toHaveLength(2);
+      for (const [x, n, height] of p.bars) {
+        // el travesaño se dibuja a la altura del arco sobre el suelo
+        const at: Pt[] = [[x, n, 0]];
+        const base = heights(at, ground, 'b', () => true)[0];
+        const top = heights(at, () => each('b'), '', () => true)[0];
+        expect(top - base).toBeGreaterThan(height - 0.1);
+        expect(top - base).toBeLessThan(height + 0.3);
+      }
+    }
+    // las líneas nuevas (material de pista, ancho 0,25 m) solo están dentro de esas tres canchas
+    let stray = 0, painted = 0;
+    for (const { tile, x, y } of each('g')) {
+      if (!tile.op) continue;
+      for (let v = 0; v < tile.oa.length / 4; v++) {
+        if (tile.oa[v * 4] !== 33 || tile.oa[v * 4 + 2] !== 1) continue;
+        const px = tile.op[v * 4] / 16 + x * 1000 + 500, pn = -tile.op[v * 4 + 2] / 16 + y * 1000 + 500;
+        painted++;
+        if (!data().bounds.some(([a, b, c, d]: number[]) => px >= a && px <= c && pn >= b && pn <= d)) stray++;
+      }
+    }
+    expect(painted).toBeGreaterThan(0);
+    expect(stray).toBe(0);
   });
 });
 
@@ -412,9 +690,9 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !existsSync(join(ROOT, '.git')) || !branches.includes(git('branch', '--show-current')[0] ?? '');
-  const changed = () => [...git('diff', '--name-only', git('merge-base', 'origin/main', 'HEAD')[0]), ...git('ls-files', '--others', '--exclude-standard')];
+  const changed = () => [...git('diff', '--name-only', git('merge-base', 'origin/main', 'HEAD')[0]), ...git('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
   it.skipIf(skip)('solo cambian archivos de cities/trelew, specs y ESTADO.md', () => {
     expect(changed().filter((f) => !/^(cities\/trelew\/|specs\/|ESTADO\.md$)/.test(f))).toEqual([]);
@@ -427,9 +705,14 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
 });
 
 describe('Escenario 5: la receta propia no reemplaza al motor', () => {
-  it('termina llamando a tools/bake/world.sh', () => {
+  it('llama una sola vez a tools/bake/world.sh; después solo pasos de bake/ y, al final, codec.py', () => {
     const lines = read(RECIPE).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-    expect(lines.at(-1)).toBe('exec sh tools/bake/world.sh');
+    const calls = lines.filter((l) => l.includes('world.sh'));
+    expect(calls).toEqual(['sh tools/bake/world.sh']);
+    const after = lines.slice(lines.indexOf(calls[0]) + 1);
+    expect(after.at(-1)).toBe('"$PY" $B/codec.py "$OUT"');
+    expect(after.length).toBeGreaterThan(1);
+    for (const l of after.slice(0, -1)) expect(l).toMatch(/^"\$PY" "\$C\/bake\/\w+\.py" "\$G" "\$OUT"$/);
   });
   it('no copia ni modifica archivos de tools', () => {
     expect(read(RECIPE)).not.toMatch(/\b(cp|mv|ln|sed|patch|tee)\b[^\n]*(tools\/|\$B\b)/);
@@ -456,15 +739,14 @@ function python(script: string) {
 
 function* each(kind: 'b' | 'g' | 't') {
   for (const f of readdirSync(join(tiles, kind)).filter((n) => n.endsWith('.gz'))) {
-    const z = gunzipSync(readFileSync(join(tiles, kind, f)));
     const [x, y] = f.split('.')[0].split('_').map(Number);
-    yield { tile: decodeTile(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer).s, x, y };
+    yield { tile: tileAt(join(tiles, kind, f)), x, y };
   }
 }
 
 // Cuántos de los puntos quedan dentro de un triángulo dibujado: de un techo, de ciertos materiales del suelo o del agua.
 // Con `covered` anota además los puntos del suelo que tocan un triángulo, bordes incluidos: sirve para exigir cobertura total.
-function drawnHits(points: [number, number, number][], material: (m: number) => boolean, covered?: Set<string>) {
+function drawnHits(points: [number, number, number][], material: (m: number) => boolean, covered?: Set<string>, of: 'roofs' | 'ground' = 'ground') {
   expect(points.length).toBeGreaterThan(0);
   const grid = new Map<string, [number, number][]>();
   for (const [x, n] of points) {
@@ -487,13 +769,12 @@ function drawnHits(points: [number, number, number][], material: (m: number) => 
             const u = ((bx - px) * (cn - pn) - (bn - pn) * (cx - px)) / area;
             const v = ((cx - px) * (an - pn) - (cn - pn) * (ax - px)) / area;
             if (u > 0.02 && v > 0.02 && u + v < 0.98) hits[what]++;
-            if (what === 'ground' && u > -0.001 && v > -0.001 && u + v < 1.001) covered?.add(`${px},${pn}`);
+            if (what === of && u > -0.001 && v > -0.001 && u + v < 1.001) covered?.add(`${px},${pn}`);
           }
     }
   };
   for (const { tile, x, y } of each('b')) check('roofs', tile.p, tile.i, x, y, () => true);
   for (const { tile, x, y } of each('g')) {
-    // materiales de tools/bake/bake.py; 29 a 34 son servicio, calle, avenida, ruta, pista y rodaje
     if (tile.op) check('ground', tile.op, tile.oi, x, y, (v) => material(tile.oa[v * 4]));
     if (tile.wp) check('water', tile.wp, tile.wi, x, y, () => true);
   }
