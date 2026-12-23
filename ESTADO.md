@@ -1,27 +1,29 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con el ajuste del 2026-12-22)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con el ajuste del 2026-12-23)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
 | 1 | Comparar con las imágenes de referencia y sumar árboles | mergeado (PR #3) |
-| 2 | Edificios que sobran, canchas y cementerio | en PR |
-| 3 | Líneas y arcos de tres canchas de fútbol | pendiente |
-| 4 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | pendiente |
-| 5 | Banco de la Nación con forma propia | pendiente |
-| 6 | Glorieta de la Plaza Independencia | pendiente |
-| 7 | Museo Municipal de Artes Visuales y Museo Regional | pendiente |
-| 8 | Techos turquesas (depende del 4) | pendiente |
-| 9 | Barrios con nombre | pendiente |
-| 10 | Materiales de otros edificios conocidos (faltan fotos de fachada) | pendiente |
-| 11 | Vistas, créditos y aeropuerto | pendiente |
-| 12 | Descripción en inglés, con texto a aprobar al final | pendiente |
+| 2 | Edificios que sobran, canchas y cementerio | mergeado (PR #4) |
+| 3 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | en PR |
+| 4 | Salón San David con forma propia (empieza mostrando el contorno) | pendiente |
+| 5 | Capilla Tabernacl y Municipalidad con forma propia | pendiente |
+| 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | pendiente |
+| 7 | Banco de la Nación con forma propia | pendiente |
+| 8 | Glorieta de la Plaza Independencia | pendiente |
+| 9 | Museo Municipal de Artes Visuales y Museo Regional | pendiente |
+| 10 | Techos turquesas (depende del 6) | pendiente |
+| 11 | Barrios con nombre | pendiente |
+| 12 | Materiales de otros edificios conocidos (faltan fotos de fachada) | pendiente |
+| 13 | Vistas, créditos y aeropuerto | pendiente |
+| 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 3 cuando se mergee el PR del tramo 2. Antes, ajuste de la spec pedido por la persona responsable: sumar con forma propia el Salón San David, la Capilla Tabernacl y la Municipalidad, después de las líneas y los arcos (faltan confirmar las ubicaciones).
+**Siguiente paso:** tramo 4 (Salón San David) cuando se mergee el PR del tramo 3. Empieza mostrando el contorno a la persona responsable; si no alcanza para el frente, se para.
 
-**Capturas:** los tramos 2 a 8 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo.
+**Capturas:** los tramos 2 a 10 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 y 3 están aprobadas.
 
-**Tramo 2, decisión de la persona responsable (2026-12-22):** no aprobó cerrarlo sin código. El resultado de abajo (no hay edificios ni superficies para sumar) sigue siendo válido, y sus cambios siguen sin commit en la rama. La revisión y la propuesta de commit de ese cierre ya no valen: se rehacen con el alcance nuevo.
+**Tramo 2, decisiones de la persona responsable:** el 2026-12-22 no aprobó cerrarlo sin código, y se rehízo con el alcance nuevo. El 2026-12-23 aprobó las capturas y confirmó que la construcción de 40 m² en la esquina de la cancha noroeste existe: se queda. **Corregido el mismo día, con las capturas del tramo 3: no existe y se quita.**
 
 **Medido para el tramo 2 (2026-12-22, Overture 2026-12-16.0):** el detalle, con identificadores, está en la spec ("Zona del cementerio").
 - Las dos canchas junto a Victoriano Ayuso se dibujan como edificios (detecciones de Google de 2.031 y 2.245 m²) y no están en OpenStreetMap. Entre las dos hay otra detección de 513 m². La persona responsable confirmó que son canchas al aire libre y que entre ellas no hay nada: los tres edificios se quitan.
@@ -29,15 +31,196 @@
 - Edificios con la mitad o más dentro del polígono: 71 en el Cementerio Municipal (78 en todos los cementerios), 15 en canchas y 48 en pistas, casi todos en el hipódromo. Muchos pueden ser reales: no se quita nada por regla automática, solo lo que confirme la persona responsable.
 - Sin revisar: 43 edificios de 1.500 m² o más que no vienen de OpenStreetMap (medidos antes de quitar los de las canchas). No se quita ninguno más en esta etapa sin confirmación.
 
-**Numeración:** en las secciones anteriores a este ajuste y en "Pendientes", el "tramo 5" de la etapa 1 (vistas, créditos y aeropuerto) es ahora el 11.
+**Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración.
 
-**Vuelta de checks:** 1 (tramo 2, con el alcance nuevo; ok el 2026-12-22)
+**Vuelta de checks:** 4 (tramo 3, checks ok, corridos después de la corrección extra del test)
 
-**Vuelta de revisión:** 1 (tramo 2, con el alcance nuevo; aprobado el 2026-12-23)
+**Vuelta de revisión:** 4 (tramo 3, aprobado; corrección extra autorizada por la persona responsable, fuera del límite de 3)
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Tramo 3 de la etapa 1: líneas y arcos de las canchas (2026-12-23, rama `nuevo/lineas-de-canchas`)
+Paso propio nuevo, `bake/pitches.py`, después de `world.sh`; al final corre `codec.py`. No se toca el motor, no hay dependencias ni variables nuevas.
+
+**El terreno (escenario 34): resuelto sin tocar el motor.** La superficie de las tres canchas se vuelve a apoyar con los mismos triángulos del suelo base, entre 10 y 16 cm por encima. El escenario 35 no hizo falta. Comprobado cada 1 m en las canchas y en las líneas.
+
+**Qué se ve**
+| Cancha | Superficie | Cancha marcada | Área grande | Radio del círculo | Arcos |
+|---|---|---|---|---|---|
+| Noroeste de Victoriano Ayuso | 59,5 x 37,8 m | 57,5 x 34,4 m | 20,4 x 8,3 m | 4,6 m | 5 x 2 m |
+| La otra de Victoriano Ayuso | 59,3 x 39,2 m | 57,3 x 34,2 m | 20,3 x 8,3 m | 4,6 m | 5 x 2 m |
+| Sudeste | 94,4 x 52,1 m | 92,4 x 50,1 m | 29,7 x 12,2 m | 6,8 m | 5,4 x 2 m |
+
+**El edificio que se quita.** La detección de Google `10a6f69a-2a39-4dee-812c-a89128f273a4` (40 m²), en el extremo noroeste, no existe: la persona responsable corrigió el 2026-12-23 su respuesta anterior. Está en `falseBuildings`; los edificios de Overture pasan de 58.119 a 58.118. La línea de fondo y el arco de esa cancha van a 1 m del extremo, como en las otras. El trazado ya solo esquiva calles.
+
+**Algo que la spec no preveía, aprobado con las capturas:** la vereda y la calle se dibujan encima del borde sudoeste de las dos canchas de Victoriano Ayuso (unos 2 a 3,5 m), y el lateral se corre hacia adentro. Por eso esas canchas quedan cerca del 50 % de una reglamentaria, y no del 56 % estimado en la spec (área de 20 x 8 m en lugar de 22 x 9 m).
+
+**Qué cambia en el mapa** (contra el mapa del tramo 2)
+- Cambian dos tiles de suelo y dos de edificios, los de las tres canchas, y el de edificios a media distancia que tenía la construcción quitada. Fuera de eso, el suelo, las demás superficies (con su orden de dibujo), las estructuras y los demás edificios no cambian; `height.bin` tampoco.
+- Todos los tiles: 7.521.753 a 7.525.533 bytes. Árboles sin cambios.
+- Repetir el bake da los mismos tiles `b`, `m`, `g`, `f` y `t`. Los `l` cambian de orden entre corridas, como antes.
+- El paso se corre siempre después de `world.sh` (así lo hace `bake.sh`): suelto, sobre tiles ya retocados, duplicaría líneas y arcos.
+
+**Además, los pendientes del tramo 3:** textos de las canchas detectadas en `registry/map.json` y "About" ("License" incluido), aviso de `fixes.py` sin `confirmed`, 95 % de suelo claro en el cementerio, control de `drawnHits` y escenario 20 sin contar `revisiones/`.
+
+**Archivos (10, en el límite de la ruta):** nuevo `cities/trelew/bake/pitches.py`; cambiados `bake.sh`, `bake/fixes.py`, `bake/exceptions.json`, `registry/map.json`, `city.json` y los dos tests de `cities/trelew/`; más la spec y `ESTADO.md`.
+
+**Tests nuevos** (`reconocible.test.ts`, de 99 a 108 en total con trelew): escenarios 23, 31 y 34, con datos inventados y sobre el mapa generado. El test del escenario 5 se ajustó a lo que dice la spec (pasos propios después de `world.sh`).
+
+**Verificación:** typecheck ok; trelew 108 de 108, seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter.
+
+**Si la descarga de Overture responde 403:** correr el bake sin variables de AWS (`env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY`). El bucket es público.
+
+### Capturas (escenario 32): aprobadas por la persona responsable el 2026-12-23
+Fuera del repo. Antes y después, de cerca y a media distancia, de las canchas de Victoriano Ayuso y del sudeste; arcos de cerca; y dos de noche. Dibujo por software, calidad alta, verano, 13:00 y 22:00.
+
+### Revisiones manuales pendientes
+- Los postes se ven gris oscuro en las caras en sombra: es la luz del motor sobre el material blanco. Aprobado con las capturas.
+- De noche las líneas se ven tenues, sin luces propias, y de lejos se pierden. Aprobado con las capturas.
+- "About" y "Data sources" con los textos y el registro nuevos, en 375, 768 y 1280 px, con texto al 200 % y solo con teclado: no se miraron.
+- Canchas en 375 px con gestos táctiles, y en un equipo con tarjeta gráfica.
+- La consola muestra un 404 de un recurso, también en las capturas del antes.
+- Clic o toque sobre un arco y sobre una cancha: sin errores en la consola.
+- Escenario 35: no se dio su condición.
+- Bloqueantes descartados: ninguno.
+
+### Cierre de la revisión del tramo 3 de la etapa 1, vuelta 4 (2026-12-23)
+Decisión: **aprobado**. Código aprobó la corrección extra sin bloqueantes. Seguridad, UX y UI valen de la vuelta 3: desde entonces solo cambiaron `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`. Ninguno descartado en ninguna vuelta.
+- El test sigue mirando todos los edificios del mapa; lo que cambia es que une solo los que tocan una de las tres canchas.
+- Ruta `PR`: 10 archivos, en el límite. Sin cambios en el motor, dependencias ni variables de entorno.
+
+**Antes del commit**
+- [x] La persona responsable autoriza la corrección extra, aprueba las capturas nuevas y autoriza commit, push y PR.
+- [ ] Repetir la búsqueda de claves, porque `ESTADO.md` cambió después de los checks, y revisar el diff completo.
+- [ ] Agregar los 10 archivos por nombre; `revisiones/` no entra.
+
+### Revisión del tramo 3 de la etapa 1, vuelta 3 (2026-12-23)
+Decisión: **escalado a la persona responsable**. Queda un bloqueante, de Código, comprobado, y ya no hay más vueltas al Builder. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado en ninguna vuelta.
+
+**Sin resolver**
+1. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:625-626`: el test convierte de a uno los 58.118 edificios y los une todos, aunque solo importan los que tocan las tres canchas. Según Código, la unión sola tarda 9 s de los 15 s de límite; en los checks, el primer test que usa esos datos (escenario 34) tardó 16,3 s una vez y falló. Puede fallar según la carga del equipo.
+
+**Qué se intentó:** nada todavía. El bloqueante es nuevo: esa parte del test se escribió en esta vuelta, al quitar la construcción de 40 m². El de la vuelta 1 está resuelto.
+
+**Lectura del Approver:** no es un problema que se resista, se acabaron las vueltas. No afecta al mapa ni a lo que se ve.
+
+**Propuesta:** autorizar una corrección más, solo de ese test: convertir los edificios con `fixes._shapes` y filtrar los que tocan las canchas antes de unirlos, sin subir `testTimeout`. Después, checks y revisor de Código. No hace falta repetir el bake ni las capturas. La alternativa es seguir con el test como está y aceptar que a veces falle.
+
+**Construcción de 40 m²:** resuelto. No existe y se quita; la respuesta del 2026-12-23 corrige la anterior.
+
+**Ruta:** `PR`, 10 archivos, en el límite. Sin cambios en el motor, dependencias ni variables de entorno.
+
+**Corrección extra, autorizada por la persona responsable (2026-12-23)**
+- El test sigue mirando todos los edificios del mapa para encontrar los que tocan alguna de las tres canchas, y une solo esos. No cambian `testTimeout`, la receta ni el mapa.
+- El primer test que usa esos datos (escenario 34) pasó de 12,0 s a 3,4 s, con el límite en 15 s.
+- Comprobado que sigue fallando con un edificio sobre una cancha: leyendo el original de Overture, sin dejar cambios, el escenario 31 da 1.931 m² construidos en lugar de 0.
+- Typecheck ok; trelew 108 de 108.
+
+### Revisión del tramo 3 de la etapa 1, vuelta 2 (2026-12-23)
+Decisión: **aprobado**. Código y UX aprobaron sin bloqueantes; Seguridad y UI valen de la vuelta 1, porque no cambiaron la receta ni el dibujo. El bloqueante de la vuelta 1 está resuelto. Ninguno descartado en ninguna vuelta.
+- Ruta `PR`: 9 archivos, sin cambios en el motor, dependencias ni variables de entorno.
+- Si la persona responsable pide cambios sobre las capturas, el tramo se reabre como vuelta 3: se repiten el bake, las capturas y los checks, y corren los cuatro revisores.
+
+**Respuesta de la persona responsable sobre las capturas (2026-12-23):** aprueba todo tal como está, salvo la construcción de 40 m², que no existe y se quita. Reabre el tramo como vuelta 3.
+
+### Revisión del tramo 3 de la etapa 1, vuelta 1 (2026-12-23)
+Decisión: **vuelve al Builder**. Un bloqueante, de Código, comprobado. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:474-477` y `:736-738`: `tileAt()`, nueva en este tramo, repite la descompresión y decodificación que ya hacía `each()`. Que `each()` use `tileAt()`.
+2. Sugerencia (Código). `cities/trelew/tests/reconocible.test.ts:636`: en el mapa generado, las muestras de las líneas descartan antes lo que cae sobre edificios, así que el test no vería una línea o un arco encima de la construcción de 40 m² (escenario 31). Sumar esa comprobación sobre el mapa generado.
+3. Sugerencia (UX). `cities/trelew/city.json:45`: "around that detection" no tiene antecedente. Decir antes que se habían detectado como edificios por error, sin perder la licencia, "modified version" ni el conocimiento local.
+
+**Revisores de la vuelta 2:** Código y UX. Seguridad y UI no vuelven a correr, salvo que cambie `bake/pitches.py` u otra parte de la receta.
+
+No hace falta repetir el bake: no cambia el dibujo. Si la persona responsable pide cambios sobre las capturas (por ejemplo, separar el arco de la construcción), entran en esta misma vuelta: ahí sí se repite el bake, se muestran capturas nuevas y corren también UI y Seguridad.
+
+**Ruta:** `PR`, 9 archivos, sin cambios en el motor.
+
+**Claves:** Betterleaks 2.0.3, fuera del repo, corrió sobre los 9 archivos después de los checks: sin hallazgos. Se repite antes del commit, porque cambian archivos.
+
+**Correcciones de la vuelta 2 (2026-12-23)**
+1. `each()` usa `tileAt()`: la decodificación de tiles queda en un solo lugar.
+2. Test nuevo del escenario 31 sobre el mapa generado: ninguna línea dibujada cae sobre un edificio de las canchas y ningún arco lo atraviesa.
+3. "About" dice antes que las dos canchas se habían detectado como edificios por error.
+4. La nota sobre el 403 de Overture quedó redactada en condicional.
+
+No cambiaron la receta, el arco, las líneas ni el tamaño de las canchas, y no se repitió el bake. Typecheck ok; trelew 109 de 109; build de trelew ok.
+
+### Checks del tramo 3 de la etapa 1, vuelta 2 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 3. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, repetidos después de las correcciones de la revisión. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, y la regla ya está en `main`: no se agregan.
+
+Verificado sin hallazgos:
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 109 de 109, con los tests del mapa generado corridos (ninguno saltado).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok.
+- Sin `package.json` ni lock cambiados: no hizo falta `npm ci`.
+- Claves: Betterleaks 2.0.3 sobre una copia de los 9 archivos del tramo, fuera del repo: sin hallazgos. Búsqueda por patrones sobre las líneas agregadas (incluido `bake/pitches.py`): sin valores escritos a mano. Sin `.env` en el diff (`.gitignore` cubre `.env` y `.env.*`). Sin datos nuevos en `.env`, ni lecturas nuevas de variables de entorno, ni descargas nuevas (`pitches.py` no usa red).
+- Menciones privadas en las líneas agregadas: ninguna.
+- Alcance: 9 archivos, todos de la lista del tramo (spec, sección 8). Sin cambios en `server/`, `shared/`, `web/src/` ni `tools/`.
+- Cobertura: escenarios 5, 20, 23, 25, 31 y 34 con test con su número en el título. Escenario 32: revisión manual, pendiente de las capturas. Escenario 35: su condición (que el terreno no se resuelva sin tocar el motor) no se dio, así que no aplica.
+- Ruta: 9 archivos (en el límite de 10), sin dependencias, variables de entorno ni formularios nuevos. Se mantiene `PR`.
+- Propuesta de commit: primera línea de 59 caracteres, tipo `Nuevo`.
+
+Avisos:
+- `revisiones/` (informes de los revisores del tramo) está sin seguimiento y no está en `.gitignore`: no entra en el commit. Agregar los 9 archivos por nombre.
+- Tests existentes modificados, previstos en la spec y en la lista de este tramo: `cities/trelew/tests/reconocible.test.ts` con 16 líneas quitadas y 307 agregadas (incluye la firma de `drawnHits` y los controles de calle del tramo 1, y el test del escenario 5, que ahora espera `sh` en lugar de `exec`); `cities/trelew/tests/trelew.test.ts` con 1 línea cambiada. Lo decide el revisor de Código.
+- Escenario 32: pendiente de las capturas y de la aprobación de la persona responsable (ver "Revisiones manuales pendientes" de este tramo).
+
+### Checks del tramo 3 de la etapa 1, vuelta 3 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4. Corridos después de las correcciones de la vuelta 3 de revisión (se quitó la construcción de 40 m² y se repitió el bake). Los comandos son los de la sección "Checks" de `CLAUDE.md`; el repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, y la regla ya está en `main`: no se agregan.
+
+Verificado sin hallazgos:
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 108 de 108 en la corrida completa que cuenta, con los tests del mapa generado corridos (ninguno saltado).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok.
+- Sin `package.json` ni lock cambiados: no hizo falta `npm ci`.
+- Claves: Betterleaks 2.0.3 sobre una copia de los 10 archivos del tramo, fuera del repo: sin hallazgos. Búsqueda por patrones sobre las líneas agregadas (incluido `bake/pitches.py`): sin valores escritos a mano. Sin `.env` en el diff (`.gitignore` cubre `.env` y `.env.*`). Sin credenciales de AWS: en el diff solo aparecen los nombres de las variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) en un comando que las quita para una descarga, sin valores.
+- Menciones privadas en las líneas agregadas: ninguna. Las URLs son de licencias (CC BY 4.0, ODbL) y de documentación pública de OpenStreetMap.
+- Alcance: 10 archivos (9 del tramo más `cities/trelew/bake/exceptions.json`), todos de la lista del tramo. Sin cambios en `server/`, `shared/`, `web/src/` ni `tools/`.
+- Cobertura: escenarios 5, 20, 23, 25, 31 y 34 con test con su número en el título. Escenario 31 sobre el mapa generado: 0 construcciones encima de las canchas. Escenario 32: revisión manual, pendiente de las capturas. Escenario 35: su condición no se dio, no aplica.
+- Ruta: 10 archivos (en el límite), sin dependencias, variables de entorno ni formularios nuevos. Se mantiene `PR`.
+- Propuesta de commit: primera línea de 59 caracteres, tipo `Nuevo`.
+
+Avisos:
+- Un test del escenario 34 (mapa generado) superó el límite de 15 s de Vitest (`testTimeout: 15000` en la configuración) en la primera corrida completa: tardó 16,3 s. En las dos corridas siguientes pasó (la completa, 108 de 108). No se cuenta como fallo porque no se repitió; conviene revisar el margen o acelerar el test.
+- Resuelto: la construcción de 40 m² (`10a6f69a-2a39-4dee-812c-a89128f273a4`) no existe y se quita. La respuesta de la persona responsable del 2026-12-23 corrige la anterior.
+- `revisiones/` está sin seguimiento y no está en `.gitignore`: no entra en el commit. Agregar los 10 archivos por nombre.
+- Resuelto: la sección del tramo 3 y la propuesta de commit ya cuentan 10 archivos y nombran `exceptions.json`.
+
+### Checks del tramo 3 de la etapa 1, vuelta 4 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 2. Corridos después de la corrección extra autorizada por la persona responsable (solo `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`). Los comandos son los de la sección "Checks" de `CLAUDE.md`; el repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, y la regla ya está en `main`: no se agregan.
+
+Verificado sin hallazgos:
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 108 de 108, con los tests del mapa generado corridos (ninguno saltado).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok.
+- Sin `package.json` ni lock cambiados: no hizo falta `npm ci`.
+- Claves: Betterleaks 2.0.3 sobre una copia de los 10 archivos del tramo, fuera del repo: "no leaks found". Búsqueda por patrones sobre las líneas agregadas: sin valores escritos a mano. Sin `.env` en el diff.
+- Menciones privadas en las líneas agregadas: ninguna. Las URLs son de licencias (CC BY 4.0, ODbL) y de documentación pública de OpenStreetMap.
+- Alcance: 10 archivos (9 del tramo más `cities/trelew/bake/exceptions.json`), todos de la lista del tramo. Sin cambios en `server/`, `shared/`, `web/src/` ni `tools/`.
+- Cobertura: escenarios 5, 20, 23, 25, 31 y 34 con test con su número en el título. Escenario 32: revisión manual, cerrado por la persona responsable. Escenario 35: no aplica.
+- Ruta: 10 archivos (en el límite), sin dependencias, variables de entorno ni formularios nuevos. Se mantiene `PR`.
+- Propuesta de commit: primera línea de 59 caracteres, tipo `Nuevo`.
+- Tiempo del test del escenario 34 sobre el mapa generado ("Tramo 3 en el mapa generado"): 3,8 s en una corrida aislada del archivo (antes, 16,3 s con el resto de la suite en paralelo, y superó el límite de 15 s de Vitest).
+
+Avisos:
+- `revisiones/` está sin seguimiento y no está en `.gitignore`: no entra en el commit. Agregar los 10 archivos por nombre.
+- Sin efecto: la sección del tramo 3 y la propuesta de commit ya cuentan 10 archivos y nombran `exceptions.json`.
+
+## Propuesta de commit (etapa 1, tramo 3)
+```
+Nuevo: líneas y arcos en tres canchas de fútbol de Trelew
+
+Por qué: las canchas se veían como manchas verdes y el terreno las mordía. Se dibujan líneas y arcos estimados a partir de proporciones reglamentarias, la superficie se apoya sobre el suelo y se quita un edificio de 40 m² detectado por error sobre la cancha noroeste de Victoriano Ayuso.
+Zonas: cities/trelew/ (bake.sh, bake/pitches.py, bake/fixes.py, bake/exceptions.json, registry/, city.json, tests/), specs/ (ajuste de la etapa 1) y ESTADO.md. No se toca el motor.
+Cómo se probó: tests del trazado y del mapa generado; alturas cada 1 m; capturas de antes y después; typecheck, tests y build en trelew, seattle y boston.
+```
 
 ## Tramo 2 de la etapa 1, alcance nuevo: lo que sobra, canchas y cementerio (2026-12-22, rama `mejora/edificios-faltantes`)
 Construido con la receta propia, sobre los datos de entrada. No se toca el motor y no hay paso después de `world.sh`.
@@ -65,15 +248,14 @@ Construido con la receta propia, sobre los datos de entrada. No se toca el motor
 
 **Tests nuevos** (`reconocible.test.ts`): escenarios 22 a 25, con datos inventados y sobre el mapa generado.
 
-### Capturas para aprobar antes del commit (escenario 32)
+### Capturas (escenario 32): aprobadas por la persona responsable
 Fuera del repo, en `outputs/tramo-2/` de la sesión: antes y después, de cerca y a media distancia, de las canchas de Victoriano Ayuso, el Cementerio Municipal y la cancha del sudeste. Tomadas con dibujo por software, calidad alta y luz de las 13:00.
 
-### Para que decida la persona responsable
-- Sobre una esquina de la cancha noroeste de Victoriano Ayuso queda una construcción de 40 m² (detección de Google `10a6f69a-2a39-4dee-812c-a89128f273a4`). No estaba confirmada y no se quitó. Confirmar si existe.
-- Las canchas se ven con esquinas recortadas o mordidas: ahí el suelo base queda unos 20 cm por encima de la superficie. Es cómo el motor apoya las superficies en el terreno (en la del sudeste ya asomaba en el antes) y no se arregla sin tocarlo. **Puede afectar a las líneas del tramo 3.** Mirar sobre todo `despues-cancha-sudeste-cerca.png`: UI y UX señalan una cuña grande de suelo que antes tapaba casi toda el edificio. Decidir si se acepta en este tramo.
+### Decisiones de la persona responsable
+- **Corregido (2026-12-23):** la construcción de 40 m² sobre una esquina de la cancha noroeste de Victoriano Ayuso (detección de Google `10a6f69a-2a39-4dee-812c-a89128f273a4`) no existe. Antes se había dado por existente; se quita en el tramo 3.
+- **Pasa al tramo 3** (spec, escenarios 34 y 35; propuesta aprobada). Las canchas se ven con esquinas recortadas o mordidas: ahí el suelo base queda unos 20 cm por encima de la superficie. Es cómo el motor apoya las superficies en el terreno (en la del sudeste ya asomaba en el antes) y no se arregla solo con los datos de entrada. **Cortaría las líneas.** En la del sudeste, UI y UX señalan una cuña grande de suelo que antes tapaba casi toda el edificio. Se propone corregirlo en el paso posterior a `world.sh`, sin tocar el motor.
 
 ### Revisiones manuales pendientes
-- Escenario 32: aprobar las capturas.
 - "About" y "Data sources" con el párrafo y el registro nuevos, en 375, 768 y 1280 px, con texto al 200 % y solo con teclado: no se miraron en el navegador. Ver que las direcciones largas de "License" no desborden, que el foco se vea y que la consola no dé errores.
 - Mapa en 375 px con gestos táctiles: llegar a las canchas y al cementerio y distinguirlos.
 - Fluidez y aspecto en un equipo con tarjeta gráfica, y las canchas y el cementerio de noche.
@@ -84,10 +266,10 @@ Fuera del repo, en `outputs/tramo-2/` de la sesión: antes y después, de cerca 
 ### Revisión del tramo 2, alcance nuevo, vuelta 1 (2026-12-23)
 Decisión: **aprobado**. Código, Seguridad, UX y UI aprobaron sin bloqueantes; ninguno descartado. Las sugerencias útiles pasan a "Pendientes".
 - Ruta `PR`: 10 archivos, en el límite. Sin cambios en el motor, dependencias ni variables de entorno.
-- Si se confirma que la construcción de 40 m² no existe, sumarla a `falseBuildings` pide repetir bake, checks y capturas antes del commit.
+- La construcción de 40 m² se dio por existente y `falseBuildings` no cambió. Corregido después: se quita en el tramo 3.
 
-**Antes del commit**
-- [ ] La persona responsable aprueba las capturas.
+**Antes del commit** (el tramo ya está mergeado en el PR #4; en este archivo no quedó anotado si se hicieron los dos pasos sin marcar)
+- [x] La persona responsable aprueba las capturas.
 - [ ] Repetir la búsqueda de claves sobre `ESTADO.md`, que cambió después de los checks, y revisar el diff completo.
 - [ ] Agregar los 10 archivos por nombre, nunca con `git add -A`; `revisiones/` no entra.
 
@@ -554,20 +736,20 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 
 ## Pendientes
 - Para repetir la comprobación de edificios del tramo 2: borrar antes `layers.osm.pkl` y las descargas de Overture en `.geo/trelew/`, porque la receta las reutiliza, y pasar `building.parquet` de longitud y latitud a metros locales, como hace `tools/bake/bake.py` (líneas 394-397). Sin esa conversión, los 1.248 edificios darían como faltantes.
-- `reconocible.test.ts`, escenario 20: cuenta los archivos sin seguimiento, así que con los informes de `revisiones/` en disco `CITY=trelew npm test` debería fallar en local (deducido del código, no corrido). No afecta al commit, donde no entran. Seguridad lo volvió a marcar en el tramo 2. Resolverlo en el tramo 3.
-- Descargas de `cities/trelew/bake.sh` y `bake/canopy.py`, para el próximo tramo que toque la receta: tiempo de espera, abrir las teselas solo como GeoTIFF (`driver='GTiff'`) y comprobar su sha256.
-- Tramo 3, antes de dibujar las líneas: resolver o aceptar las cuñas de suelo que tapan parte de las tres canchas, porque las cortarían.
-- Tramo 3, textos (toca los dos archivos): en `limitations` de `detected-pitches` (`registry/map.json:69`) y en `city.json:45`, decir que lo dibujado es el rectángulo que envuelve la detección, es decir, una versión modificada del dato CC BY 4.0. De paso, simplificar la primera frase de `city.json:45`.
-- Tramo 3, receta y tests: que `bake/fixes.py` avise si una entrada de `falseBuildings` no tiene `confirmed`, y que el test del escenario 25 pida suelo claro en casi todo el cementerio, no en un solo punto.
-- Tramo 11: valorar una etiqueta o vista guardada del cementerio, que hoy no muestra su nombre.
-- Cuando se vuelvan a tocar estos archivos: en `reconocible.test.ts`, que el control de `drawnHits` pida al menos la mitad de los techos (hoy pasaría con el norte y el sur invertidos) y use una sola constante para los materiales de calle; en `registry/map.json:21`, "Licence" por "License".
-- Tramo 5: al sumar la fuente de árboles a `text.credits` con enlace, sacar la URL larga de `text.more`. De paso, decir en palabras simples lo de "The map engine", nombrar también cementerios y campos de golf, y contar en `text.form` que hay árboles simulados.
+- Tramo 5, descargas de `cities/trelew/bake.sh` y `bake/canopy.py` (no van en el 3 para no llevarlo al límite de archivos): tiempo de espera, abrir las teselas solo como GeoTIFF (`driver='GTiff'`) y comprobar su sha256.
+- Tramo 4: antes de reutilizar `_box` de `bake/pitches.py` en los modelos, corregir sus tapas, que quedan con las normales hacia adentro. En los arcos no se ven huecos, porque el material se dibuja de los dos lados.
+- Tramo 4, si toca estos archivos: leer de `exceptions.json` los identificadores que `bake/pitches.py` copia a mano; aclarar en el comentario de `plan()` que solo esquiva calles a los costados, no en los extremos; decir en "About" cuáles son las tres canchas con líneas; y en `reconocible.test.ts`, borrar la carpeta temporal `again` y corregir el comentario de `drawnHits`.
+- Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Falta ver la causa.
+- Tramo 4: leer de Overture los identificadores completos de las dos detecciones de la esquina del Salón San David (empiezan por `45df` y `39e4`).
+- Para completar en OpenStreetMap: el edificio de la esquina del Salón San David, que no figura.
+- Tramo 13: valorar una etiqueta o vista guardada del cementerio, que hoy no muestra su nombre.
+- Tramo 13: al sumar la fuente de árboles a `text.credits` con enlace, sacar la URL larga de `text.more`. De paso, decir en palabras simples lo de "The map engine", nombrar también cementerios y campos de golf, y contar en `text.form` que hay árboles simulados.
 - `CLAUDE.md`, sección "Checks": aclarar que "no se agregan scripts" no alcanza a la receta propia de `cities/trelew/`, ya aprobada.
 - Motor, sin tocar por ahora: contraste bajo del texto `.quiet` (3,2:1 a 3,5:1, pide 4,5:1), línea de estado encima de "About" en móvil y versiones sin fijar en `tools/bake/requirements.txt`.
-- `cities/trelew/tests/trelew.test.ts`, escenario 8: el test solo admite `city.json`, `bake.json` y `tests`; actualizarlo cuando se sumen archivos legítimos, como `areas.geojson`. Cada tramo de la etapa 1 suma lo que agrega.
+- `cities/trelew/tests/trelew.test.ts`, escenario 8: el test admite hoy `bake`, `bake.json`, `bake.sh`, `city.json`, `registry` y `tests`, y busca claves en una lista de archivos; actualizarlo cuando se sumen archivos legítimos, como `areas.geojson`. Cada tramo de la etapa 1 suma lo que agrega.
 - La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`).
 - Sin tarjeta gráfica, el motor ofrece un video de la ciudad y Trelew no tiene (`cities/trelew/static/media/`).
-- `airport.geoidM` sigue en 0. Entra en el tramo 5 de la etapa 1.
+- `airport.geoidM` sigue en 0. Entra en el tramo 13 de la etapa 1.
 
 ## Propuesta de commit (tramo 2)
 ```

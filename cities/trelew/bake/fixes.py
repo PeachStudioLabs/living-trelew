@@ -33,6 +33,8 @@ def apply(geo_dir, entries=None):
     original = _original(geo_dir)
     rows = con.execute(f"select id, ds, wkb from '{original}'").fetchall()
     source = {r[0]: r[1] for r in rows}
+    for e in (listed() if entries is None else entries):
+        if not e.get('confirmed'): print(f"warning: {e['id']} in exceptions.json is not confirmed: the building is kept", file=sys.stderr, flush=True)
     gone = [e['id'] for e in _confirmed(entries)]
     missing = [i for i in gone if i not in source]
     if missing: raise SystemExit(f'exceptions.json lists buildings that are not in the Overture data: {", ".join(missing)}. Check them again.')

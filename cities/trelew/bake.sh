@@ -1,8 +1,8 @@
 #!/bin/sh
 # Receta de Trelew: la mundial (tools/bake/world.sh) más árboles leídos de un mapa abierto de altura de copas,
-# árboles estimados en plazas y parques, y correcciones de edificios, canchas y cementerio.
+# árboles estimados en plazas y parques, correcciones de edificios, canchas y cementerio, y líneas y arcos de canchas.
 # Se corre con `CITY=trelew npm run bake`. world.sh reutiliza los datos intermedios que ya existen: acá se
-# preparan, se corrigen, se completan los árboles y se le entrega el resto.
+# preparan, se corrigen, se completan los árboles y se le entrega el resto. Después se retocan sus tiles.
 set -e
 : "${ROOT:?run this with: npm run bake}"; cd "$ROOT"; B=tools/bake; C=cities/$CITY
 mkdir -p "$G/osm" "$G/overture"
@@ -22,4 +22,7 @@ fi
 "$PY" "$C/bake/fixes.py" "$G"
 "$PY" "$C/bake/canopy.py" "$G"
 
-exec sh tools/bake/world.sh
+sh tools/bake/world.sh
+# sobre los tiles que dejó world.sh; codec.py renueva al final la versión del mapa, para que nadie vea tiles viejos
+"$PY" "$C/bake/pitches.py" "$G" "$OUT"
+"$PY" $B/codec.py "$OUT"

@@ -5,6 +5,7 @@
     {"id": "722b0ac2-bf17-4ff7-b2e5-dd013731f043", "reason": "Cancha al aire libre junto a Victoriano Ayuso, detectada como edificio", "confirmed": "2026-12-22, persona responsable", "pitch": true},
     {"id": "6b9e37ec-81b1-4543-a028-a88dc5998dc9", "reason": "Cancha al aire libre junto a Victoriano Ayuso, detectada como edificio", "confirmed": "2026-12-22, persona responsable", "pitch": true},
     {"id": "27d0c4ea-182f-406c-b4fc-6cf4765b91c5", "reason": "Entre las dos canchas de Victoriano Ayuso no hay nada construido", "confirmed": "2026-12-22, persona responsable"},
-    {"id": "5240c007-6cbe-4919-bc4b-7ee63415d05c", "reason": "Cancha del sudeste al aire libre, ya está en OpenStreetMap", "confirmed": "2026-12-22, persona responsable"}
+    {"id": "5240c007-6cbe-4919-bc4b-7ee63415d05c", "reason": "Cancha del sudeste al aire libre, ya está en OpenStreetMap", "confirmed": "2026-12-22, persona responsable"},
+    {"id": "10a6f69a-2a39-4dee-812c-a89128f273a4", "reason": "En el extremo de la cancha noroeste de Victoriano Ayuso no hay nada construido", "confirmed": "2026-12-23, persona responsable"}
   ]
 }
