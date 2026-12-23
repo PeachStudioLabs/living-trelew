@@ -1,7 +1,7 @@
 #!/bin/sh
 # Receta de Trelew: la mundial (tools/bake/world.sh) más árboles leídos de un mapa abierto de altura de copas,
-# árboles estimados en plazas y parques, correcciones de edificios, canchas y cementerio, líneas y arcos de canchas y el
-# Salón San David con forma propia.
+# árboles estimados en plazas y parques, correcciones de edificios, canchas y cementerio, líneas y arcos de canchas y tres
+# edificios con forma propia (Salón San David, Capilla Tabernacl y Municipalidad).
 # Se corre con `CITY=trelew npm run bake`. world.sh reutiliza los datos intermedios que ya existen: acá se
 # preparan, se corrigen, se completan los árboles y se le entrega el resto. Después se retocan sus tiles.
 set -e
@@ -13,7 +13,7 @@ PY=$V/bin/python
 
 if [ ! -s "$G/osm/region.osm.pbf" ]; then
   OSM=$("$PY" -c "import json; print(json.load(open('$C/bake.json'))['osm'])")
-  echo "downloading $OSM"; curl -fSL --retry 3 -o "$G/osm/region.osm.pbf.part" "$OSM"
+  echo "downloading $OSM"; curl -fSL --retry 3 --connect-timeout 30 --speed-limit 1000 --speed-time 60 -o "$G/osm/region.osm.pbf.part" "$OSM"
   mv "$G/osm/region.osm.pbf.part" "$G/osm/region.osm.pbf"
 fi
 [ -s "$G/overture/water.parquet" ] || { rm -f "$G/overture/building.original.parquet"; "$PY" $B/fetch_overture.py "$G/overture"; }
