@@ -1,12 +1,13 @@
 """Add trees to the OpenStreetMap layers: those read from the Meta and WRI High Resolution Canopy Height Maps
 (CC BY 4.0), and then the estimated ones of parks and squares (green.py).
 
-Run by cities/trelew/bake.sh. Reads G/osm/layers.osm.pkl, writes G/osm/layers.pkl (the same plus the trees), and the
-two kinds apart, in local metres, as G/canopy/added.json and G/canopy/estimated.json."""
+Run by cities/trelew/bake.sh. Reads G/osm/layers.osm.pkl, writes G/osm/layers.pkl (the same, fixed by fixes.dress() and
+plus the trees), and the two kinds of tree apart, in local metres, as G/canopy/added.json and G/canopy/estimated.json."""
 import json, math, os, pickle, sys, urllib.request
 import numpy as np, shapely, shapely.affinity
 from scipy import ndimage
 from scipy.spatial import cKDTree
+import fixes
 from geo import S, W, N, E, fwd, to_local
 
 SOURCE = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm'
@@ -156,6 +157,7 @@ def main(geo_dir):
     points, heights = np.round(np.concatenate(points), 1), np.concatenate(heights)
 
     with open(os.path.join(geo_dir, 'osm', 'layers.osm.pkl'), 'rb') as f: layers = pickle.load(f)
+    layers = fixes.dress(layers, geo_dir)  # canchas que faltan en OpenStreetMap y suelo del cementerio
     buildings, sea = overture_shapes(os.path.join(geo_dir, 'overture'))
     ok = clear(points, obstacles(layers, buildings) + sea)
     points, heights = points[ok], heights[ok]

@@ -44,5 +44,28 @@
    "result": "Generated with a fixed seed: baking again gives the same positions."
   },
   "limitations": "These trees are simulated: their position does not come from any data. They fill up to 100 trees per plantable hectare, at least 8 m from other trees; the minimum, the cap and the distance are our own choice, not a survey."
+ },
+ {
+  "id": "detected-pitches",
+  "name": "Football pitches outlined from building detections",
+  "provider": "Google Open Buildings, distributed by Overture Maps",
+  "category": "map",
+  "docs": "https://docs.overturemaps.org/attribution/",
+  "endpoint": "cities/trelew/bake/fixes.py",
+  "dataType": "Rectangle around each building detection listed as a pitch in bake/exceptions.json",
+  "coverage": "Two pitches next to Victoriano Ayuso that OpenStreetMap does not map",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not applicable",
+  "updateFrequency": "read from the Overture buildings on every bake",
+  "observedLatency": null,
+  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Attribution: Google Open Buildings; the Overture Maps buildings theme that carries it is published under ODbL 1.0 (https://opendatacommons.org/licenses/odbl/).",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-22",
+   "result": "Licence read in the sources of the Overture attribution page (github.com/OvertureMaps/docs) and of Google's Earth Engine catalogue entry (github.com/google/earthengine-catalog)."
+  },
+  "limitations": "The outline is approximate: it is what a model detected, not the field of play. That these are pitches is local knowledge. They are drawn with the engine's green pitch material."
  }
 ]

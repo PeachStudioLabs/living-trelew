@@ -1,15 +1,25 @@
 # Etapa 1: que se reconozca Trelew
 
 Estado: aprobada
-Fecha: 2026-12-22
+Fecha: 2026-12-22 (ajustada el mismo día; la versión anterior estaba aprobada y su tramo 1, mergeado)
+
+**Qué cambió respecto de lo aprobado**
+- Cuatro edificios tienen forma propia: Banco de la Nación, glorieta de la Plaza Independencia, Museo Municipal de Artes Visuales y Museo Regional Pueblo de Luis. Antes solo se cambiaba el material.
+- Se corrige lo que sobra, no solo lo que falta: edificios sobre canchas y el aspecto del cementerio.
+- Tres canchas de fútbol llevan líneas y arcos.
+- Hay techos rojos y turquesas, con un cambio mínimo en el motor. La persona responsable lo aceptó con una condición: si resulta más que unas pocas líneas, se para y decide (tramo 4).
+- La receta propia puede sumar pasos después de `world.sh` (escenario 5).
+- Los tramos 2 a 8 entregan capturas para aprobar antes del commit.
+- El tramo 2 ya no se cierra sin código. Su resultado (no hay edificios para sumar) sigue siendo válido. Los tramos pasan de 6 a 12.
+- Nuevos: escenarios 22 a 32. Cambian el 5, el 11, el 12 y el 20.
 
 ## 1. Objetivo
-Que alguien que conoce Trelew abra el mapa y la reconozca: que encuentre sus lugares, lea los nombres de sus barrios, vea los edificios más conocidos con un material parecido al real y no note grandes faltantes de árboles o edificios.
+Que alguien que conoce Trelew abra el mapa y la reconozca: que encuentre sus lugares, lea los nombres de sus barrios, distinga por su forma los edificios más conocidos y no note grandes faltantes ni edificios donde no los hay.
 
 Está resuelto cuando, con el mapa generado de nuevo, la persona responsable recorre las vistas guardadas, reconoce cada lugar sin leer su nombre y da por buena la comparación con las imágenes de referencia.
 
 ## 2. Alcance
-**Incluye**, solo con archivos de `cities/trelew/`:
+**Incluye**, con archivos de `cities/trelew/` y un cambio mínimo en `web/src/engine/buildings.ts` (tramo 4):
 
 | Qué | Dónde |
 |---|---|
@@ -17,7 +27,11 @@ Está resuelto cuando, con el mapa generado de nuevo, la persona responsable rec
 | Sumar árboles, y edificios o superficies que falten, desde fuentes abiertas | `bake.sh` y `bake/` (nuevos) |
 | Completar plazas y parques arbolados con árboles estimados, rotulados como tales | `bake/` |
 | Barrios con nombre y contorno | `areas.geojson` (nuevo) |
-| Materiales de edificios conocidos | `bake.json`: `landmarks` |
+| Quitar edificios falsos sobre canchas y arreglar el cementerio | `bake/` |
+| Líneas y arcos de tres canchas de fútbol | `bake/` |
+| Forma propia de cuatro edificios | `bake/` |
+| Techos rojos y turquesas | `web/src/engine/buildings.ts` y `bake/` |
+| Materiales de otros edificios conocidos | `bake.json`: `landmarks` |
 | Vistas guardadas de lugares y vista de apertura | `city.json`: `places`, `view` |
 | Quién lo hace, créditos y aclaraciones sobre lo estimado | `city.json`: `by`, `text.credits`, `text.more` |
 | Altura del geoide en el aeropuerto | `city.json`: `airport.geoidM` |
@@ -34,10 +48,16 @@ También cambian esta spec y `ESTADO.md`.
 **Crédito:** The Peach Studio, https://the-peach-studio.com. Se mantienen los de Living Boston, Living World y las fuentes.
 
 **No incluye**
-- Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades.
+- Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades. La única excepción es la del tramo 4.
+- Mandar el cambio del motor al proyecto original: si conviene, se decide aparte.
+- Líneas y arcos en las demás canchas de la ciudad.
+- Réplicas exactas: los cuatro edificios son modelos simplificados, con medidas estimadas. No llevan carteles, escudos, molduras ni herrajes calados.
+- Copiar el contorno de una cancha de una captura, o dibujar canchas que no salgan de OpenStreetMap ni de una detección abierta confirmada (escenario 24).
+- Quitar edificios por regla automática, o revisar los 43 grandes sin confirmar.
+- El color casa por casa: el techo turquesa se aplica a un sector entero.
 - Reproducir cada árbol o edificio real: se completa hasta donde lleguen las fuentes abiertas. La única excepción son los árboles estimados de plazas y parques (escenario 21), que no pretenden estar en su lugar real.
 - Árboles estimados en veredas, patios, baldíos, canchas o cualquier lugar fuera de esos polígonos.
-- Corregir la altura o la forma de los edificios. `landmarks` solo cambia el material.
+- Corregir la altura o la forma de otros edificios que no sean los cuatro. `landmarks` solo cambia el material.
 - Material para edificios sin nombre en OpenStreetMap ni en Overture, ni para puentes: el motor solo aplica `landmarks` a edificios y los busca por nombre (`tools/bake/bake.py`, líneas 421-426 y 542).
 - Editar OpenStreetMap. Es la alternativa para lo que no tenga fuente abierta, y va aparte (ver "Qué se puede completar").
 - Los textos sobre trenes, colectivos y ferris de la bienvenida y "About": están en `web/src/ui/app.ts`.
@@ -50,6 +70,81 @@ La persona responsable aportó capturas de Google Maps. Sirven **solo para mirar
 - No se calca ni se deriva de ellas ninguna geometría: ni contornos, ni posiciones de árboles o edificios, ni límites de barrios.
 - Los nombres que muestran son una pista para buscar en OpenStreetMap o preguntar; no son una fuente.
 - Todo lo que se agrega al mapa sale de una fuente abierta con licencia registrada o del conocimiento propio de la persona responsable. Los árboles estimados salen de una regla de cálculo, no de las capturas: ni su posición ni su cantidad se miden sobre ellas.
+
+**Fotos de fachada.** No se conoce su autor ni su licencia: tampoco se suben, se enlazan ni se usan como textura. Sirven para describir con palabras y números redondos la forma, la altura y el color:
+- El contorno en planta sale siempre de OpenStreetMap.
+- Alturas, posición de la torre, cantidad de columnas y colores se anotan en un archivo de `bake/`, cada uno con su origen (`photo` o `local knowledge`) y `"estimated": true`. No se llaman medidas.
+- La persona responsable confirma esos valores antes del commit.
+
+### Qué admite el motor para dar forma a un edificio
+Leído en `tools/bake/bake.py`, `tools/bake/codec.py` y `web/src/engine/buildings.ts`.
+
+| Rasgo | Con los datos de entrada (sin tocar el motor) | Con un paso propio después de `world.sh` (sin tocar el motor) | Tocando el motor |
+|---|---|---|---|
+| Altura por edificio | sí: columna `height` | sí | no hace falta |
+| Partes y torres | sí, como bloques apoyados en el suelo; se ignoran `min_height`, `has_parts` y la capa `part` | sí, a cualquier altura | no hace falta |
+| Forma del techo | no se elige: se ignoran `roof_shape` y `roof_height`. El motor pone dos aguas según tamaño, material y un valor al azar | sí: faldones, frontones, aguja | no hace falta |
+| Aleros, galerías y columnas con aire debajo | no | sí | no hace falta |
+| Color de pared | blanco (tinte 9) o la gama del estilo | igual, eligiendo cara por cara | solo para otros colores |
+| **Techo rojo o turquesa** | **no**: los techos del motor son grises, blancos o pardos | **no** | **sí** |
+| Ventanas | rectangulares y repetidas por el motor | además, piezas oscuras con forma simple | no hace falta |
+
+El paso propio lee los tiles que dejó `world.sh`, reemplaza el volumen de esos edificios y los vuelve a escribir con las funciones de `tools/bake/codec.py`, sin modificarlo.
+
+**Decidido:** paso propio para las formas y cambio mínimo en el motor para el color. La persona responsable aceptó ese cambio con la condición de que sea realmente mínimo, porque le preocupa que complique sumar la ciudad a Living World.
+
+**Reglas del cambio en el motor**
+- Suma tres tintes de techo opcionales (rojo, borravino y turquesa) en `web/src/engine/buildings.ts`. Una ciudad que no los usa se ve igual: en Boston y Seattle no cambia nada.
+- No nombra ningún lugar, como pide `CONTRIBUTING.md`: son colores que cualquier ciudad puede usar.
+- **Límite:** un solo archivo y 5 líneas de código agregadas o cambiadas como máximo. Antes de darlo por hecho se le muestra el diff a la persona responsable. Si pasa el límite, se para y ella decide.
+- Si no se hace, los edificios conservan su forma con techos grises o pardos, y el tramo 8 se quita.
+- **Living World:** `CONTRIBUTING.md` dice que las ciudades viven en sus propios forks y se listan allí. Según lo consultado, su página no pide un motor sin modificar; sí pide sitio público, atribución de los datos y que lo simulado se etiquete como tal. La aceptación la deciden ellos: no se puede asegurar.
+
+### Qué se verá de cada edificio
+Las alturas son estimaciones a ojo sobre las fotos. La persona responsable las aceptó como punto de partida y las confirma sobre las capturas de cada tramo.
+
+| Edificio | Se verá | Aproximado | No se verá |
+|---|---|---|---|
+| **Banco de la Nación** | Paredes blancas; techo rojo de varias aguas; frontones triangulares en la esquina y los costados; entrada en la ochava con dos columnas; torre blanca con balcón, campanario más angosto y techitos rojos | Alero 8 m, cumbrera 12 m, torre 24 m; posición de la torre; reloj como disco claro con borde oscuro, sin agujas; ventanas altas en arco simple | Molduras, capiteles, números del reloj, campanas, zócalo celeste, baranda calada |
+| **Glorieta** | Plataforma baja; postes claros con aire entre ellos; techo rojo ancho; cuerpo superior claro y aguja roja con mástil | Plataforma 1 m, alero 5 m, aguja 10 m; baranda y escalera simples; un frontón | Encaje de madera, cruces de la baranda, calados y ventanitas de la aguja, cartel, pintadas |
+| **Museo Municipal de Artes Visuales** | Paredes crema; techo borravino a dos aguas con hastial al frente; galería con techo bajo y postes blancos | Galería 3 m, cumbrera 7 m; baranda simple; ventanas del motor | Puntillas del alero, postigos, listones, faroles |
+| **Museo Regional** | Paredes blancas; techo borravino largo; dos hastiales y el pórtico central con frontón; dos chimeneas blancas anchas | Alero 3 m, hastiales 6,5 m, chimeneas 7 m; mástil; ventanas del motor | Chapa ondulada, guardas grises, escudo, bandera, terraza curva y su baranda |
+
+De lejos (más de unos 2 km, según el equipo) el motor usa versiones simplificadas: se conservan el volumen, la torre y el color, no las columnas ni las galerías.
+
+### Zona del cementerio, las canchas y los techos turquesas
+**Leído en el código**
+- El motor dibuja todo edificio de Overture de 12 m² o más, sin mirar si cae sobre una cancha o un cementerio (`bake.py`, 511-514). Overture suma detecciones automáticas de Google y Microsoft, que pueden confundir una cancha oscura con un techo. Los edificios de OpenStreetMap no pasan por ahí.
+- Una cancha solo se dibuja si está en OpenStreetMap. Si no, queda suelo liso, y encima la detección si la hay.
+- El cementerio está en OpenStreetMap y se dibuja como una superficie verde y plana con árboles del motor cada unos 38 m. No tiene tumbas, nichos ni muros. En la realidad es de tierra clara, con construcciones bajas y juntas.
+- Los techos turquesas no son posibles sin el cambio en el motor.
+
+**Medido** (2026-12-22, Overture 2026-12-16.0 y el recorte actual de OpenStreetMap). Metros locales, `x` al este e `y` al norte. "Dentro" es con la mitad o más de su superficie en el polígono.
+
+| Detección | Fuente | Superficie | Dónde (`x`, `y`) | Qué se hace |
+|---|---|---|---|---|
+| Cancha 1 de la captura, `722b0ac2-bf17-4ff7-b2e5-dd013731f043` | Google | 2.031 m² (38 x 59 m) | 1646-1713, 1322-1388 | pasa de edificio a cancha, con líneas y arcos |
+| Cancha 2 de la captura, `6b9e37ec-81b1-4543-a028-a88dc5998dc9` | Google | 2.245 m² (39 x 59 m) | 1697-1767, 1271-1338 | igual |
+| Entre las dos, `27d0c4ea-182f-406c-b4fc-6cf4765b91c5` | Google | 513 m² (15 x 37 m) | 1687-1723, 1310-1344 | se quita: no hay nada construido |
+| Cancha del sudeste, `5240c007-6cbe-4919-bc4b-7ee63415d05c` | Google o Microsoft | 4.276 m² (94 % dentro) | cancha en 3391, -3758 | se quita: es al aire libre. La cancha ya está en OpenStreetMap; suma líneas y arcos |
+
+- Las dos canchas de la captura **no están en OpenStreetMap**; la otra sí.
+- **Resto de las canchas:** 15 edificios dentro, 13 de Google y 2 de Microsoft, contando el de 4.276 m². Los otros 14 miden de 25 a 331 m² y pueden ser reales (vestuarios, quinchos): no se tocan.
+- **Pistas:** 48 edificios dentro, casi todos en el hipódromo y probablemente reales: no se tocan.
+- **Cementerio Municipal:** 71 edificios dentro, casi todos de Google; 69 llegan al mínimo de 12 m² que dibuja el motor, y el mayor mide 184 m². No se sabe cuáles son nichos o panteones: no se quita ninguno. En toda la ciudad son 78 dentro de cementerios.
+- **Sin revisar:** 43 edificios de 1.500 m² o más que no vienen de OpenStreetMap. Se listan para mirarlos, sin quitar ninguno en esta etapa.
+
+**Dos decisiones que salen de estos datos**
+- **No hay una regla automática para quitar edificios.** Borraría construcciones reales. Solo se quita lo que figura en una lista, por identificador y con la confirmación de la persona responsable.
+- **Las dos canchas se dibujan con la huella de la propia detección**, que es un dato abierto de Google Open Buildings distribuido por Overture, no de la captura. La persona responsable aporta que son canchas. El contorno es aproximado: es lo que detectó un modelo, no la línea de juego. Se ven con el material de cancha del motor, verde, aunque las reales sean oscuras.
+
+**Cómo se dibujan las líneas y los arcos, sin tocar el motor**
+- Los datos de entrada no alcanzan: los colores que el motor dibuja encima de una cancha son tostado y celeste, y todo edificio es un bloque macizo desde el suelo. Se usa el paso propio después de `world.sh`, que se adelanta al tramo 3.
+- **Líneas:** franjas finas agregadas al final de la capa de superficies del tile de suelo (`g`), que se dibuja en orden, así que quedan sobre la cancha. El blanco se logra con el material de pista de aterrizaje del motor, que ya pinta marcas blancas. Está leído en `web/src/engine/ground.ts` y no probado: si no se ve bien, se usa el material más claro disponible (`beach`, crema).
+- **Arcos:** dos postes y un travesaño blancos en el tile de edificios (`b`), sin ficha ni nombre. Sin red.
+- **Medidas:** una cancha de 105 x 68 m reducida a la huella. En las de Victoriano Ayuso da cerca del 56 %: área grande de unos 22 x 9 m y círculo central de unos 5 m de radio. Los arcos van en los lados cortos, de 5 a 7,3 m de ancho y de 2 a 2,4 m de alto.
+- Las líneas miden 0,3 m de ancho, más que las reales, para que se vean desde el aire. De lejos (varios cientos de metros o más) se pierden.
+- Todo es estimado: no reproduce la pintura ni los arcos reales, y así se registra.
 
 ### Qué se puede completar sin tocar el motor
 `tools/bake.sh` (línea 11) usa `cities/<ciudad>/bake.sh` si existe, y `docs/NEW_CITY.md` (sección 2) lo prevé. Además, `tools/bake/world.sh` (líneas 20 y 21) reutiliza los datos intermedios que ya encuentra. Así, una receta propia puede descargar, completar esos datos y dejar que `world.sh` haga el resto.
@@ -117,9 +212,114 @@ Escenario 4: se suman edificios sin duplicar
 Escenario 5: la receta propia no reemplaza al motor
   Dado cities/trelew/bake.sh
   Cuando se lee
-  Entonces termina llamando a tools/bake/world.sh
+  Entonces llama una sola vez a tools/bake/world.sh
+  Y después solo corre pasos de cities/trelew/bake y, al final, tools/bake/codec.py para renovar la versión del mapa
   Y no copia ni modifica archivos de tools
   Y pasa "sh -n", y los archivos de bake/ pasan "python3 -m compileall"
+```
+
+### Edificios que sobran
+```
+Escenario 22: solo se quita lo confirmado
+  Dado la lista de edificios falsos de exceptions.json, cada uno con identificador, motivo y confirmación
+  Cuando se ejecuta la receta
+  Entonces esos edificios no llegan al mapa: hoy son cuatro, los de la tabla "Medido"
+  Y el total de edificios baja exactamente en esa cantidad
+  Y los demás edificios dentro de canchas, del hipódromo y de los cementerios siguen estando
+  Y la receta rechaza quitar un edificio que viene de OpenStreetMap
+  Y repetir el bake da el mismo total
+```
+```
+Escenario 23: detección sin confirmar o que ya no existe
+  Dado una detección que la persona responsable no confirmó como falsa
+  Cuando se ejecuta la receta
+  Entonces el edificio se conserva y queda listado en ESTADO.md para revisar
+  Y si un identificador de la lista ya no está en los datos, el bake se detiene con un mensaje que lo nombra
+```
+```
+Escenario 24: las dos canchas que no están en OpenStreetMap
+  Dado las dos detecciones junto a Victoriano Ayuso, confirmadas como canchas por la persona responsable
+  Cuando se ejecuta la receta
+  Entonces no se dibujan como edificios
+  Y en su lugar hay una superficie de cancha: el rectángulo que envuelve la detección, sin que una pise a la otra
+  Y ningún árbol agregado por la receta cae sobre ellas
+  Y registry/map.json tiene un registro propio con la fuente, su licencia, que el contorno es aproximado y que el uso como cancha es conocimiento local
+  Y "About" lo dice en inglés
+  Y si una cancha de OpenStreetMap ya cubre ese lugar, se usa esa y no se duplica
+  Y si la licencia no admite este uso, no se dibujan y queda anotado en ESTADO.md
+```
+```
+Escenario 31: líneas y arcos de las canchas de fútbol
+  Dado las dos canchas junto a Victoriano Ayuso y la del sudeste
+  Cuando se genera el mapa
+  Entonces cada una tiene borde, línea media, círculo central, dos áreas grandes y dos chicas, todo dentro de su superficie
+  Y tiene dos arcos con postes y travesaño, centrados en los lados cortos
+  Y ninguna otra cancha cambia
+  Y registry/map.json y "About" dicen que líneas y arcos son estimados a partir de proporciones reglamentarias
+  Y los tiles escritos se leen con el decodificador del motor
+  Y repetir el bake da el mismo resultado
+```
+```
+Escenario 25: el cementerio se lee como cementerio
+  Dado los polígonos de cementerio de OpenStreetMap
+  Cuando se genera el mapa
+  Entonces el suelo usa un material claro del motor, no el verde
+  Y los edificios de Google o Microsoft que caen dentro miden 2,6 m, el mínimo del motor, y no la altura de una casa
+  Y no se quita ninguno
+  Y no se agregan tumbas inventadas
+  Y los edificios de OpenStreetMap dentro del cementerio no cambian
+```
+
+### Edificios con forma propia
+```
+Escenario 26: el modelo reemplaza al bloque
+  Dado los cuatro edificios, ubicados por su nombre y contorno en OpenStreetMap
+  Cuando se genera el mapa
+  Entonces cada uno tiene los rasgos de la columna "Se verá", sin el bloque original superpuesto
+  Y su punto más alto coincide con el valor anotado, con 0,5 m de tolerancia
+  Y ningún vértice sale más de 1,5 m del contorno (aleros y escalera)
+  Y al tocarlo sigue apareciendo su nombre
+  Y ningún otro edificio del mapa cambia
+  Y repetir el bake da el mismo resultado
+```
+```
+Escenario 27: el edificio no se encuentra
+  Dado un modelo cuyo edificio no aparece en los datos, o aparece más de una vez
+  Cuando se ejecuta la receta
+  Entonces el bake se detiene con un mensaje que nombra el edificio
+  Y no lo coloca en una posición supuesta
+```
+```
+Escenario 28: lo estimado se dice estimado
+  Dado los modelos y el sector de techos turquesas
+  Cuando se leen registry/map.json y "About"
+  Entonces hay un registro propio de clase "simulated" que dice que alturas, formas y colores son estimados a partir de fotos y conocimiento local
+  Y dice que el contorno es de OpenStreetMap
+  Y "About" lo dice en inglés y en palabras simples
+  Y ningún archivo incluye las fotos, enlaces a ellas ni nombres de personas
+```
+
+### Colores de techo
+```
+Escenario 29: tintes nuevos, mínimos y sin efecto en otras ciudades
+  Dado los tres tintes nuevos en web/src/engine/buildings.ts
+  Cuando se lee el diff y se corren typecheck, tests y build de las tres ciudades
+  Entonces cambian 5 líneas de código o menos
+  Y la persona responsable vio ese diff y lo aprobó antes del commit
+  Y no nombra ninguna ciudad ni lugar
+  Y los tintes que ya existían y los estilos no cambian
+  Y ninguna otra ciudad usa los números nuevos
+  Y el archivo es el único del motor que cambia en toda la etapa
+```
+```
+Escenario 30: casas con techo turquesa
+  Dado el sector entre Donald Borsella, San David y Mario Abel Amaya
+  Y las manzanas del otro lado de Mario Abel Amaya y las que están junto a Manuel Porcel de Peralta
+  Y los límites trazados sobre calles de OpenStreetMap, confirmados por la persona responsable en las capturas
+  Cuando se genera el mapa
+  Entonces los edificios de menos de 500 m² con su centro dentro del sector tienen techo turquesa, de cerca y de lejos
+  Y los de afuera no cambian
+  Y la forma y la altura de esas casas no cambian
 ```
 
 ### Barrios
@@ -155,6 +355,7 @@ Escenario 9: los barrios se ven
 ```
 
 ### Materiales
+Para los edificios conocidos que no tienen modelo propio.
 ```
 Escenario 10: reglas de materiales válidas
   Dado bake.json con "landmarks"
@@ -168,13 +369,14 @@ Escenario 11: el material llega al edificio correcto
   Dado el mapa generado
   Cuando se buscan las reglas en los nombres de los tiles de edificios
   Entonces cada regla encuentra el edificio aprobado y ningún otro con nombre distinto
+  Y ninguna regla alcanza a los cuatro edificios con modelo propio
   Y en el navegador ese edificio se ve con el material elegido
 ```
 ```
 Escenario 12: edificio sin nombre o sin material confirmado
   Dado un edificio que no tiene nombre en los datos, o cuyo material no está confirmado con una foto o por la persona responsable
   Cuando se preparan las reglas
-  Entonces no se agrega una regla para él
+  Entonces no se agrega una regla ni un modelo para él
   Y queda anotado en ESTADO.md como pendiente
 ```
 
@@ -228,6 +430,15 @@ Escenario 18: no se puede consultar el geoide
 
 ### Descripción y control general
 ```
+Escenario 32: capturas antes del commit
+  Dado un tramo del 2 al 8 terminado y con los checks en verde
+  Cuando se pide la aprobación
+  Entonces la persona responsable recibe capturas propias de todo lo que cambió, de cerca y a media distancia, y del antes si ayuda a comparar
+  Y no hay commit hasta que las aprueba
+  Y las correcciones de altura, forma o color que pida se aplican y se vuelven a mostrar
+  Y las capturas no se suben al repositorio
+```
+```
 Escenario 19: descripción propia
   Dado un texto en inglés aprobado por la persona responsable, con los tramos anteriores ya conformes
   Cuando se genera la web con CITY=trelew npm run build
@@ -241,13 +452,23 @@ Escenario 20: no se rompe nada ni se toca el motor
   Cuando se corren typecheck, tests y build con trelew, seattle y boston
   Entonces todos pasan
   Y solo cambian archivos de cities/trelew, specs y ESTADO.md
+  Y en el tramo 4, además, web/src/engine/buildings.ts y ningún otro del motor
   Y no hay claves, datos personales, mapas generados, imágenes de referencia ni menciones privadas
 ```
 
-Son de revisión manual los escenarios 1, 3, 12, 14, 15 y 18. Lo que necesita el mapa generado (2, 4, 9, 11 y 21) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
+Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18 y 32, y el parecido del 26 y el 30 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30 y 31) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
 
 ### Notas para construir
-- **Receta propia:** hace las descargas, completa los datos intermedios y termina en `world.sh`. Parte siempre de los originales descargados, para que repetir el bake no duplique. Usa las dependencias de `tools/bake/requirements.txt`, sin sumar otras.
+- **Quitar edificios:** `building.parquet` se reutiliza entre bakes. La receta guarda aparte el original de Overture y rehace el recortado desde él. Va antes de `canopy.py`, que usa los edificios como obstáculos.
+- **Canchas desde detecciones:** se suman a la capa `area` como `pitch` en los datos que usan los árboles y en `layers.pkl`, sin tocar `layers.osm.pkl`. La huella se lee de Overture en cada bake: al repo va solo el identificador. Antes de usarla se comprueba en la documentación de Overture y de Google Open Buildings la licencia y la atribución exactas.
+- **Cementerio:** el material se cambia en `layers.pkl`, nunca en `layers.osm.pkl`. Se compara en el navegador qué material claro queda mejor. Al dejar de ser "cemetery" pierde los árboles al azar del motor y quedan los de la fuente de copas.
+- **Líneas de las canchas:** el material de pista solo pinta blanco cerca de su eje y en parte de su recorrido; se fijan esos dos atributos en un valor que dé siempre blanco y no encienda sus luces de noche. Se mira de día y de noche.
+- **Arcos:** si al quitar el edificio del sudeste ese tile de edificios queda vacío, el paso lo crea y lo suma a `meta.json`.
+- **Modelos:** el paso propio va después de `world.sh` y termina corriendo `codec.py`, que recalcula la versión del mapa: sin eso, los navegadores muestran tiles viejos. Actualiza los tiles de cerca (`b`), medios (`m`) y, si corresponde, lejanos (`l`), y la ficha del edificio (`info` y nombre).
+- **Precisión:** los tiles guardan posiciones cada 6 cm; las piezas pegadas a una pared se separan 15 cm o más para que no parpadeen.
+- **Techos turquesas:** se cambia el tinte de los edificios ya generados. No se les pone nombre para usar `landmarks`, porque aparecería en su ficha. El sector va en un archivo de `bake/`, sobre ejes de calles de OpenStreetMap, con `"approximate": true`.
+- **Ramas en los tests:** el escenario 20 de `reconocible.test.ts` solo corre en las ramas que enumera. Cada tramo suma la suya, y el 4 admite su archivo del motor.
+- **Receta propia:** hace las descargas, completa los datos intermedios y llama a `world.sh`. Parte siempre de los originales descargados, para que repetir el bake no duplique. Usa las dependencias de `tools/bake/requirements.txt`, sin sumar otras.
 - **Árboles estimados:** la superficie plantable es la del polígono sin los obstáculos del escenario 21. Los límites (10 y 100 por hectárea, 8 m) son una propuesta a criterio, no salen de un relevamiento. La altura es la mediana de los árboles de la fuente en ese polígono. La posición se calcula con una semilla fija.
 - **Espacios verdes ralos:** por debajo de 10 árboles por hectárea no se agrega ningún estimado: quedan con lo que den los datos. Si la persona responsable sabe que un lugar es más ralo o más arbolado de lo que resulta, se anota como excepción en un archivo de `bake/`, por su nombre en OpenStreetMap y con el motivo; un ralo no recibe estimados y un arbolado los recibe aunque no llegue al mínimo, con la mediana de altura de toda la ciudad si no tiene árboles propios.
 - **Etiquetas de OpenStreetMap:** las capas del motor juntan parques con predios recreativos (`park`) y bosques con huertos (`wood`) (`osm_extract.py`, 12-19). Para no plantar en canchas ni huertos, la receta lee la etiqueta original del extracto.
@@ -259,21 +480,20 @@ Son de revisión manual los escenarios 1, 3, 12, 14, 15 y 18. Lo que necesita el
 - **Test existente:** `trelew.test.ts`, escenario 8, solo admite `bake.json`, `city.json` y `tests`. Cada tramo suma lo que agrega (`bake.sh`, `bake`, `registry`, `areas.geojson`); el resto del control no se relaja.
 
 ### Materiales: qué se sabe hoy
-Las imágenes de referencia son vistas desde arriba, casi sin fachadas. Permiten ver techos, no confirmar materiales de pared:
+Hay fotos de fachada de los cuatro edificios con modelo propio. De los demás solo hay vistas desde arriba, que permiten ver techos, no confirmar materiales de pared:
 
 | Edificio | Qué se distingue | Falta |
 |---|---|---|
-| Museo Regional Pueblo de Luis | Techo rojizo junto a su etiqueta | Foto de fachada |
 | Shopping Portal Trelew | Techos grandes, gris claro | Foto de fachada |
 | Museo Paleontológico Egidio Feruglio | Techo claro, sin detalle | Foto de fachada |
 | Teatro Español, Salón San David y Capilla Moria | No se identifican | Foto de fachada |
 
-Las fotos se usan para elegir entre los estilos del motor y no se suben. El motor no permite elegir el color del techo ni tiene un estilo de revoque.
+Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `landmarks` no se elige el color del techo, y no hay un estilo de revoque.
 
 ## 4. Requisitos de calidad
 - **Accesibilidad:** WCAG AA en lo que se agrega: textos claros, enlaces con nombre propio y nombres de lugares que se entienden sin ver la imagen. Los componentes son del motor y no cambian.
 - **Responsive:** panel "Places", etiquetas y "About" revisados en móvil, tablet y escritorio. La vista de apertura tiene versión para teléfono (`view.openPhone`).
-- **Rendimiento:** se anota el peso de los tiles antes y después de sumar árboles y edificios, y se prueba en un equipo con tarjeta gráfica.
+- **Rendimiento:** se anota el peso de los tiles antes y después de cada tramo que cambie árboles o edificios, y se prueba en un equipo con tarjeta gráfica.
 - **Diseño:** el del motor, según `CLAUDE.md`.
 - **RGPD:** no se recogen ni guardan datos personales. Los lugares son públicos; no se agregan nombres de vecinos ni se señalan viviendas particulares.
 - **Licencias:** cada fuente nueva se registra y tiene que admitir publicarse junto a datos ODbL. Lo estimado se dice que es estimado.
@@ -292,8 +512,13 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. El moto
 **Ruta:** `PR`.
 
 **Riesgos conocidos**
+- **Motor:** es la primera vez que este fork cambia un archivo del original. Se limita a 5 líneas de `buildings.ts`, en un commit propio, para poder rehacerlo o quitarlo si hay conflicto.
+- **Formato de los tiles:** el paso propio (líneas, arcos, modelos y techos) depende de un formato interno. Un test comprueba que lo escrito se lee con el decodificador del motor.
+- **Parecido:** las formas se estiman de una o dos caras visibles en cada foto; las caras que no se ven quedan simples.
+- **Identificadores:** si una versión nueva de Overture cambia los de la lista, el bake se detiene y hay que revisarla.
+- **Falsos que quedan:** al no haber regla automática, puede haber otros edificios falsos en la ciudad. Se corrigen a medida que se confirman.
 - **Cobertura:** no está comprobado que las fuentes de copas distingan los árboles de vereda, ni qué barrios y edificios tienen nombre en los datos. Cada tramo empieza por consultarlo.
-- **Mapa:** no hay mapa generado ni descargas en la copia de trabajo actual; hay que repetir el bake. Si Geofabrik corta la conexión, hace falta otra vez un recorte de OpenStreetMap (ver `ESTADO.md`).
+- **Mapa:** en una copia de trabajo sin mapa generado hay que repetir el bake. Si Geofabrik corta la conexión, hace falta otra vez un recorte de OpenStreetMap (ver `ESTADO.md`).
 - **Red:** además de los dominios de la spec anterior, los de la fuente de árboles elegida y uno para el geoide, por ejemplo `geographiclib.sourceforge.io`.
 - **Cambios del motor original:** la receta propia depende del formato de los datos intermedios. Si el original lo cambia, hay que ajustarla.
 - **Aviones:** un `geoidM` con el signo invertido duplica el error. Se compara el método con los valores que ya trae el repo: -28 en Boston y -22 en Seattle.
@@ -301,48 +526,96 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. El moto
 ## 6. Revisores necesarios
 - **Código:** sí.
 - **Seguridad:** sí: descargas externas en la receta propia, repositorio público, enlaces y licencias.
-- **UX y UI:** sí en todos los tramos: cambia lo que se ve.
+- **UX y UI:** sí en todos los tramos, salvo el 4: los tintes nuevos no se ven hasta que un edificio los usa.
 
 ## 7. Prueba en navegador
-`sí`. Capturas del mapa propio en `shots/` (no se suben). Si no hay navegador, queda anotada la revisión manual, y hace falta antes de dar la etapa por terminada.
+`sí`. Capturas del mapa propio en `shots/` (no se suben). En los tramos 2 a 8 son obligatorias antes del commit (escenario 32): si no hay navegador, el tramo espera. En los demás queda anotada la revisión manual, que hace falta antes de dar la etapa por terminada.
 
 ## 8. Tramos
 
-### Tramo 1: comparar y sumar árboles
+Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `ESTADO.md` y, si cambia, esta spec.
+
+### Tramo 1: comparar y sumar árboles (mergeado)
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/arboles-trelew`.
 - **Escenarios:** 1 a 3, 5, 20 y 21.
 - **Commit:** `bake.sh`, `bake/`, `registry/map.json`, `text.more` en `city.json`, tests, esta spec y `ESTADO.md` con la lista de faltantes.
 - Va primero porque es lo más incierto y define si la receta propia funciona.
 
-### Tramo 2: edificios y superficies que falten
-- **Tipo:** `Mejora`. **Rama:** `mejora/edificios-faltantes`.
-- **Escenarios:** 3 a 5 y 20.
-- **Commit:** `bake/`, `registry/map.json`, tests y `ESTADO.md`.
-- Si la comparación no encuentra nada que se pueda sumar, el tramo se cierra sin código y lo pendiente queda en la lista para OpenStreetMap.
+### Tramo 2: edificios que sobran, canchas y cementerio
+- **Tipo:** `Arreglo`. **Rama:** la actual, `mejora/edificios-faltantes`.
+- **Escenarios:** 3, 4, 20, 22 a 25 y 32.
+- **Hace:** quita los cuatro edificios falsos, dibuja la superficie de las dos canchas de Victoriano Ayuso, y cambia el suelo y las alturas del cementerio. Todo sobre los datos de entrada: todavía no hay paso después de `world.sh`.
+- **No hace:** líneas ni arcos (tramo 3), ni techos turquesas (tramo 8).
+- **Commit (10 archivos, en el límite):** `bake.sh`, un archivo nuevo en `bake/`, `bake/canopy.py`, `bake/exceptions.json`, `registry/map.json`, `text.more` en `city.json`, los dos tests, esta spec y `ESTADO.md`.
+- La primera parte ya está hecha: no hay edificios ni superficies para sumar. Se conserva en `ESTADO.md` y entra en este commit.
+- Los datos ya están medidos ("Zona del cementerio"). El tramo suma a `ESTADO.md` la lista de los 43 edificios grandes sin revisar, y las dos canchas a la lista para completar en OpenStreetMap.
 
-### Tramo 3: barrios con nombre
+### Tramo 3: líneas y arcos de las canchas
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/lineas-de-canchas`.
+- **Escenarios:** 5, 20, 31 y 32.
+- **Commit:** `bake.sh`, `bake/`, `registry/map.json`, `text.more` en `city.json`, tests y `ESTADO.md`.
+- Crea el paso propio después de `world.sh`, que usan los tramos 5 a 8. Va aparte del 2 para no pasar de 10 archivos, y antes del banco porque prueba la técnica con formas simples.
+
+### Tramo 4: colores de techo en el motor
+- **Tipo:** `Mejora`. **Rama:** `mejora/colores-de-techo`.
+- **Escenarios:** 20, 29 y 32.
+- **Commit:** `web/src/engine/buildings.ts`, tests y `ESTADO.md`. Nada más, para poder separarlo.
+- **Empieza midiendo:** se prepara el cambio, se cuentan las líneas y se le muestra el diff a la persona responsable. Con más de 5 líneas u otro archivo del motor, se para y ella decide.
+- Como nada usa todavía los colores, las capturas muestran un techo de prueba que no entra en el commit.
+
+### Tramo 5: Banco de la Nación
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/banco-nacion`.
+- **Escenarios:** 20, 26 a 28 y 32.
+- **Commit:** `bake.sh`, `bake/`, `registry/map.json`, `text.more` en `city.json`, tests y `ESTADO.md`.
+- Es el más incierto de los modelos: se aprueba sobre capturas antes de seguir con los demás.
+
+### Tramo 6: glorieta de la Plaza Independencia
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/glorieta`.
+- **Escenarios:** 20, 26 a 28 y 32.
+- **Commit:** `bake/`, tests y `ESTADO.md`.
+
+### Tramo 7: los dos museos
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/museos`.
+- **Escenarios:** 20, 26 a 28 y 32.
+- **Commit:** `bake/`, tests y `ESTADO.md`.
+
+### Tramo 8: techos turquesas
+- **Tipo:** `Mejora`. **Rama:** `mejora/techos-turquesa`.
+- **Escenarios:** 20, 28, 30 y 32.
+- **Commit:** `bake/`, `registry/map.json`, `text.more` en `city.json`, tests y `ESTADO.md`.
+- Depende del tramo 4: si ese cambio no se hace, este se quita.
+
+### Tramo 9: barrios con nombre
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/barrios-trelew`.
 - **Escenarios:** 6 a 9 y 20.
 - **Commit:** `areas.geojson`, `registry/map.json`, `text.more` en `city.json`, tests y `ESTADO.md`.
 
-### Tramo 4: materiales de edificios conocidos
+### Tramo 10: materiales de otros edificios conocidos
 - **Tipo:** `Mejora`. **Rama:** `mejora/materiales-edificios`.
 - **Escenarios:** 10 a 12 y 20.
 - **Commit:** `bake.json`, tests y `ESTADO.md`.
-- Necesita antes las fotos de fachada. Lo que no tenga foto queda pendiente y no frena los demás tramos.
+- Necesita antes las fotos de fachada que faltan. Lo que no tenga foto queda pendiente y no frena los demás tramos.
 
-### Tramo 5: vistas, créditos y aeropuerto
+### Tramo 11: vistas, créditos y aeropuerto
 - **Tipo:** `Contenido`. **Rama:** `contenido/vistas-y-creditos`.
 - **Escenarios:** 13 a 18 y 20.
 - **Commit:** `city.json`, `registry/map.json`, tests y `ESTADO.md`.
 
-### Tramo 6: descripción
+### Tramo 12: descripción
 - **Tipo:** `Contenido`. **Rama:** `contenido/descripcion-trelew`.
 - **Escenarios:** 19 y 20.
 - **Commit:** `description` en `city.json`, tests y `ESTADO.md`.
-- Empieza cuando la persona responsable está conforme con los cinco anteriores. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
+- Empieza cuando la persona responsable está conforme con los anteriores. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
 
 ## 9. Preguntas abiertas
-1. **Receta propia.** Para sumar árboles y edificios hacen falta `cities/trelew/bake.sh` y código Python en `cities/trelew/bake/`. No toca el motor y es un camino previsto por el original, pero `CLAUDE.md` dice que no se agregan scripts propios. Propuesta: permitirlo solo dentro de `cities/trelew/`, porque el motivo de esa regla es no cambiar archivos del original.
+Ninguna que impida aprobar la spec.
 
-**Ya decidido por la persona responsable (2026-12-22):** lugares, criterio de barrios, crédito, y descripción en inglés al final. Después de ver la Plaza Independencia, también más densidad donde la fuente detecta copas y árboles estimados en plazas y parques (escenarios 2 y 21).
+**Ya decidido por la persona responsable (2026-12-22), sobre este ajuste:**
+- **Color de los techos:** sí, solo si el cambio en el motor es mínimo (tramo 4).
+- **Alturas estimadas:** sirven de punto de partida; quiere ver capturas de todo antes de darlas por buenas (escenario 32).
+- **Cementerio:** suelo claro y las 69 construcciones detectadas como volúmenes bajos de 2,6 m. No se quita ninguna ni se inventan tumbas.
+- **Casas turquesas:** el sector del escenario 30, incluidas las manzanas vecinas.
+- **Canchas junto a Victoriano Ayuso:** son dos, al aire libre y sin nada construido entre ellas. Quiere líneas y arcos para que se reconozcan.
+- **Cancha del sudeste:** también al aire libre; se quita el edificio y lleva líneas y arcos.
+
+**Ya decidido antes:** receta propia, solo dentro de `cities/trelew/`; lugares, criterio de barrios, crédito, y descripción en inglés al final. Después de ver la Plaza Independencia, también más densidad donde la fuente detecta copas y árboles estimados en plazas y parques (escenarios 2 y 21).
