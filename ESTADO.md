@@ -8,8 +8,8 @@
 | 2 | Edificios que sobran, canchas y cementerio | mergeado (PR #4) |
 | 3 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | mergeado (PR #5) |
 | 4 | Salón San David con forma propia | mergeado (PR #6) |
-| 5 | Capilla Tabernacl y Municipalidad con forma propia | en PR |
-| 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | pendiente |
+| 5 | Capilla Tabernacl y Municipalidad con forma propia | mergeado (PR #7) |
+| 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | en PR |
 | 7 | Banco de la Nación con forma propia | pendiente |
 | 8 | Glorieta de la Plaza Independencia | pendiente |
 | 9 | Museo Municipal de Artes Visuales y Museo Regional | pendiente |
@@ -19,7 +19,7 @@
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 6 (colores de techo en el motor) cuando se mergee el PR del tramo 5.
+**Siguiente paso:** tramo 7 (Banco de la Nación) cuando se mergee el PR del tramo 6. Antes, ajuste de la spec para sumar la catedral María Auxiliadora.
 
 **Capturas:** los tramos 2 a 10 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 5 están aprobadas.
 
@@ -33,13 +33,125 @@
 
 **Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración.
 
-**Vuelta de checks:** 3 (tramo 5, ok; las vueltas 1 y 2 también estaban en ok, y la búsqueda de claves se repite antes del commit)
+**Vuelta de checks:** 2 (tramo 6, ok). Las del tramo 5 están en su sección; la búsqueda de claves se repite antes del commit.
 
-**Vuelta de revisión:** 3 (tramo 5), aprobado. El tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 2 (tramo 6). El tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Tramo 6 de la etapa 1: colores de techo (2026-12-23, rama `mejora/colores-de-techo`)
+**Medido:** 1 línea agregada en `web/src/engine/buildings.ts`, ninguna quitada ni cambiada, y ningún otro archivo del motor. El límite era de 5 líneas y un archivo.
+
+Los tintes 10 (rojo), 11 (borravino) y 12 (turquesa) cambian solo el color del techo; las paredes siguen su estilo. Para paredes blancas con techo rojo, las paredes llevan tinte 9 y el techo 10, en piezas separadas. Los tonos son estimados a partir de fotos de referencia; el turquesa, sin foto propia.
+
+**Aprobado por la persona responsable (2026-12-23):** la línea del motor y los tres tonos: el rojo (más apagado y oscuro que el primero), el turquesa (algo menos intenso) y el borravino, como punto medio entre los dos que vio: oscuro como el marrón y con parte del tono vino del anterior. El valor exacto de ese punto medio se eligió después, sobre el render al mediodía y de tarde (`comparacion-borravino.png`, fuera del repo).
+
+**Boston y Seattle quedan iguales:** el color solo cambia con tinte 10, 11 o 12, y ninguna de las dos los emite (Boston usa 0, 1, 2, 3, 5, 6 y 9; Seattle, ninguno propio). No se generaron sus mapas: es una lectura del código, con tests y build en verde. En Trelew, sin repintar nada, la vista de control con el motor de `main` y con el de la rama difiere menos que dos tomas seguidas con el de `main`.
+
+**Archivos (3):** `web/src/engine/buildings.ts`, `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`. Todavía ningún edificio usa los colores.
+
+**Tests:** escenario 29 (tres nuevos). El escenario 20 suma la rama y, solo en ella, admite `buildings.ts`.
+
+**Verificación:** typecheck ok; trelew 149 de 149, seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Capturas:** fuera del repo. El techo de prueba se pintó en una copia del mapa: no está en el repo ni en el mapa local.
+
+**Municipalidad gris al mediodía: decidido, se deja así** (2026-12-23), sin tinte de pared. Su frente queda en sombra y la luz de relleno es azulada; el ocre claro de la gama «wood», probado en una copia del mapa, se veía peor.
+
+### Revisiones manuales pendientes
+- Escenarios 29 y 32: la persona responsable aprobó el diff del motor y los tonos. Del borravino final vio la comparación de la que sale el punto medio; después vio la captura del valor elegido y lo confirmó el 2026-12-23.
+- Los colores en un equipo con tarjeta gráfica: se miraron solo con dibujo por software.
+- De noche el rojo y el borravino se ven casi negros y apenas se distinguen entre sí, y el turquesa se ve azul.
+- Bloqueantes descartados: ninguno.
+
+## Correcciones del tramo 6 de la etapa 1, vuelta 2 (2026-12-23)
+Los tres hallazgos de la vuelta 1 están corregidos, todos en `cities/trelew/tests/reconocible.test.ts`. `buildings.ts` no cambió.
+
+1. Los escenarios 20 y 29 comparten `git`, la rama actual y la base del diff; la rama del tramo queda en una constante (`ROOF_BRANCH`). El 20 sigue corriendo en todas las ramas de la etapa y el diff del 29, solo en la de este tramo.
+2. El escenario 29 busca la línea sin los comentarios y exige que vaya después de la del tinte 9. En una copia del repo se vio que falla con la línea comentada (con `//` y reemplazada por un bloque) y con la línea movida antes.
+3. La cabecera suma los colores de techo (tramo 6).
+
+**Verificación:** typecheck ok; trelew 149 de 149, seattle 54 (2 saltados), boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+## Checks del tramo 6 de la etapa 1, vuelta 2 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 149 de 149, ninguno saltado.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo), sobre una copia de los 3 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que se detectó. Sin `.env` en el diff ni sin ignorar (solo `.env.example`, sin valores). Ninguna palabra `password`, `pass`, `secret`, `token` o `api key` con valor en las líneas agregadas.
+- Cobertura: escenarios 20 y 29 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 3 archivos, por debajo del límite de 10. `web/src/engine/buildings.ts` lo permite la spec para este tramo. Sin cambios en dependencias ni variables de entorno. Se mantiene `PR`.
+- Límite del motor: 1 línea agregada y ninguna quitada en `buildings.ts` (escenario 29, máximo 5).
+- Alcance: los 3 archivos están en la lista del tramo 6 de la spec.
+- Propuesta de commit: `Mejora: techos rojos, borravino y turquesa en el motor`, tipo válido, menos de 72 caracteres.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 7 líneas quitadas y 49 agregadas contra `main`. Las quitadas son del escenario 20 (lista de ramas, helper `git`, condición de salto y el `it` de archivos cambiados), que la spec prevé. Lo decide el revisor de Código.
+- `revisiones/` sigue sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+- El borravino: la persona responsable confirmó el valor final el 2026-12-23.
+- La salida de tests de trelew muestra `warning: g1 in exceptions.json is not confirmed: the building is kept`. Es el comportamiento previsto del escenario 23; no es un fallo.
+
+## Propuesta de commit (etapa 1, tramo 6)
+```
+Mejora: techos rojos, borravino y turquesa en el motor
+
+Por qué: varios edificios que se quieren reconocer tienen techo de color, y el motor solo los pinta grises, blancos o pardos. Son tres tintes nuevos, en una línea, con tonos estimados (el turquesa, sin foto propia). Todavía no los usa ningún edificio: el mapa se ve igual.
+Zonas: web/src/engine/buildings.ts (primer cambio en el motor), cities/trelew/tests/ y ESTADO.md.
+Cómo se probó: tests del escenario 29; capturas con un techo de prueba que no entra en el commit; typecheck, tests y build en trelew, seattle y boston.
+```
+
+## Revisión del tramo 6 de la etapa 1, vuelta 2 (2026-12-23)
+Decisión: **aprobado**. Código aprobó sin bloqueantes ni sugerencias y dio por resueltos los tres puntos de la vuelta 1. Seguridad vale de la vuelta 1: según las correcciones, después solo cambiaron el test y `ESTADO.md`. UI y UX no corren en este tramo (spec, sección 6). Ninguno descartado en ninguna vuelta.
+
+**Ruta:** `PR`, 3 archivos. Sin dependencias ni variables de entorno; el cambio del motor es el que permite la spec (1 línea).
+
+**Antes del commit**
+- [x] La persona responsable confirma el valor final del borravino. Si pide otro, cambia `buildings.ts`: hay que repetir captura, checks y revisión de Código.
+- [x] La persona responsable autoriza commit, push y PR.
+- [x] Repetir la búsqueda de claves, porque `ESTADO.md` cambió después de los checks, y revisar el diff completo.
+- [x] Agregar los 3 archivos por nombre; `revisiones/` no entra.
+
+## Revisión del tramo 6 de la etapa 1, vuelta 1 (2026-12-23)
+Decisión: **vuelve al Builder**. Un bloqueante, de Código, comprobado. Seguridad aprobó sin bloqueantes. Ninguno descartado.
+
+**A corregir** (todo en `cities/trelew/tests/reconocible.test.ts`)
+1. **Bloqueante** (Código). `:1439-1442`: el escenario 29 repite lo que ya tiene el 20 (`:1403-1406`): el helper `git`, la condición de salto por `.git` y rama, y la base `merge-base origin/main HEAD`. La rama `mejora/colores-de-techo` queda escrita tres veces (`:1404`, `:1409`, `:1440`). Compartirlos y dejar el nombre en una constante. Los dos `git` no son iguales: el del 20 devuelve líneas sin vacías y el del 29, el texto entero. El 20 sigue corriendo en todas las ramas de la etapa y la medición del diff del 29, solo en la de este tramo.
+2. Sugerencia (Código). `:1424`: el test pasaría con la línea del motor comentada o movida antes de `if(tint==9)`, donde el color se pisaría. Comprobar que no está comentada y que va después; ver que falla en los dos casos.
+3. Sugerencia (Código). `:10`: la cabecera enumera los tramos hasta el 5; sumar los colores de techo (tramo 6).
+
+No aflojar ninguna comprobación ni tocar `buildings.ts`: así la línea aprobada y las capturas siguen valiendo. El comentario en inglés de `buildings.ts:32` se queda: el archivo es del original, está en inglés y la línea ya está aprobada.
+
+**Borravino:** si la persona responsable pide otro valor, el cambio entra en esta misma vuelta, con captura nueva para aprobar.
+
+**Revisores de la vuelta 2:** Código. Seguridad no vuelve a correr: vale su aprobación de la vuelta 1.
+
+**Ruta:** `PR`, 3 archivos. Sin dependencias ni variables de entorno; el cambio del motor es el que permite la spec.
+
+## Checks del tramo 6 de la etapa 1, vuelta 1 (2026-12-23)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 149 de 149, ninguno saltado.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo), sobre una copia de los 3 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que se detectó. Sin `.env` en el diff ni sin ignorar (solo `.env.example`, sin valores). Ninguna palabra `password`, `pass`, `secret`, `token` o `api key` con valor en las líneas agregadas.
+- Cobertura: escenarios 20 y 29 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 3 archivos, por debajo del límite de 10. `web/src/engine/buildings.ts` lo permite la spec para este tramo. Sin cambios en dependencias ni variables de entorno. Se mantiene `PR`.
+- Límite del motor: 1 línea agregada y ninguna quitada en `buildings.ts` (escenario 29, máximo 5).
+- Alcance: los 3 archivos están en la lista del tramo 6 de la spec.
+- Propuesta de commit: `Mejora: techos rojos, borravino y turquesa en el motor`, 54 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 3 líneas quitadas y 36 agregadas contra `main`. Las quitadas son la lista de ramas y el título del escenario 20, que la spec prevé. Lo decide el revisor de Código.
+- Los tests nuevos del escenario 29 usan `it.skipIf(skip)`, igual que el resto del archivo. En trelew no se saltó ninguno.
+- `revisiones/` sigue sin seguimiento y sin estar en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+- La salida de tests de trelew muestra `warning: g1 in exceptions.json is not confirmed: the building is kept`. Es el comportamiento previsto del escenario 23; no es un fallo.
 
 ## Tramo 5 de la etapa 1: Capilla Tabernacl y Municipalidad (2026-12-23, rama `nuevo/capilla-y-municipalidad`)
 Los dos se suman a `bake/models.py`. Cada uno se ubica por su nombre en OpenStreetMap (si no está una sola vez, el bake se detiene) y su frente sale de las calles: la capilla, el lado más cercano a Belgrano; la municipalidad, la esquina más cercana a San Martín y Rivadavia. No se toca el motor y no hay dependencias, variables ni fuentes nuevas.
@@ -1088,7 +1200,8 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
-- Tramo 6, a evaluar: la municipalidad se ve gris al mediodía (su frente queda en sombra y la luz es del motor), cuando la spec dice "color crema". Aceptado así en las capturas del tramo 5.
+- Tramos 7 a 10: al usar los colores de techo, mirar también de noche (el rojo y el borravino casi no se distinguen y el turquesa se ve azul).
+- Excluir `revisiones/` en `.git/info/exclude`, en cada copia de trabajo, para que un `git add .` no publique los informes (Seguridad, tramo 6).
 - Para repetir la comprobación de edificios del tramo 2: borrar antes `layers.osm.pkl` y las descargas de Overture en `.geo/trelew/`, porque la receta las reutiliza, y pasar `building.parquet` de longitud y latitud a metros locales, como hace `tools/bake/bake.py` (líneas 394-397). Sin esa conversión, los 1.248 edificios darían como faltantes.
 - Sin tramo asignado (el 4 no toca `bake/pitches.py`, para no pasar de 10 archivos): antes de reutilizar `_box` de ese archivo, corregir sus tapas, que quedan con las normales hacia adentro. En los arcos no se ven huecos, porque el material se dibuja de los dos lados.
 - Sin tramo asignado, por lo mismo: leer de `exceptions.json` los identificadores que `bake/pitches.py` copia a mano; aclarar en el comentario de `plan()` que solo esquiva calles a los costados, no en los extremos.
