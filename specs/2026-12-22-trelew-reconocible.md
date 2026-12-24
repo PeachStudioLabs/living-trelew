@@ -3,7 +3,16 @@
 Estado: aprobada
 Fecha: 2026-12-22, ajustada el 2026-12-23
 
-**Aprobación:** toda la spec, con los tres ajustes del 2026-12-23. Los tramos 1 a 4 están mergeados.
+**Aprobación:** toda la spec, con los cuatro ajustes del 2026-12-23. Los tramos 1 a 6 están mergeados.
+
+**Ajuste de la catedral (2026-12-23), aprobado**
+- Un edificio más con forma propia: la catedral María Auxiliadora. Lo pidió la persona responsable; cómo hacerlo es una propuesta (preguntas A a D).
+- Va en el **tramo 15**, que se hace **después del 9 y antes del 10**. Lleva el número siguiente al último para no renumerar los demás ni sus referencias.
+- Nuevo: escenario 37. Cambian el 11, el 26, el 28 y el 32, solo para incluirla.
+- También aprobado: el tamaño estimado de la glorieta (pregunta E).
+- Corrección del 2026-12-24, sin cambio de alcance: la posición de la glorieta se calcula con datos de OpenStreetMap. Cambian su fila en las ubicaciones, el escenario 26, el tramo 8 y la sección 9.
+
+**Ubicaciones decididas por la persona responsable (2026-12-23):** Banco de la Nación, los dos museos y la glorieta. Ver "Ubicación de los edificios de los tramos 7 a 9".
 
 **Ajuste del tramo 5 (2026-12-23), aprobado**
 - Los tres arcos de la Municipalidad llevan un marco simple color madera. Los vidrios en abanico y el resto de la carpintería siguen fuera.
@@ -51,7 +60,7 @@ Está resuelto cuando, con el mapa generado de nuevo, la persona responsable rec
 | Barrios con nombre y contorno | `areas.geojson` (nuevo) |
 | Quitar edificios falsos sobre canchas y arreglar el cementerio | `bake/` |
 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | `bake/` |
-| Forma propia de siete edificios: Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación, glorieta y dos museos | `bake/` |
+| Forma propia de siete edificios: Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación, glorieta, dos museos y, como octavo, la catedral | `bake/` |
 | Techos rojos y turquesas | `web/src/engine/buildings.ts` y `bake/` |
 | Materiales de otros edificios conocidos | `bake.json`: `landmarks` |
 | Vistas guardadas de lugares y vista de apertura | `city.json`: `places`, `view` |
@@ -73,7 +82,8 @@ También cambian esta spec y `ESTADO.md`.
 - Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades. La única excepción es la del tramo 6.
 - Mandar el cambio del motor al proyecto original: si conviene, se decide aparte.
 - Líneas y arcos en las demás canchas de la ciudad.
-- Réplicas exactas: los siete edificios son modelos simplificados, con medidas estimadas. No llevan carteles, escudos, molduras ni herrajes calados.
+- Las construcciones que comparten contorno con la catedral, alrededor del patio: conservan su aspecto actual.
+- Réplicas exactas: los edificios con forma propia son modelos simplificados, con medidas estimadas. No llevan carteles, escudos, molduras ni herrajes calados.
 - Cambiar la torre de 11 pisos vecina al Salón San David (way 841980685). En los datos se llama "San David", pero no es el salón.
 - Corregir el terreno fuera de las tres canchas, o el modo en que el motor apoya las demás superficies.
 - Copiar el contorno de una cancha de una captura, o dibujar canchas que no salgan de OpenStreetMap ni de una detección abierta confirmada (escenario 24).
@@ -81,7 +91,7 @@ También cambian esta spec y `ESTADO.md`.
 - El color casa por casa: el techo turquesa se aplica a un sector entero.
 - Reproducir cada árbol o edificio real: se completa hasta donde lleguen las fuentes abiertas. La única excepción son los árboles estimados de plazas y parques (escenario 21), que no pretenden estar en su lugar real.
 - Árboles estimados en veredas, patios, baldíos, canchas o cualquier lugar fuera de esos polígonos.
-- Corregir la altura o la forma de otros edificios que no sean los siete. `landmarks` solo cambia el material.
+- Corregir la altura o la forma de edificios sin forma propia. `landmarks` solo cambia el material.
 - Material para edificios sin nombre en OpenStreetMap ni en Overture, ni para puentes: el motor solo aplica `landmarks` a edificios y los busca por nombre (`tools/bake/bake.py`, líneas 421-426 y 542).
 - Editar OpenStreetMap. Es la alternativa para lo que no tenga fuente abierta, y va aparte (ver "Qué se puede completar").
 - Los textos sobre trenes, colectivos y ferris de la bienvenida y "About": están en `web/src/ui/app.ts`.
@@ -96,7 +106,7 @@ La persona responsable aportó capturas de Google Maps. Sirven **solo para mirar
 - Todo lo que se agrega al mapa sale de una fuente abierta con licencia registrada o del conocimiento propio de la persona responsable. Los árboles estimados salen de una regla de cálculo, no de las capturas: ni su posición ni su cantidad se miden sobre ellas.
 
 **Fotos de fachada.** No se conoce su autor ni su licencia: tampoco se suben, se enlazan ni se usan como textura. Sirven para describir con palabras y números redondos la forma, la altura y el color:
-- El contorno en planta sale siempre de OpenStreetMap, con dos excepciones estimadas:
+- El contorno en planta sale siempre de OpenStreetMap, con cuatro excepciones estimadas; las dos últimas son del cuarto ajuste (la separación de la catedral, preguntas A y B, y el tamaño de la glorieta, pregunta E):
   - El frente del Salón San David y su unión con el cuerpo de atrás, que OpenStreetMap no tiene: se estima a partir de dos detecciones abiertas y de la fachada del way 1553208790 (ver "Ubicación de los tres edificios nuevos"). Las imágenes solo indican que el salón llega a la esquina y que no hay hueco; ninguna medida sale de ellas.
   - La ochava de la Municipalidad: OpenStreetMap dibuja la esquina recta y el modelo la corta. Su ancho es estimado.
 - Alturas, posición de la torre, cantidad de columnas y colores se anotan en un archivo de `bake/`, cada uno con su origen (`photo` o `local knowledge`) y `"estimated": true`. No se llaman medidas.
@@ -127,7 +137,7 @@ El paso propio lee los tiles que dejó `world.sh`, reemplaza el volumen de esos 
 - **Living World:** `CONTRIBUTING.md` dice que las ciudades viven en sus propios forks y se listan allí. Según lo consultado, su página no pide un motor sin modificar; sí pide sitio público, atribución de los datos y que lo simulado se etiquete como tal. La aceptación la deciden ellos: no se puede asegurar.
 
 ### Qué se verá de cada edificio
-Las alturas son estimaciones a ojo sobre las fotos. La persona responsable aceptó como punto de partida las de los cuatro últimos; las de los tres primeros son nuevas. Todas se confirman sobre las capturas de cada tramo.
+Las alturas son estimaciones a ojo sobre las fotos. La persona responsable aceptó como punto de partida las del Banco, la glorieta y los dos museos; las de los tres primeros ya se aprobaron con sus capturas. Las de la catedral también son un punto de partida aceptado (pregunta B). Todas se confirman sobre las capturas de cada tramo.
 
 | Edificio | Se verá | Aproximado | No se verá |
 |---|---|---|---|
@@ -138,6 +148,7 @@ Las alturas son estimaciones a ojo sobre las fotos. La persona responsable acept
 | **Glorieta** | Plataforma baja; postes claros con aire entre ellos; techo rojo ancho; cuerpo superior claro y aguja roja con mástil | Plataforma 1 m, alero 5 m, aguja 10 m; baranda y escalera simples; un frontón | Encaje de madera, cruces de la baranda, calados y ventanitas de la aguja, cartel, pintadas |
 | **Museo Municipal de Artes Visuales** | Paredes crema; techo borravino a dos aguas con hastial al frente; galería con techo bajo y postes blancos | Galería 3 m, cumbrera 7 m; baranda simple; ventanas del motor | Puntillas del alero, postigos, listones, faroles |
 | **Museo Regional** | Paredes blancas; techo borravino largo; dos hastiales y el pórtico central con frontón; dos chimeneas blancas anchas | Alero 3 m, hastiales 6,5 m, chimeneas 7 m; mástil; ventanas del motor | Chapa ondulada, guardas grises, escudo, bandera, terraza curva y su baranda |
+| **Catedral María Auxiliadora** | Paredes blancas; nave larga con techo rojo a dos aguas y hastial al frente, sobre San Martín, con borde marrón claro y cruz; ventana redonda con un par de ventanas en arco a cada lado; pórtico de tres vanos con tres puertas en arco; torre alta al este del frente, con ranura vertical oscura, cuerpo superior octogonal más angosto y cruz; un cuerpo más bajo a cada lado de la nave | Nave: alero 8 m, cumbrera 11 m, cruz 13 m. Torre: cuerpo 17 m, octógono 20 m, cruz 22 m. Cuerpo oeste: de 7 m junto a la nave a 5 m; cuerpo este 5 m. Pórtico 4 m. Lo que no se ve desde la calle queda liso | Reja, cartel, molduras, cornisa dentada, dibujo del vitral, persianas de la torre, columnitas bajo la ventana redonda |
 
 De lejos (más de unos 2 km, según el equipo) el motor usa versiones simplificadas: se conservan el volumen, la torre y el color, no las columnas ni las galerías.
 
@@ -174,6 +185,41 @@ Las dos detecciones solas dan 15 x 8,7 m y no llegan a la esquina. La persona re
 - El contorno se registra como estimado, con Google Open Buildings (CC BY 4.0) y OpenStreetMap (ODbL) como base.
 - Se ubica por identificador, nunca buscando "San David": ese nombre es el de la torre. En su ficha figura "Salón San David", que es conocimiento local.
 - Si al recalcular el contorno pisa algo o el frente difiere en más de 0,5 m, el Builder para y lo muestra. No lo ajusta a ojo. La alternativa es dibujar antes el salón en OpenStreetMap, con imágenes que ese proyecto autorice.
+
+### Ubicación de los edificios de los tramos 7 a 9
+Decidido por la persona responsable el 2026-12-23.
+
+| Edificio | Dato | Qué falta comprobar |
+|---|---|---|
+| Banco de la Nación | OpenStreetMap 821951845, 25 de Mayo 2; entrada en la esquina con Av. Fontana | El techo rojo parece no cubrir todo el contorno. El tramo 7 empieza por eso. Si es así, el límite se anota como estimado, y cómo se ve la parte sin techo rojo se propone y se aprueba sobre las capturas |
+| Museo Municipal de Artes Visuales y Museo Regional | OpenStreetMap 823661331 y 187760864 | El tramo 9 comprueba, por posición, cuál es cuál: el primero está junto a la plaza (-43.25340, -65.31020) y el segundo al noreste (-43.25009, -65.30712) |
+| Glorieta | En el centro de la Plaza Independencia, confirmado por la persona responsable. La posición sale de OpenStreetMap (ODbL): el centro del arco circular que forman los senderos de la plaza (way 823661326 y vecinos 823661323, 823661324 y 823661325). Coincide, con menos de 1 m, con el centroide de la plaza (way 823661319). Radio del arco: unos 9,6 m (estimado) | El tramo 8 calcula el centro y el radio con las coordenadas originales y comprueba esa coincidencia; si no se cumple, para y lo muestra. No está comprobado que el arco cierre. No se encontró el contorno de la glorieta: se buscaron vías cerradas a 25 m, no relaciones. El tramo 8 busca también relaciones. Si no está, el tamaño se estima (pregunta E), con el círculo de los senderos como tope |
+
+### Ubicación de la catedral (preguntas A a D, aprobadas)
+**Leído en datos abiertos** (medidas aproximadas, que el Builder recalcula)
+- El punto "Maria Auxiliadora" (OpenStreetMap, nodo 1382492666; -43.25374, -65.3089) cae dentro de un bloque sin nombre de 1.547 m² con un patio: Overture `cf170279-0bff-4048-a7e7-8cc7734bfa88`, que viene de OpenStreetMap.
+- El ala oeste de ese bloque mide unos 45 m de largo por 12,5 m al frente y casi 15 m al fondo. Es perpendicular a San Martín y contiene el punto. **Que sea la iglesia es una deducción:** ningún dato lo dice.
+- Su frente queda a unos 13 m del eje de San Martín. Junto a su esquina este, el mismo bloque avanza unos 5,5 m más hacia la calle.
+- El vecino del oeste (way 187764267) está a unos 3 m del ala y también avanza más hacia la calle. No se toca.
+
+**Cómo se separa el ala del resto**
+
+| Límite | De dónde sale |
+|---|---|
+| Frente (norte), 12,5 m | dato: lado del contorno |
+| Costado oeste, 45 m | dato: lado del contorno |
+| Fondo (sur), casi 15 m | dato: parte del lado sur; dónde termina es estimado |
+| Costado este, tramo central de unos 29 m | dato: borde oeste del patio |
+| Costado este, adelante, unos 8 m | **estimado:** recta entre dos vértices del dato, la esquina este del frente y el primer vértice del borde del patio |
+| Costado este, al fondo, unos 8 m | **estimado:** se prolonga el borde del patio hasta el lado sur |
+
+- El ala queda en unos 635 m² y el resto en unos 910 m². No se suma superficie: solo se parte el contorno.
+- **Es viable sin tocar el motor, con una pieza nueva:** hoy `bake/models.py` reemplaza bloques enteros. Aquí quita el bloque y vuelve a dibujar el resto con su contorno, altura, material y color de antes, también en las versiones lejanas y en la ficha.
+- **A comprobar primero:** la altura actual del bloque. Si es de 19 m, es porque el motor lo toma entero por iglesia; el resto no puede quedar así, y el Builder para y consulta.
+
+**La torre cabe dentro del ala.** El frente se reparte en unos 2,5 m de cuerpo oeste, 7 m de nave y 3 m de torre, en planta cuadrada. Es una propuesta a ojo que cierra en los 12,5 m del dato, no una medida: ninguna fuente dibuja la torre. No hace falta ampliar el contorno.
+
+**Lo que no cierra:** los datos ponen, pegado a la torre, un cuerpo que avanza 5,5 m hacia la calle. En la foto no se reconoce: ahí hay un árbol y se ve la reja. Si se deja, puede tapar parte de la torre al mirar desde el este (pregunta C).
 
 ### Zona del cementerio, las canchas y los techos turquesas
 **Leído en el código**
@@ -360,11 +406,12 @@ Escenario 25: el cementerio se lee como cementerio
 ### Edificios con forma propia
 ```
 Escenario 26: el modelo reemplaza al bloque
-  Dado los edificios con modelo propio, ubicados por su nombre y contorno en OpenStreetMap, salvo el Salón San David (escenario 33)
+  Dado los edificios con modelo propio, ubicados por su nombre o identificador y su contorno en OpenStreetMap, salvo el Salón San David (escenario 33), la glorieta (centro del arco que forman los senderos de la plaza en OpenStreetMap) y la catedral (escenario 37)
   Cuando se genera el mapa
   Entonces cada uno tiene los rasgos de la columna "Se verá", sin el bloque original superpuesto
   Y su punto más alto coincide con el valor anotado, con 0,5 m de tolerancia
   Y ningún vértice sale más de 1,5 m del contorno (aleros y escalera)
+  Y el centro de la glorieta queda a menos de 1 m del centroide de la plaza (way 823661319), y ninguna de sus piezas sale del círculo de los senderos
   Y al tocarlo sigue apareciendo su nombre
   Y ningún otro edificio del mapa cambia
   Y repetir el bake da el mismo resultado
@@ -398,12 +445,27 @@ Escenario 36: el Salón San David llega a la esquina
   Y si se confirmó que la detección de 17 m² no existe, no se dibuja
   Y si alguna medida o distancia no se cumple, el bake se detiene con un mensaje que nombra el salón
 ```
+Del ajuste de la catedral:
+```
+Escenario 37: la catedral se separa del resto de su bloque
+  Dado el único edificio del mapa que contiene el punto "Maria Auxiliadora" de OpenStreetMap
+  Cuando la receta lo parte con la regla de "Cómo se separa el ala del resto"
+  Entonces el frente del ala mide 12,5 m y su costado oeste 45 m, con 0,5 m de tolerancia
+  Y el ala y el resto suman la superficie del bloque original, sin hueco ni superposición
+  Y la torre queda dentro del ala, en el extremo este del frente sobre San Martín
+  Y el resto conserva el patio, la altura, el material y el color que tenía, de cerca y de lejos
+  Y al tocar el ala aparece "Catedral María Auxiliadora", y al tocar el resto no
+  Y el modelo no se superpone con el resto, con el way 187764267 ni con veredas o calzadas
+  Y registry/map.json dice que la separación y la torre son estimadas
+  Y si el punto falta, no cae en un solo edificio o una medida no se cumple, el bake se detiene con un mensaje que nombra la catedral
+```
 ```
 Escenario 28: lo estimado se dice estimado
   Dado los modelos y el sector de techos turquesas
   Cuando se leen registry/map.json y "About"
   Entonces hay un registro propio de clase "simulated" que dice que alturas, formas y colores son estimados a partir de fotos y conocimiento local
   Y dice que el contorno es de OpenStreetMap, salvo el frente del Salón San David, su unión con el cuerpo de atrás y la ochava de la Municipalidad, que son estimados
+  Y, si se aprueban, suma como estimados la separación de la catedral y el tamaño de la glorieta, cada uno en su tramo
   Y "About" lo dice en inglés y en palabras simples
   Y ningún archivo incluye las fotos, enlaces a ellas ni nombres de personas
 ```
@@ -478,7 +540,7 @@ Escenario 11: el material llega al edificio correcto
   Dado el mapa generado
   Cuando se buscan las reglas en los nombres de los tiles de edificios
   Entonces cada regla encuentra el edificio aprobado y ningún otro con nombre distinto
-  Y ninguna regla alcanza a los siete edificios con modelo propio
+  Y ninguna regla alcanza a los edificios con modelo propio
   Y en el navegador ese edificio se ve con el material elegido
 ```
 ```
@@ -540,7 +602,7 @@ Escenario 18: no se puede consultar el geoide
 ### Descripción y control general
 ```
 Escenario 32: capturas antes del commit
-  Dado un tramo del 2 al 10 terminado y con los checks en verde
+  Dado un tramo del 2 al 10, o el 15, terminado y con los checks en verde
   Cuando se pide la aprobación
   Entonces la persona responsable recibe capturas propias de todo lo que cambió, de cerca y a media distancia, y del antes si ayuda a comparar
   Y no hay commit hasta que las aprueba
@@ -565,7 +627,7 @@ Escenario 20: no se rompe nada ni se toca el motor
   Y no hay claves, datos personales, mapas generados, imágenes de referencia ni menciones privadas
 ```
 
-Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parecido del 26 y el 30 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30, 31, 33, 34 y 36) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
+Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parecido del 26 y el 30 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30, 31, 33, 34, 36 y 37) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
 
 ### Notas para construir
 - **Quitar edificios:** `building.parquet` se reutiliza entre bakes. La receta guarda aparte el original de Overture y rehace el recortado desde él. Va antes de `canopy.py`, que usa los edificios como obstáculos.
@@ -591,7 +653,7 @@ Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parec
 - **Test existente:** `trelew.test.ts`, escenario 8, solo admite `bake.json`, `city.json` y `tests`. Cada tramo suma lo que agrega (`bake.sh`, `bake`, `registry`, `areas.geojson`); el resto del control no se relaja.
 
 ### Materiales: qué se sabe hoy
-Hay fotos de fachada de los siete edificios con modelo propio. De los demás solo hay vistas desde arriba, que permiten ver techos, no confirmar materiales de pared:
+Hay fotos de fachada de los edificios con modelo propio. De los demás solo hay vistas desde arriba, que permiten ver techos, no confirmar materiales de pared:
 
 | Edificio | Qué se distingue | Falta |
 |---|---|---|
@@ -628,6 +690,7 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 - **Parecido:** las formas se estiman de una o dos caras visibles en cada foto; las caras que no se ven quedan simples.
 - **Identificadores:** si una versión nueva de Overture cambia los de la lista, el bake se detiene y hay que revisarla. Vale también para las dos detecciones del Salón San David.
 - **Salón San David:** unos 170 m² del contorno no están en ninguna fuente abierta: se deducen prolongando líneas de datos abiertos. La forma puede no coincidir con la real en uno o más metros. Se registra como estimado y se corrige si alguien dibuja el edificio en OpenStreetMap.
+- **Catedral:** qué parte del bloque es la iglesia se deduce, y es la primera vez que se parte un edificio. El riesgo es que el resto del bloque cambie de aspecto: lo controla el escenario 37.
 - **Tramo 4 en el límite de 10 archivos:** si hace falta otro, se para y se divide.
 - **Terreno de las canchas:** la solución propuesta no está probada. Si no funciona, el tramo 3 se detiene (escenario 35).
 - **Falsos que quedan:** al no haber regla automática, puede haber otros edificios falsos en la ciudad. Se corrigen a medida que se confirman.
@@ -643,11 +706,13 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 - **UX y UI:** sí en todos los tramos, salvo el 6: los tintes nuevos no se ven hasta que un edificio los usa.
 
 ## 7. Prueba en navegador
-`sí`. Capturas del mapa propio en `shots/` (no se suben). En los tramos 2 a 10 son obligatorias antes del commit (escenario 32): si no hay navegador, el tramo espera. En los demás queda anotada la revisión manual, que hace falta antes de dar la etapa por terminada.
+`sí`. Capturas del mapa propio en `shots/` (no se suben). En los tramos 2 a 10 y 15 son obligatorias antes del commit (escenario 32): si no hay navegador, el tramo espera. En los demás queda anotada la revisión manual, que hace falta antes de dar la etapa por terminada.
 
 ## 8. Tramos
 
 Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `ESTADO.md` y, si cambia, esta spec.
+
+**Orden:** 1 a 9, 15 (catedral) y 10 a 14.
 
 ### Tramo 1: comparar y sumar árboles (mergeado)
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/arboles-trelew`.
@@ -669,7 +734,7 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - **Escenarios:** 5, 20, 23, 25, 31, 32, 34 y 35.
 - **Commit (10 archivos, en el límite):** `bake.sh`, un archivo nuevo en `bake/`, `bake/fixes.py`, `bake/exceptions.json`, `registry/map.json`, `text.more` en `city.json`, los dos tests, esta spec y `ESTADO.md`. Si hacen falta otros, se para y se divide.
 - **Empieza por el terreno** (escenario 34): si no se resuelve sin tocar el motor, se para ahí (escenario 35).
-- Crea el paso propio después de `world.sh`, que usan los tramos 4, 5 y 7 a 10. Va antes de los edificios porque prueba la técnica con formas simples.
+- Crea el paso propio después de `world.sh`, que usan los tramos 4, 5, 7 a 10 y 15. Va antes de los edificios porque prueba la técnica con formas simples.
 - **Suma los pendientes que tocan estos mismos archivos:**
   - Textos de las canchas detectadas, en `registry/map.json` y `city.json`: decir que se dibuja el rectángulo que envuelve la detección, una versión modificada del dato CC BY 4.0, y simplificar la primera frase de ese párrafo de "About".
   - `fixes.py` avisa si una entrada de `falseBuildings` no tiene `confirmed`. Sigue conservando el edificio (escenario 23).
@@ -692,7 +757,7 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - Van juntos porque los dos tienen nombre y contorno en OpenStreetMap y usan el paso del tramo 4.
 - **Suma un pendiente:** descargas de `bake.sh` y `bake/canopy.py` con tiempo de espera, teselas abiertas solo como GeoTIFF y comprobación de su sha256. No va en el tramo 3 para no llevarlo al límite de archivos.
 
-### Tramo 6: colores de techo en el motor
+### Tramo 6: colores de techo en el motor (mergeado, PR #8)
 - **Tipo:** `Mejora`. **Rama:** `mejora/colores-de-techo`.
 - **Escenarios:** 20, 29 y 32.
 - **Commit:** `web/src/engine/buildings.ts`, tests y `ESTADO.md`. Nada más, para poder separarlo.
@@ -702,18 +767,30 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 ### Tramo 7: Banco de la Nación
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/banco-nacion`.
 - **Escenarios:** 20, 26 a 28 y 32.
-- **Commit:** `bake/`, `registry/map.json` y `text.more` en `city.json` si cambia su texto, tests y `ESTADO.md`.
+- **Commit:** `bake/`, `registry/map.json` y `text.more` en `city.json` si cambia su texto, tests, esta spec y `ESTADO.md`.
+- **Empieza comprobando** qué parte del contorno 821951845 cubre el techo rojo.
+- Lleva el ajuste de la spec con la catedral, pero ningún código de ella.
 - Es el de forma más compleja: se aprueba sobre capturas antes de seguir con los demás.
 
 ### Tramo 8: glorieta de la Plaza Independencia
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/glorieta`.
 - **Escenarios:** 20, 26 a 28 y 32.
-- **Commit:** `bake/`, tests y `ESTADO.md`.
+- **Commit:** `bake/`, `registry/map.json` y `text.more` en `city.json` (posición calculada con OpenStreetMap y tamaño estimado), tests y `ESTADO.md`.
+- **Empieza calculando** el centro y el radio del arco de los senderos con las coordenadas originales, y comprobando que el centro coincide con el de la plaza (ver "Ubicación de los edificios de los tramos 7 a 9"). Si no coincide, se para y se muestra.
+- El tamaño es estimado (pregunta E, aprobada) y no pasa del círculo de los senderos.
 
 ### Tramo 9: los dos museos
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/museos`.
 - **Escenarios:** 20, 26 a 28 y 32.
 - **Commit:** `bake/`, tests y `ESTADO.md`.
+
+### Tramo 15: catedral María Auxiliadora (va después del 9 y antes del 10)
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/catedral`, desde `main` con el tramo 9 mergeado.
+- **Escenarios:** 20, 26 a 28, 32 y 37.
+- **Commit (hasta 7 archivos):** `bake/models.py`, `bake/models.json`, `registry/map.json`, `text.more` en `city.json`, `tests/reconocible.test.ts`, esta spec si cambia y `ESTADO.md`.
+- **Empieza partiendo el bloque** (escenario 37) y mirando la altura del resto. Si no cumple, se para y se muestra antes de modelar.
+- Usa el tinte rojo del tramo 6. No toca el motor.
+- No empieza hasta que se apruebe este ajuste. Si no se aprueba, se quita sin afectar a los demás.
 
 ### Tramo 10: techos turquesas
 - **Tipo:** `Mejora`. **Rama:** `mejora/techos-turquesa`.
@@ -741,10 +818,24 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - **Tipo:** `Contenido`. **Rama:** `contenido/descripcion-trelew`.
 - **Escenarios:** 19 y 20.
 - **Commit:** `description` en `city.json`, tests y `ESTADO.md`.
-- Empieza cuando la persona responsable está conforme con los anteriores. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
+- Empieza cuando la persona responsable está conforme con los anteriores, incluido el 15. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
 
 ## 9. Preguntas abiertas
 Ninguna.
+
+**Del ajuste de la catedral y la glorieta, cerradas.** La persona responsable aprobó las cinco propuestas el 2026-12-23:
+
+- **A. ¿La iglesia es el ala oeste del bloque, la que va de San Martín hacia el fondo, y el resto alrededor del patio es otra cosa?** Propuesta: sí. Se modela solo el ala, separada con dos cortes estimados, y su ficha dice "Catedral María Auxiliadora".
+- **B. ¿Valen como punto de partida el reparto del frente (cuerpo oeste 2,5 m, nave 7 m, torre 3 m) y las alturas (cumbrera 11 m, torre 20 m, 22 m con la cruz)?** Propuesta: sí, todo a ojo y rotulado como estimado; se ajusta sobre las capturas.
+- **C. ¿Hay una construcción pegada a la torre, del lado este, que avanza más hacia San Martín?** Los datos dicen que sí, unos 5,5 m; en la foto no se reconoce. Propuesta: se deja como está en los datos y se decide con las capturas.
+- **D. ¿La nave lleva el techo rojo y los dos cuerpos bajos de los costados, uno claro, a todo el largo?** El del este se ve claro desde arriba; el techo y el largo del oeste no se distinguen. Propuesta: sí, los dos claros y a todo el largo.
+- **E. Glorieta: si OpenStreetMap no tiene su contorno, ¿vale estimar el tamaño a ojo?** Propuesta: sí, en números redondos, rotulado como estimado, y se confirma sobre las capturas.
+
+**Decidido por la persona responsable para los tramos 7 a 9 (2026-12-23):**
+- **Banco de la Nación:** es OpenStreetMap 821951845, 25 de Mayo 2, con entrada en la esquina con Av. Fontana.
+- **Museos:** son OpenStreetMap 823661331 y 187760864.
+- **Glorieta:** está en el centro de la plaza. La posición se calcula con los senderos de OpenStreetMap (way 823661326 y vecinos).
+- **Catedral:** se suma a los edificios con forma propia. Cómo hacerla quedó aprobado (A a D).
 
 **Del ajuste del tramo 4, cerradas.** La persona responsable aprobó las cuatro propuestas el 2026-12-23:
 

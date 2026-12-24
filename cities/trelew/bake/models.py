@@ -1,8 +1,10 @@
-"""Replace the blocks of the Salón San David, the Capilla Tabernacl and the Municipalidad with shapes of their own.
+"""Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad and the Banco Nación with shapes
+of their own.
 
 Run by cities/trelew/bake.sh after world.sh: rewrites the building tiles (b, m and l), in the engine's own tile format.
 What it replaces and every estimated value are in models.json. Points are local metres (x east, n north, z up)."""
 import json, math, os, sys
+from collections import namedtuple
 import duckdb, mapbox_earcut as earcut, numpy as np, osmium, shapely
 from shapely.geometry.polygon import orient
 import codec, fixes, pitches
@@ -11,12 +13,15 @@ from geo import TILE, fwd
 # estilos de tools/bake/bake.py: ladrillo, piedra, galpón (su techo es gris claro) y estructura (lisa); tintes blanco y vidrio
 BRICK, STONE, GREY, PLAIN, WHITE, GLASS = 1, 3, 6, 8, 9, 2
 WOOD = 2  # el estilo «brownstone»: su marrón es lo más parecido a una puerta de madera
+# «wood»: el único claro sin manchas en los remates planos ni luz propia de noche. El 10 es el techo rojo del motor
+WALL, RED = 0, 10
 # byte de color de cada pieza: elige el color dentro de la gama del motor. Uno por modelo, para distinguirlos
 PAINT = 102  # Salón San David: ladrillo rojizo y techo gris claro
 CHAPEL = 101  # la capilla: el mismo ladrillo, sin la luz de vidriera que el motor enciende de noche en algunos
 CREAM = 29  # la municipalidad: el crema más cálido de la piedra (bytes bajo 64), también sin esa luz
+BANK = 75  # el banco: blanco a media luz, y gris claro en el techo del fondo
 # alto de piso y de ventana de cada material, del sombreado del motor (web/src/engine/buildings.ts)
-FLOORS = {BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
+FLOORS = {WALL: (2.9, 0.42), BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
 FAR = 4 * TILE
 
 def load():
@@ -127,30 +132,30 @@ def _split(nw, ne, sw, se, tower):
     a, b, c, d = nw + along * tower, ne - along * tower, sw + back * tower, se - back * tower
     return {'west': shapely.Polygon([sw, c, a, nw]), 'centre': shapely.Polygon([c, d, b, a]), 'east': shapely.Polygon([d, se, ne, b])}
 
-def width(part, plan):
+def width(part, shape):
     """Metres of a part of the front along the street."""
     p = np.asarray(part.exterior.coords)[:-1]
-    front = p[np.abs(p @ plan['v'] - plan['nw'] @ plan['v']) < 0.01]
-    return float(np.ptp(front @ plan['u']))
+    front = p[np.abs(p @ shape['v'] - shape['nw'] @ shape['v']) < 0.01]
+    return float(np.ptp(front @ shape['u']))
 
-def depth(part, plan):
-    return float(np.ptp(np.asarray(part.exterior.coords) @ plan['v']))
+def depth(part, shape):
+    return float(np.ptp(np.asarray(part.exterior.coords) @ shape['v']))
 
-def obstacles(geo_dir, out, spec, plan, rows, ways):
+def obstacles(geo_dir, out, spec, shape, rows, ways):
     """What the outline must not overlap: drawn streets and sidewalks, the tower and every other building."""
     _, back, tower = find(spec, rows, ways)
     replaced = [rows[i][1] for i in spec['detections']] + [back, tower]
-    others = [g for _, g in rows.values() if g.area >= 12 and g.distance(plan['whole']) < 1 and not any(g is r for r in replaced)]
-    return {'a street or sidewalk': pitches._paved(out, plan['whole']), 'the tower': [tower], 'another building': others}
+    others = [g for _, g in rows.values() if g.area >= 12 and g.distance(shape['whole']) < 1 and not any(g is r for r in replaced)]
+    return {'a street or sidewalk': pitches._paved(out, shape['whole']), 'the tower': [tower], 'another building': others}
 
-def check(plan, spec, hit):
+def check(shape, spec, hit):
     """Stop the bake when a measure or a distance of the outline is not the expected one."""
-    front, expected = float(np.linalg.norm(plan['ne'] - plan['nw'])), spec['front']
+    front, expected = float(np.linalg.norm(shape['ne'] - shape['nw'])), spec['front']
     if abs(front - expected['expected']) > expected['tolerance']:
         _stop(spec, f'the front measures {front:.1f} m, not {expected["expected"]} m')
-    if depth(plan['west'], plan) <= width(plan['west'], plan): _stop(spec, 'the corner tower is not deeper than wide')
+    if depth(shape['west'], shape) <= width(shape['west'], shape): _stop(spec, 'the corner tower is not deeper than wide')
     for what, shapes in hit.items():
-        if any(plan['whole'].intersection(g).area > 0.05 for g in shapes): _stop(spec, f'the outline overlaps {what}')
+        if any(shape['whole'].intersection(g).area > 0.05 for g in shapes): _stop(spec, f'the outline overlaps {what}')
 
 def _plane(point, z, direction, slope):
     """z = z at point, rising slope metres per metre towards direction, as (c, gx, gn)."""
@@ -165,10 +170,42 @@ def _below(f):
     p, out, side = -c * g / size ** 2, g / size, np.array((-g[1], g[0])) / size
     return shapely.Polygon([p - side * 1e4, p + side * 1e4, p + side * 1e4 - out * 1e4, p - side * 1e4 - out * 1e4])
 
+def _level(planes):
+    """A function that gives the height of a roof at a point: the lowest of its planes."""
+    return lambda p: min(c + gx * p[0] + gn * p[1] for c, gx, gn in planes)
+
+def _edges(poly):
+    ring = np.asarray(orient(poly).exterior.coords)
+    return list(zip(ring[:-1], ring[1:]))
+
+def _walls(edges, z0, heights, corners=(), end=0.001, near=0.01, least=0.01):
+    """Upright faces along edges [(p, q)], from z0 up to heights(point), split at the corners of the roof above: those
+    within near metres of an edge and further than end (a fraction of it) from its ends. Pieces lower than least are
+    left out."""
+    verts, tris = [], []
+    for p, q in edges:
+        d = q - p
+        on = {0.0, 1.0}
+        for c in corners:
+            s = float((c - p) @ d / (d @ d))
+            if end < s < 1 - end and np.linalg.norm(p + d * s - c) < near: on.add(s)
+        on = sorted(on)
+        for s0, s1 in zip(on[:-1], on[1:]):
+            a, b, i = p + d * s0, p + d * s1, len(verts)
+            za, zb = heights(a), heights(b)
+            if max(za, zb) - z0 < least: continue
+            verts += [(*a, z0), (*b, z0), (*b, zb), (*a, za)]
+            tris += [(i, i + 1, i + 2), (i, i + 2, i + 3)]
+    return np.array(verts, float), np.array(tris)
+
+def _hips(poly, z, slope):
+    """The planes of a hipped roof: from every side of a convex outline, at height z, rising inwards."""
+    return [_plane(p, z, np.array((p[1] - q[1], q[0] - p[0])) / np.linalg.norm(q - p), slope) for p, q in _edges(poly)]
+
 def solid(poly, planes, z0):
     """Walls from z0 up to a roof that is, at each point, the lowest of the planes. Faces look outwards."""
     poly = orient(poly)
-    height = lambda p: min(c + gx * p[0] + gn * p[1] for c, gx, gn in planes)
+    height = _level(planes)
     verts, tris, corners = [], [], []
     for k, plane in enumerate(planes):
         region = poly
@@ -188,18 +225,10 @@ def solid(poly, planes, z0):
             t = np.where((a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0] < 0)[:, None], t[:, ::-1], t)
             tris += list(t + len(verts))
             verts += [(x, n, height((x, n))) for x, n in ring]
-    edge = np.asarray(poly.exterior.coords)
-    for p, q in zip(edge[:-1], edge[1:]):
-        d = q - p
-        on = {0.0, 1.0}
-        for c in corners:
-            s = float((c - p) @ d / (d @ d))
-            if 0 < s < 1 and np.linalg.norm(p + d * s - c) < 1e-5: on.add(s)
-        on = sorted(on)
-        for s0, s1 in zip(on[:-1], on[1:]):
-            a, b, i = p + d * s0, p + d * s1, len(verts)
-            verts += [(*a, z0), (*b, z0), (*b, height(b)), (*a, height(a))]
-            tris += [(i, i + 1, i + 2), (i, i + 2, i + 3)]
+    # sin descartar ningún tramo y con un margen más fino que el de _walls: los tres primeros modelos se aprobaron así
+    walls, sides = _walls(_edges(poly), z0, height, corners, end=0, near=1e-5, least=-math.inf)
+    tris += list(sides + len(verts))
+    verts += list(walls)
     return np.array(verts, float), np.array(tris)
 
 def _prism(back, front, hubs=()):
@@ -219,9 +248,9 @@ def _prism(back, front, hubs=()):
     if np.einsum('ij,ij->i', a[:, 0], np.cross(a[:, 1], a[:, 2])).sum() < 0: t = t[:, ::-1]
     return v, t
 
-def plan(kind, spec, outline, streets):
+def plan(kind, spec, block, streets):
     """Where the front of a model found by name goes, and the outline it is built on."""
-    return {'capilla': _chapel_plan, 'municipalidad': _hall_plan}[kind](spec, outline, streets)
+    return {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan}[kind](spec, block, streets)
 
 def _street(spec, streets, name):
     if name not in streets: _stop(spec, f'the street {name} is not in the OpenStreetMap extract')
@@ -233,20 +262,20 @@ def _face(a, b, inside):
     out = np.array((-along[1], along[0]))
     return (a, b) if out @ ((a + b) / 2 - inside) > 0 else (b, a)
 
-def _chapel_plan(spec, outline, streets):
+def _chapel_plan(spec, block, streets):
     """The front is the wall on the side of the box around the outline that is nearest to the street."""
     street = _street(spec, streets, spec['street'])
-    box = np.asarray(outline.minimum_rotated_rectangle.exterior.coords)
+    box = np.asarray(block.minimum_rotated_rectangle.exterior.coords)
     side = min(zip(box[:-1], box[1:]), key=lambda e: street.distance(shapely.Point((e[0] + e[1]) / 2)))
-    ring = np.asarray(outline.exterior.coords)
+    ring = np.asarray(block.exterior.coords)
     a, b = min(zip(ring[:-1], ring[1:]), key=lambda e: np.linalg.norm((e[0] + e[1]) / 2 - (side[0] + side[1]) / 2))
-    a, b = _face(a, b, np.asarray(outline.centroid.coords[0]))
-    return {'kind': 'capilla', 'whole': outline, 'face': (a, b), 'front': (a + b) / 2}
+    a, b = _face(a, b, np.asarray(block.centroid.coords[0]))
+    return {'kind': 'capilla', 'whole': block, 'face': (a, b), 'front': (a + b) / 2}
 
-def _hall_plan(spec, outline, streets):
+def _hall_plan(spec, block, streets):
     """The corner nearest to both streets is cut: the cut is the front. OpenStreetMap draws the corner square, so the
     cut is an estimate."""
-    ring = np.asarray(orient(outline).exterior.coords)[:-1]
+    ring = np.asarray(orient(block).exterior.coords)[:-1]
     both = [_street(spec, streets, n) for n in spec['streets']]
     k = int(np.argmin([sum(street.distance(shapely.Point(p)) for street in both) for p in ring]))
     corner = ring[k]
@@ -255,8 +284,37 @@ def _hall_plan(spec, outline, streets):
     leg = spec['values']['cutFace']['value'] / np.linalg.norm(u1 - u2)
     cuts = [corner + u1 * leg, corner + u2 * leg]
     whole = shapely.Polygon([*ring[:k], *cuts, *ring[k + 1:]])
-    a, b = _face(*cuts, np.asarray(outline.centroid.coords[0]))
-    return {'kind': 'municipalidad', 'whole': whole, 'outline': outline, 'face': (a, b), 'front': (a + b) / 2}
+    a, b = _face(*cuts, np.asarray(block.centroid.coords[0]))
+    return {'kind': 'municipalidad', 'whole': whole, 'outline': block, 'face': (a, b), 'front': (a + b) / 2}
+
+def _bank_plan(spec, block, streets):
+    """The front is the cut corner that OpenStreetMap already draws between the two streets. u runs along 25 de Mayo
+    from its far end to the corner and v goes into the block; the bodies under each roof are cut with those."""
+    ring = np.asarray(orient(block).exterior.coords)[:-1]
+    k = len(ring)
+    mayo, fontana = (_street(spec, streets, n) for n in spec['streets'])
+    middle = lambda i: shapely.Point((ring[i % k] + ring[(i + 1) % k]) / 2)
+    cut = min(range(k), key=lambda i: mayo.distance(middle(i)) + fontana.distance(middle(i)))
+    # las dos fachadas, cada una de la ochava hacia su otro extremo
+    sides = [(ring[cut], ring[cut - 1]), (ring[(cut + 1) % k], ring[(cut + 2) % k])]
+    if mayo.distance(middle(cut - 1)) > mayo.distance(middle(cut + 1)): sides.reverse()
+    (corner, start), side = sides
+    eu = (corner - start) / np.linalg.norm(corner - start)
+    ev = np.array((-eu[1], eu[0]))
+    if ev @ (np.asarray(block.centroid.coords[0]) - start) < 0: ev = -ev
+    h = {key: e['value'] for key, e in spec['values'].items()}
+    rect = lambda u0, u1, v0, v1: shapely.Polygon([start + eu * u + ev * v for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))])
+    length, depth = (float(((ring - start) @ e).max()) for e in (eu, ev))
+    largest = lambda g: max(shapely.get_parts(g), key=lambda p: p.area)
+    main = largest(block.intersection(rect(h['mainFrom'], length + 10, -10, h['mainDepth'])))
+    wing = largest(block.intersection(rect(h['wingFrom'], length + 10, -10, depth + 10)))
+    corner_body = largest(shapely.union_all([main, wing], grid_size=0.001))
+    small = largest(block.intersection(rect(-10, h['smallWidth'], -10, h['smallDepth'])))
+    rear = largest(block.difference(shapely.union_all([corner_body, small]).buffer(0.001, join_style='mitre')))
+    a, b = _face(ring[cut], ring[(cut + 1) % k], np.asarray(block.centroid.coords[0]))
+    return {'kind': 'banco', 'whole': block, 'face': (a, b), 'front': (a + b) / 2, 'start': start, 'eu': eu, 'ev': ev,
+            'length': length, 'roofs': [main, wing], 'main': corner_body, 'small': small, 'rear': rear,
+            'mayo': (corner, start), 'fontana': side}
 
 def _smooth(style, tint, top):
     """A v that the engine leaves without windows (above top) and without the shade it draws under a sill, which does
@@ -326,48 +384,48 @@ class _Pieces:
         self.arch(at, a, w + 0.36, max(z0 - 0.18, 0), spring, -0.05, 0.15, *frame, pointed)
         self.arch(at, a, w, z0, spring, 0.15, 0.3, *((WOOD, 0) if door else (BRICK, GLASS)), pointed)
 
-def _front(a, b):
-    """Points and strips along a face: a metres from its start and d metres out of it."""
+_Face = namedtuple('_Face', 'at strip along out length')
+
+def _front(a, b, inside=None):
+    """A face from a to b: points and strips along it, s metres from a and d metres out of it. Out is on the left of a to
+    b; with a point inside the building, it is the side away from that point."""
     length = float(np.linalg.norm(b - a))
     along = (b - a) / length
     out = np.array((-along[1], along[0]))
+    if inside is not None and out @ ((a + b) / 2 - inside) < 0: out = -out
     at = lambda s, d: a + along * s + out * d
     strip = lambda a0, a1, d0, d1: shapely.Polygon([at(a0, d0), at(a1, d0), at(a1, d1), at(a0, d1)])
-    return at, strip, along, out, length
+    return _Face(at, strip, along, out, length)
 
-def parts(plan, spec, base):
+def parts(shape, spec, base):
     """The pieces of a model."""
     h = {k: e['value'] for k, e in spec['values'].items()}
     # el salón queda como se aprobó
-    pieces = _Pieces(base, plan['kind'] != 'salon')
-    {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall}[plan['kind']](pieces, plan, h)
+    pieces = _Pieces(base, shape['kind'] != 'salon')
+    {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank}[shape['kind']](pieces, shape, h)
     return pieces.found
 
-def _salon(pieces, plan, h):
+def _salon(pieces, shape, h):
     base, low, add, flat = pieces.base, pieces.low, pieces.add, pieces.flat
-    at, strip, along, _, length = _front(plan['nw'], plan['ne'])
+    at, strip, along, _, length = _front(shape['nw'], shape['ne'])
 
     tower = h['towerWidth']
     centre = length - 2 * tower
     mid = length / 2
-    for part, a in ((plan['west'], tower / 2), (plan['east'], length - tower / 2)):
+    for part, a in ((shape['west'], tower / 2), (shape['east'], length - tower / 2)):
         add(solid(part, flat(h['towerWall']), low), BRICK, h['towerWall'])
         eave = orient(part.buffer(0.2, join_style='mitre'))
-        ring = np.asarray(eave.exterior.coords)
-        half = width(part, plan) / 2 + 0.2
-        hips = []
-        for p, q in zip(ring[:-1], ring[1:]):
-            inward = np.array((p[1] - q[1], q[0] - p[0])) / np.linalg.norm(q - p)
-            hips.append(_plane(p, base + h['towerWall'], inward, (h['towerPoint'] - h['towerWall']) / half))
+        half = width(part, shape) / 2 + 0.2
+        hips = _hips(eave, base + h['towerWall'], (h['towerPoint'] - h['towerWall']) / half)
         add(solid(eave, hips, base + h['towerWall'] - 0.15), GREY, h['towerPoint'])
         c = np.asarray(part.centroid.coords[0])
         square = lambda z: [(*(c + np.array(s) * 0.12), base + z) for s in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         add(_prism(square(h['towerPoint'] - 0.3), square(h['mast'])), PLAIN, h['mast'], far=False)
 
-    add(solid(plan['centre'], flat(h['centreWall']), low), BRICK, h['centreWall'])
+    add(solid(shape['centre'], flat(h['centreWall']), low), BRICK, h['centreWall'])
     pitch = (h['centreRidge'] - h['centreWall']) / (centre / 2)
     gable = [_plane(at(tower, 0), base + h['centreWall'], along, pitch), _plane(at(length - tower, 0), base + h['centreWall'], -along, pitch)]
-    inner = plan['centre'].difference(strip(0, length, -0.5, 1))
+    inner = shape['centre'].difference(strip(0, length, -0.5, 1))
     add(solid(max(shapely.get_parts(inner), key=lambda g: g.area), gable, base + h['centreWall']), GREY, h['centreRidge'])
     # remate escalonado: un tramo inclinado a cada lado, el bloque central y sus dos puntas
     block, top = centre / 4, h['centreWall']
@@ -386,24 +444,24 @@ def _salon(pieces, plan, h):
     for a0, a1, z0, z1 in h['windowBars']:
         add(solid(strip(mid + a0, mid + a1, 0.3, 0.45), flat(z1), base + z0), PLAIN, z1, WHITE, far=False)
 
-    start, end = plan['facade']
+    start, end = shape['facade']
     t = (end - start) / np.linalg.norm(end - start)
     s = np.array((-t[1], t[0]))  # desde la fachada oeste hacia adentro
-    ring = np.asarray(plan['rear'].exterior.coords)
+    ring = np.asarray(shape['rear'].exterior.coords)
     wide, long = float(((ring - start) @ s).max()), float(((ring - start) @ t).max())
     slope = (h['rearRidge'] - h['rearEave']) / (wide / 2)
     roof = [_plane(start, base + h['rearEave'], s, slope), _plane(start + s * wide, base + h['rearEave'], -s, slope),
             _plane(start + t * long, base + h['rearEave'], -t, slope)]
-    pieces.shell(plan['rear'], roof, BRICK, GREY, h['rearEave'], h['rearRidge'], lambda n: np.ones(len(n), bool))
+    pieces.shell(shape['rear'], roof, BRICK, GREY, h['rearEave'], h['rearRidge'], lambda n: np.ones(len(n), bool))
 
-def _chapel(pieces, plan, h):
+def _chapel(pieces, shape, h):
     base, add = pieces.base, pieces.add
-    a, b = plan['face']
+    a, b = shape['face']
     at, _, along, _, length = _front(a, b)
     mid = length / 2
     pitch = (h['ridge'] - h['eave']) / mid
     roof = [_plane(a, base + h['eave'], along, pitch), _plane(b, base + h['eave'], -along, pitch)]
-    pieces.shell(plan['whole'], roof, BRICK, GREY, h['eave'], h['ridge'], lambda n: np.zeros(len(n), bool))
+    pieces.shell(shape['whole'], roof, BRICK, GREY, h['eave'], h['ridge'], lambda n: np.zeros(len(n), bool))
     # borde blanco del hastial: una franja a lo largo de cada faldón
     for start, end in ((0, mid), (length, mid)):
         profile = [(start, h['eave'] - h['trim']), (end, h['ridge'] - h['trim']), (end, h['ridge'] + 0.05), (start, h['eave'] + 0.05)]
@@ -427,13 +485,13 @@ def _offset(ring, distance):
     before = np.roll(out, 1, axis=0)
     return ring + (before + out) / (1 + np.einsum('ij,ij->i', before, out))[:, None] * distance
 
-def _hall(pieces, plan, h):
+def _hall(pieces, shape, h):
     base, add, slab = pieces.base, pieces.add, pieces.slab
-    at, strip, _, out, length = _front(*plan['face'])
+    at, strip, _, out, length = _front(*shape['face'])
     mid, floor, cornice = length / 2, h['floor'], h['cornice']
-    pieces.shell(plan['whole'], pieces.flat(cornice), STONE, STONE, cornice, cornice, lambda n: n @ out < 0.95)
+    pieces.shell(shape['whole'], pieces.flat(cornice), STONE, STONE, cornice, cornice, lambda n: n @ out < 0.95)
 
-    ring = np.asarray(orient(plan['whole']).exterior.coords)[:-1]
+    ring = np.asarray(orient(shape['whole']).exterior.coords)[:-1]
     for distance, z0, z1 in ((0.15, cornice - 0.3, cornice), (-0.35, cornice, h['parapet'])):
         moved = _offset(ring, distance)
         for k in range(len(ring)):
@@ -443,7 +501,7 @@ def _hall(pieces, plan, h):
     slab(square(mid, -0.2, 0.08), h['parapet'] - 0.3, h['mast'], PLAIN, far=False)
 
     # lo que avanza delante del corte queda dentro del contorno de OpenStreetMap
-    within = lambda poly: poly.intersection(plan['outline'])
+    within = lambda poly: poly.intersection(shape['outline'])
     bottom, top, depth = h['gallery']
     slab(within(strip(-length, 2 * length, -0.1, depth + 0.1)), -4, floor, STONE, far=False)
     width, start, end = h['stairs']
@@ -478,28 +536,216 @@ def _hall(pieces, plan, h):
     for offset, w, spring in h['openings']:
         pieces.opening(at, mid + offset, w, floor, spring, frame=(WOOD, 0))
 
-def _slices(outline, start, along, count=4):
+def _cap(roofs):
+    """The top faces of several roofs that cross each other, as (vertices, triangles): where they overlap only the
+    highest one is drawn, so the slopes meet in clean valleys with nothing hidden or doubled. roofs: (domain, planes)."""
+    verts, tris, corners = [], [], []
+    for i, (domain, planes) in enumerate(roofs):
+        for k, plane in enumerate(planes):
+            region = domain
+            for m, other in enumerate(planes):
+                half = _below(np.subtract(plane, other)) if m != k else None
+                if half is not None: region = region.intersection(half)
+            for j, (other_domain, others) in enumerate(roofs):
+                if j == i: continue
+                covered = region.intersection(other_domain)
+                for other in others:
+                    gap = np.subtract(plane, other)
+                    half = _below(gap)
+                    if half is not None: covered = covered.intersection(half)
+                    # planos paralelos: tapa el más alto y, si son el mismo, el primero de la lista
+                    elif gap[0] > 1e-9 or (abs(gap[0]) <= 1e-9 and j > i): covered = shapely.Polygon()
+                region = region.difference(covered)
+            for part in shapely.get_parts(region):
+                if part.geom_type != 'Polygon' or part.area < 0.02: continue
+                part = orient(part)
+                rings = [np.asarray(r.coords)[:-1] for r in (part.exterior, *part.interiors)]
+                flat = np.concatenate(rings)
+                t = earcut.triangulate_float64(flat, np.cumsum([len(r) for r in rings]).astype('u4')).reshape(-1, 3).astype('i8')
+                tris += list(t + len(verts))
+                verts += [(x, n, plane[0] + plane[1] * x + plane[2] * n) for x, n in flat]
+                corners += list(flat)
+    return (np.array(verts, float), np.array(tris)), corners
+
+def _panel(pieces, facade, ring, centre, d, style, tint, top):
+    """A single upright face, without sides, so that nothing of it is painted as roof over the glass. It lies on the
+    line of tile corners (steps of 1/16 m) closest to the direction of the wall, at most a few degrees off it: so all
+    its triangles stay in one plane. Rounded corner by corner, they tilt and show as wedges of different tones."""
+    along = facade.at(1, 0) - facade.at(0, 0)
+    step = max(((p, q) for p in range(-3, 4) for q in range(-3, 4) if p or q),
+               key=lambda v: (round(float(np.dot(v, along)) / math.hypot(*v), 6), -math.hypot(*v)))
+    step = np.array(step) / 16
+    origin = np.round(facade.at(centre[0], d) * 16) / 16
+    on = lambda s: origin + step * round((s - centre[0]) / float(np.linalg.norm(step)))
+    verts = np.array([(*on(s), pieces.base + z) for s, z in [*ring, centre]])
+    n = len(ring)
+    pieces.add((verts, np.array([(n, i, (i + 1) % n) for i in range(n)])), style, top, tint, far=False)
+
+def _window(pieces, facade, s, w, z0, spring):
+    """The glass of an arched window of the bank."""
+    head = [(s + w / 2 * math.cos(t), spring + w / 2 * math.sin(t)) for t in np.linspace(0, math.pi, 9)]
+    _panel(pieces, facade, [(s - w / 2, z0), (s + w / 2, z0), *head], (s, spring), 0.15, WALL, GLASS, spring + w / 2)
+
+def _disc(pieces, facade, s, z, radius, d, tint):
+    ring = [(s + radius * math.cos(t), z + radius * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]]
+    _panel(pieces, facade, ring, (s, z), d, WALL, tint, z + radius)
+
+def _bank(pieces, shape, h):
+    base, low, add, slab = pieces.base, pieces.low, pieces.add, pieces.slab
+    eave, ridge = h['eave'], h['ridge']
+    centre = np.asarray(shape['whole'].centroid.coords[0])
+
+    def beam(facade, s0, s1, d0, d1, z0, z1):
+        slab(facade.strip(s0, s1, d0, d1), z0, z1, WALL, WHITE, far=False)
+
+    face = _front(*shape['face'], centre)
+    mayo, fontana = _front(*shape['mayo'], centre), _front(*shape['fontana'], centre)
+
+    # los techos: A, dos cuerpos a cuatro aguas que se cruzan, más los frontones; B, uno chico aparte
+    slope = (ridge - eave) / (h['mainDepth'] / 2)
+    roofs = [(part, _hips(part, base + eave, slope)) for part in shape['roofs']]
+    entrance = h['entranceGable']
+    gables = [(face, face.length / 2 + entrance[0], entrance[1], entrance[2])]
+    gables += [(mayo, *g) for g in h['mayoGables']] + [(fontana, *g) for g in h['fontanaGables']]
+    for facade, s, w, apex in gables:
+        at, out = facade.at, facade.out
+        rise, deep = (apex - eave) / (w / 2), h['gableDepth']
+        along = (at(1, 0) - at(0, 0))
+        planes = [_plane(at(s - w / 2, 0), base + eave, along, rise), _plane(at(s + w / 2, 0), base + eave, -along, rise),
+                  _plane(at(s, -deep), base + eave, out, rise)]  # atrás cierra con un faldón, sin pared colgada
+        domain = shapely.Polygon([at(s - w / 2, 0), at(s + w / 2, 0), at(s + w / 2, -deep), at(s - w / 2, -deep)])
+        roofs.append((domain.intersection(shape['main']), planes))
+
+    mesh, corners = _cap(roofs)
+    add(mesh, GREY, ridge, RED)
+    def top(p):
+        point = shapely.Point(p)
+        return max([_level(planes)(p) for domain, planes in roofs if domain.distance(point) < 0.005] or [base + eave])
+    add(_walls(_edges(shape['main']), low, lambda p: base + eave), WALL, eave, WHITE)
+    add(_walls(_edges(shape['main']), base + eave, top, corners), WALL, ridge, WHITE)
+
+    rise = (h['smallRidge'] - h['smallEave']) / (min(h['smallWidth'], h['smallDepth']) / 2)
+    add(_cap([(shape['small'], _hips(shape['small'], base + h['smallEave'], rise))])[0], GREY, h['smallRidge'], RED)
+    add(_walls(_edges(shape['small']), low, lambda p: base + h['smallEave']), WALL, h['smallEave'], WHITE)
+
+    # el fondo: techo plano gris y muros solo sobre el contorno, para no repetir los de A y B
+    rear = h['rearHeight']
+    add(_cap([(shape['rear'], pieces.flat(rear))])[0], GREY, rear)
+    border = shape['whole'].exterior
+    outer = [(p, q) for p, q in _edges(shape['rear']) if border.distance(shapely.Point((p + q) / 2)) < 0.05]
+    add(_walls(outer, low, lambda p: base + rear), WALL, rear, WHITE)
+
+    # cornisa bajo el alero, sobre las dos calles y la ochava
+    for facade, s0, s1 in ((face, 0, face.length), (mayo, 0, mayo.length - h['mainFrom']), (fontana, 0, fontana.length)):
+        beam(facade, s0, s1, -0.05, 0.25, eave - 0.35, eave)
+
+    # frontones: borde blanco sobre los dos faldones y una ventana redonda
+    for facade, s, w, apex in gables:
+        at = facade.at
+        for end in (s - w / 2, s + w / 2):
+            profile = [(end, eave - 0.3), (s, apex - 0.3), (s, apex + 0.1), (end, eave + 0.1)]
+            add(_prism([(*at(x, -0.05), base + z) for x, z in profile], [(*at(x, 0.3), base + z) for x, z in profile]),
+                WALL, apex, WHITE, far=False)
+        _disc(pieces, facade, s, eave + 0.4 * (apex - eave), 0.55, 0.15, GLASS)
+
+    # entrada: puerta, vidrio en arco encima y dos columnas con su dintel
+    middle = face.length / 2
+    width, spring = h['door']
+    _panel(pieces, face, [(middle - width / 2, 0), (middle + width / 2, 0), (middle + width / 2, spring), (middle - width / 2, spring)],
+          (middle, spring / 2), 0.15, WOOD, 0, spring)
+    _window(pieces, face, middle, width, spring + 0.25, spring + 0.6)
+    at = face.at
+    for c in h['columns']:
+        hub = at(middle + c, 0.55)
+        shaft = shapely.Polygon([hub + 0.35 * np.array((math.cos(t), math.sin(t))) for t in np.linspace(0, 2 * math.pi, 9)[:-1]])
+        slab(shaft, -4, h['columnTop'], PLAIN, far=False)  # más apagadas que el muro, para que se lean
+    reach = max(abs(c) for c in h['columns']) + 0.45
+    beam(face, middle - reach, middle + reach, -0.05, 0.95, h['columnTop'], eave)
+
+    w, sill, spring = h['window']
+    for facade, places in ((mayo, h['mayoWindows']), (fontana, h['fontanaWindows'])):
+        for s in places:
+            _window(pieces, facade, s, w, sill, spring)
+    small = _front(shape['start'], shape['start'] + shape['eu'] * h['smallWidth'], centre)
+    w, sill, spring = h['smallWindow']
+    for s in h['smallWindows']:
+        _window(pieces, small, s, w, sill, spring)
+
+    _tower(pieces, shape, h)
+
+def _square(shape, h, side):
+    """A square of the tower, its sides parallel to the two streets."""
+    from_fontana, from_mayo = h['towerAt']
+    c = shape['start'] + shape['eu'] * (shape['length'] - from_fontana) + shape['ev'] * from_mayo
+    u, v = shape['eu'] * side / 2, shape['ev'] * side / 2
+    return shapely.Polygon([c - u - v, c + u - v, c + u + v, c - u + v])
+
+def _tower(pieces, shape, h):
+    base, add, slab = pieces.base, pieces.add, pieces.slab
+    deck, clock_top, belfry_top, top = h['balcony'], h['clockTop'], h['belfryTop'], h['towerTop']
+    side, shaft, body, belfry = h['towerSide'], h['towerSide'] - 0.8, h['towerSide'] - 1.2, h['towerSide'] - 2.8
+    square = lambda width: _square(shape, h, width)
+
+    def faces(width):
+        """The four sides of a square of the tower, each as a face. Out is away from the tower, not from the bank."""
+        middle = np.asarray(square(width).centroid.coords[0])
+        for p, q in _edges(square(width)):
+            yield _front(p, q, middle)
+
+    def roof(width, z0, z1, flat):
+        """A hipped cap: from the eave at z0 towards a point at z1, cut at flat."""
+        planes = _hips(square(width), base + z0, (z1 - z0) / (width / 2))
+        add(_cap([(square(width), [*planes, *pieces.flat(flat)])])[0], GREY, flat, RED)
+
+    slab(square(shaft), h['eave'] - 1, deck, WALL, WHITE)
+    for facade in faces(shaft):
+        for s in (-0.9, 0.9):
+            _window(pieces, facade, facade.length / 2 + s, 0.8, deck - 2.4, deck - 1.2)
+    slab(square(side + 1), deck, deck + 0.3, WALL, WHITE)
+    # baranda: postes y pasamanos
+    for facade in faces(side + 0.9):
+        at, length = facade.at, facade.length
+        for k in range(4):
+            s = length * k / 4
+            slab(shapely.Polygon([at(s, -0.08), at(s + 0.16, -0.08), at(s + 0.16, 0.08), at(s, 0.08)]),
+                 deck + 0.3, deck + 1.1, WALL, WHITE, far=False)
+        slab(shapely.Polygon([at(0, -0.08), at(length, -0.08), at(length, 0.08), at(0, 0.08)]),
+             deck + 0.95, deck + 1.1, WALL, WHITE, far=False)
+    slab(square(body), deck + 0.3, clock_top, WALL, WHITE)
+    radius, height = h['clock']
+    for facade in faces(body):
+        _disc(pieces, facade, facade.length / 2, height, radius + 0.25, 0.2, GLASS)
+        _disc(pieces, facade, facade.length / 2, height, radius, 0.3, WHITE)
+    slab(square(body + 0.8), clock_top - 0.3, clock_top, WALL, WHITE)
+    roof(body + 0.9, clock_top, clock_top + 1.8, clock_top + 0.9)
+    slab(square(belfry), clock_top + 0.9, belfry_top, WALL, WHITE)
+    for facade in faces(belfry):
+        _window(pieces, facade, facade.length / 2, 0.9, clock_top + 1.3, belfry_top - 0.8)
+    roof(belfry + 0.7, belfry_top, top, top)
+
+def _slices(poly, start, along, count=4):
     """The outline cut across a direction, so that the boxes that answer to a tap stay close to it."""
     across = np.array((-along[1], along[0]))
-    d = (np.asarray(outline.exterior.coords) - start) @ along
+    d = (np.asarray(poly.exterior.coords) - start) @ along
     cuts = np.linspace(d.min(), d.max(), count + 1)
     band = lambda a, b: shapely.Polygon([start + along * a - across * 60, start + along * a + across * 60,
                                          start + along * b + across * 60, start + along * b - across * 60])
-    return [outline.intersection(band(a, b)) for a, b in zip(cuts[:-1], cuts[1:])]
+    return [poly.intersection(band(a, b)) for a, b in zip(cuts[:-1], cuts[1:])]
 
-def records(plan, spec, base):
+def records(shape, spec, base):
     """The boxes that answer to a tap, several so that they stay close to the outline: (outline, top). Masts do not count
     as height of the building."""
     h = {k: e['value'] for k, e in spec['values'].items()}
-    if plan['kind'] != 'salon':
-        a, b = plan['face']
+    if shape['kind'] != 'salon':
+        a, b = shape['face']
         inward = np.array((b[1] - a[1], a[0] - b[0])) / np.linalg.norm(b - a)
-        top = h['ridge'] if plan['kind'] == 'capilla' else h['parapet']
-        return [(g, top) for g in _slices(plan['whole'], a, inward)]
-    start, end = plan['facade']
+        top = h['parapet'] if shape['kind'] == 'municipalidad' else h['ridge']
+        tower = [(_square(shape, h, h['towerSide'] + 1), h['towerTop'])] if shape['kind'] == 'banco' else []
+        return [(g, top) for g in _slices(shape['whole'], a, inward)] + tower
+    start, end = shape['facade']
     t = (end - start) / np.linalg.norm(end - start)
-    return [(plan['west'], h['towerPoint']), (plan['centre'], h['gableTop']), (plan['east'], h['towerPoint'])] + [
-        (g, h['rearRidge']) for g in _slices(plan['rear'], start, t)]
+    return [(shape['west'], h['towerPoint']), (shape['centre'], h['gableTop']), (shape['east'], h['towerPoint'])] + [
+        (g, h['rearRidge']) for g in _slices(shape['rear'], start, t)]
 
 def _strip(secs, old, size, tx, ty, margin):
     """Take out of a tile the triangles of the old buildings: their colour byte and every corner on their outline."""
@@ -516,20 +762,20 @@ def _strip(secs, old, size, tx, ty, margin):
     secs.update(p=p[used], a=secs['a'][used], i=pitches._indices(index, len(used)))
     return removed
 
-def build(out, spec, plan, old):
+def build(out, spec, shape, old):
     """Replace the old buildings, on every level of detail, with the model."""
-    paint = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM}[plan['kind']]
-    centre = plan['whole'].representative_point()
+    paint = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK}[shape['kind']]
+    centre = shape['whole'].representative_point()
     tx, ty = math.floor(centre.x / TILE), math.floor(centre.y / TILE)
     for g in old:
         if (math.floor(g.centroid.x / TILE), math.floor(g.centroid.y / TILE)) != (tx, ty): _stop(spec, 'the old blocks are on different tiles')
     ground_head, ground = pitches.read_tile(f'{out}/g/{tx}_{ty}.bin')
     base_tris = pitches._triangles(ground, tx * TILE + TILE / 2, ty * TILE + TILE / 2)
-    front = plan['front'] if plan['kind'] != 'salon' else (plan['nw'] + plan['ne']) / 2
+    front = shape['front'] if shape['kind'] != 'salon' else (shape['nw'] + shape['ne']) / 2
     hit = shapely.STRtree(shapely.polygons(base_tris[:, :, :2])).query(shapely.Point(front), predicate='intersects')
     if not len(hit): _stop(spec, 'there is no ground in front of it')
     base = float(pitches._plane(base_tris[hit[0]], *front))
-    pieces = parts(plan, spec, base)
+    pieces = parts(shape, spec, base)
 
     # margen para reconocer el bloque viejo: de cerca el motor sigue el contorno (lo simplifica 0,35 m); en m y l usa
     # una versión más gruesa, simplificada hasta 2,5 m (tools/bake/bake.py, emit_mid)
@@ -562,7 +808,7 @@ def build(out, spec, plan, old):
                 if same.sum() != 1: _stop(spec, f'a block to replace has {same.sum()} records in {path}, not one')
                 keep &= ~same
             head['names'] = [*head['names'], spec['name']]
-            added = [[*box(g), round(base * 4), round((base + top) * 4), len(head['names']) - 1] for g, top in records(plan, spec, base)]
+            added = [[*box(g), round(base * 4), round((base + top) * 4), len(head['names']) - 1] for g, top in records(shape, spec, base)]
             secs['info'] = np.concatenate([info[keep], np.array(added)]).astype('i2').reshape(-1)
         codec.write(path, head, secs)
 
@@ -576,7 +822,7 @@ def draw(geo_dir, out):
     check(front, spec, obstacles(geo_dir, out, spec, front, rows, ways))
     models = [(spec, front, [*detections, back])]
     # se ubican todos antes de escribir nada
-    for kind in ('capilla', 'municipalidad'):
+    for kind in ('capilla', 'municipalidad', 'banco'):
         block = locate(specs[kind], rows, named)
         models.append((specs[kind], plan(kind, specs[kind], block, streets), [block]))
     for spec, shape, old in models:
