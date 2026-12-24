@@ -52,5 +52,40 @@
       "balcony": { "value": [2.1, 3.0, 6.8, 8.0], "origin": "photo", "estimated": true },
       "stairs": { "value": [2.0, 2.2, 3.4], "origin": "photo", "estimated": true }
     }
+  },
+  "banco": {
+    "name": "Banco Nación",
+    "streets": ["25 de Mayo", "Avenida Fontana"],
+    "values": {
+      "eave": { "value": 8, "origin": "photo", "estimated": true },
+      "ridge": { "value": 12, "origin": "photo", "estimated": true },
+      "smallEave": { "value": 7, "origin": "photo", "estimated": true },
+      "smallRidge": { "value": 9.5, "origin": "photo", "estimated": true },
+      "rearHeight": { "value": 4, "origin": "local knowledge", "estimated": true },
+      "mainFrom": { "value": 15, "origin": "local knowledge", "estimated": true },
+      "wingFrom": { "value": 30, "origin": "local knowledge", "estimated": true },
+      "mainDepth": { "value": 22, "origin": "local knowledge", "estimated": true },
+      "smallWidth": { "value": 14, "origin": "local knowledge", "estimated": true },
+      "smallDepth": { "value": 15, "origin": "local knowledge", "estimated": true },
+      "entranceGable": { "value": [0, 6.2, 11.2], "origin": "photo", "estimated": true },
+      "mayoGables": { "value": [[9, 9, 11.5]], "origin": "photo", "estimated": true },
+      "fontanaGables": { "value": [[7.5, 6, 10.8], [21, 6, 10.8]], "origin": "photo", "estimated": true },
+      "gableDepth": { "value": 11, "origin": "photo", "estimated": true },
+      "door": { "value": [2.2, 3.6], "origin": "photo", "estimated": true },
+      "columns": { "value": [-2.4, 2.4], "origin": "photo", "estimated": true },
+      "columnTop": { "value": 7, "origin": "photo", "estimated": true },
+      "window": { "value": [1.5, 1.6, 5.2], "origin": "photo", "estimated": true },
+      "mayoWindows": { "value": [3.2, 6.8, 11.2, 14.8, 19, 23.5], "origin": "photo", "estimated": true },
+      "fontanaWindows": { "value": [2.8, 6.2, 9.8, 14, 18.8, 23.2], "origin": "photo", "estimated": true },
+      "smallWindow": { "value": [1.4, 1.4, 4.4], "origin": "photo", "estimated": true },
+      "smallWindows": { "value": [2.8, 7, 11.2], "origin": "photo", "estimated": true },
+      "towerAt": { "value": [7.7, 8], "origin": "photo", "estimated": true },
+      "towerSide": { "value": 5, "origin": "photo", "estimated": true },
+      "balcony": { "value": 15, "origin": "photo", "estimated": true },
+      "clock": { "value": [1.05, 18], "origin": "photo", "estimated": true },
+      "clockTop": { "value": 19.8, "origin": "photo", "estimated": true },
+      "belfryTop": { "value": 22.6, "origin": "photo", "estimated": true },
+      "towerTop": { "value": 24, "origin": "photo", "estimated": true }
+    }
   }
 }

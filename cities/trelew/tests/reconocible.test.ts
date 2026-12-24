@@ -7,8 +7,8 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5) y colores de techo (tramo 6).
-// Los escenarios 1, 3, 32 y 35 son de revisión manual (ver ESTADO.md).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6) y Banco de la Nación (tramo 7).
+// Los escenarios 1, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
 const ROOT = join(CITY_DIR, '..', '..');
@@ -881,12 +881,6 @@ describe('Escenario 33: el Salón San David se ubica sin confundirlo con la torr
     expect(salon.confirmed).toBeTruthy();
   });
 
-  it('cada valor dice su origen y que es estimado', () => {
-    const values = Object.values(JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).salon.values) as { origin: string; estimated: boolean }[];
-    expect(values.length).toBeGreaterThan(5);
-    for (const v of values) expect([v.estimated, ['photo', 'local knowledge'].includes(v.origin)]).toEqual([true, true]);
-  });
-
   it('bake.sh corre models.py después de world.sh y antes de codec.py', () => {
     const src = read(RECIPE);
     expect(src.indexOf('bake/models.py')).toBeGreaterThan(src.indexOf('sh tools/bake/world.sh'));
@@ -948,10 +942,10 @@ print(json.dumps({'ring': list(whole.exterior.coords), 'hit': hit, 'front': floa
   }
   // vértices del modelo, por su byte de color (salvo los de otros edificios con el mismo), y registros del mapa
   const salon = () => {
-    const vertices: [number, number, number][] = [];
+    const mine: [number, number, number][] = [];
     for (const { x, n, z, byte } of drawn('b'))
-      if (byte === data().paint && data().others.every((ring: [number, number][]) => outside(x, n, ring) > 0)) vertices.push([x, n, z]);
-    return { vertices, records: mapRecords() };
+      if (byte === data().paint && data().others.every((ring: [number, number][]) => outside(x, n, ring) > 0)) mine.push([x, n, z]);
+    return { mine, records: mapRecords() };
   };
 
   it('Escenario 36: el frente mide 19,2 m y el contorno no pisa calzadas, veredas, la torre ni otros edificios', () => {
@@ -979,9 +973,9 @@ print(json.dumps({'ring': list(whole.exterior.coords), 'hit': hit, 'front': floa
   });
 
   it('Escenario 26: su punto más alto es el del mástil y ningún vértice sale más de 1,5 m del contorno', () => {
-    const { vertices } = salon();
-    const zs = vertices.map((v) => v[2]);
-    expect(Math.max(...vertices.map(([x, n]) => outside(x, n, data().ring)))).toBeLessThanOrEqual(1.5);
+    const { mine } = salon();
+    const zs = mine.map((v) => v[2]);
+    expect(Math.max(...mine.map(([x, n]) => outside(x, n, data().ring)))).toBeLessThanOrEqual(1.5);
     // la base es la altura del suelo en el frente; los muros bajan hasta 4 m por debajo de ella
     expect(Math.abs(Math.max(...zs) - Math.min(...zs) - 4 - 14)).toBeLessThanOrEqual(0.5);
   });
@@ -1262,7 +1256,8 @@ print(json.dumps({'glass': glass, 'doors': doors}))
 
   it.skipIf(!existsSync(PY))('la hoja de la puerta de la capilla queda casi plana en el tile, sin cuñas marcadas', () => {
     // el tile redondea a 1/16 m: cortada en abanico desde una esquina, algún triángulo se inclina más de 20 grados
-    const doors = (facePieces('capilla').pieces as Piece[]).filter((p) => p.style === 2);
+    const out = facePieces('capilla');
+    const doors = (out.pieces as Piece[]).filter((p) => p.style === out.styles.wood);
     expect(doors).toHaveLength(1);
     expect(doors[0].tilt).toBeLessThan(10);
   });
@@ -1288,11 +1283,242 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
     expect(about().buildingRest).toMatch(/such as the Salón San David, the Capilla Tabernacl and the Municipalidad, are simplified models/);
   });
 
-  it('cada valor de los tres modelos dice su origen y que es estimado', () => {
+  it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
-    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad']);
+    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco']);
+    expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
     for (const spec of Object.values(specs) as { values: Record<string, { origin: string; estimated: boolean }> }[])
       for (const v of Object.values(spec.values)) expect([v.estimated, ['photo', 'local knowledge'].includes(v.origin)]).toEqual([true, true]);
+  });
+});
+
+// Banco inventado con las medidas del plano aprobado: u a lo largo de 25 de Mayo (desde el extremo oeste) y v hacia el fondo.
+const bankFixture = `${chapelFixture}
+UB = np.array((0.915, 0.403)); VB = np.array((0.403, -0.915))
+uv = lambda u, v: tuple(np.array((500.0, 600.0)) + UB * u + VB * v)
+bank = shapely.Polygon([uv(0, 0), uv(43, 0), uv(47.7, 4.2), uv(47.7, 30.8), uv(0, 30.8)])
+streets = {'25 de Mayo': shapely.LineString([uv(-100, -10), uv(58, -10)]), 'Avenida Fontana': shapely.LineString([uv(58, -10), uv(58, 130)])}
+spec = specs['banco']
+plan = models.plan('banco', spec, bank, streets)
+pieces = models.parts(plan, spec, 0)
+local = lambda p: np.column_stack([(p[:, :2] - np.array((500.0, 600.0))) @ UB, (p[:, :2] - np.array((500.0, 600.0))) @ VB, p[:, 2]])
+def cross(verts, t):
+    return np.cross(verts[t[1]] - verts[t[0]], verts[t[2]] - verts[t[0]])
+`;
+
+// cada pieza, vista en u, v y z
+const bankPieces = () => python(`${bankFixture}
+out = []
+for verts, tris, style, tint, top, v, far in pieces:
+    normals = [cross(verts, t) for t in tris]
+    flat = [n / np.linalg.norm(n) for n in normals if np.linalg.norm(n) > 1e-9]
+    # hacia dónde mira la pieza entera: una cara vertical tiene todos sus triángulos a menos de 1 grado de ahí
+    facing = sum((n if n @ normals[0] > 0 else -n for n in normals), np.zeros(3))
+    facing = facing / max(np.linalg.norm(facing), 1e-9)
+    upright = bool(flat) and all(abs(n[2]) < 0.01 and abs(n @ facing) > math.cos(math.radians(1)) for n in flat)
+    # como queda en el tile, en pasos de 1/16 m: cuánto se desvía del plano cada triángulo de una cara vertical
+    q = np.round(verts * 16) / 16
+    tilt = 0.0
+    if upright:
+        for t in tris:
+            n = cross(q, t)
+            if np.linalg.norm(n) > 1e-9:
+                tilt = max(tilt, math.degrees(math.acos(min(1.0, abs(float(n @ facing)) / np.linalg.norm(n)))))
+    out.append({'points': local(verts).tolist(), 'style': style, 'tint': tint, 'top': top, 'v': v, 'far': far, 'tilt': tilt,
+                'up': max((abs(float(n[2])) for n in flat), default=0.0), 'flat': upright})
+print(json.dumps({'pieces': out, 'h': {k: e['value'] for k, e in spec['values'].items()},
+                  'red': models.RED, 'white': models.WHITE, 'glass': models.GLASS, 'wood': models.WOOD}))
+`);
+type BankPiece = Piece & { far: boolean; up: number; flat: boolean };
+
+describe('Escenario 27: el banco se ubica por su nombre', () => {
+  it.skipIf(!existsSync(PY))('si no aparece, aparece dos veces o falta una calle, el bake se detiene y lo nombra', () => {
+    const out = python(`${bankFixture}
+def error(run):
+    try: run(); return 'ok'
+    except SystemExit as e: return str(e)
+rows = {'b': ('OpenStreetMap', bank)}
+name = spec['name']
+print(json.dumps([error(lambda: models.locate(spec, rows, {name: [bank]})), error(lambda: models.locate(spec, rows, {})),
+  error(lambda: models.locate(spec, rows, {name: [bank, bank]})),
+  *[error(lambda: models.plan('banco', spec, bank, {k: v for k, v in streets.items() if k != missing})) for missing in streets]]))
+`);
+    expect(out[0]).toBe('ok');
+    for (const message of out.slice(1)) expect(message).toMatch(/Banco Nación/);
+    expect(out[3]).toContain('25 de Mayo');
+    expect(out[4]).toContain('Avenida Fontana');
+  });
+});
+
+describe('Escenario 26: el Banco de la Nación reemplaza a su bloque', () => {
+  it.skipIf(!existsSync(PY))('quita el bloque, pone el modelo con su nombre y la torre, también de lejos, y repetir da lo mismo', () => {
+    const out = python(`${bankFixture}${tileHelpers}
+beside = shapely.Polygon([uv(50, 10), uv(56, 10), uv(56, 20), uv(50, 20)])
+old = block(bank, 8, models.byte(bank)); neighbour = block(beside, 6, 200)
+record = lambda g, h, name: [*[round((v - 500) * 4) for v in g.bounds], 0, h * 4, name]
+tile(OUT + '/b/0_0.bin', [old, neighbour], 1000, ['', spec['name']], [record(bank, 8, 1), record(beside, 6, 0)])
+tile(OUT + '/m/0_0.bin', [old, neighbour], 1000, None, None)
+tile(OUT + '/l/0_0.bin', [old, neighbour], 4000, None, None)
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+for d in (OUT, again): models.build(d, spec, plan, [bank])
+result = {'old': [], 'neighbour': [], 'tops': [], 'far': []}
+for k, size in (('b', 1000), ('m', 1000), ('l', 4000)):
+    q = pitches.read_tile(OUT + '/' + k + '/0_0.bin')[1]
+    mine = q['p'][q['a'][:, 1] == models.BANK]
+    result['old'].append(int((q['a'][:, 1] == models.byte(bank)).sum()))
+    result['neighbour'].append(int((q['a'][:, 1] == 200).sum()))
+    result['tops'].append(float(mine[:, 1].max() / 16))
+    result['far'].append(float(shapely.distance(bank, shapely.points(mine[:, 0] / 16 + size / 2, -mine[:, 2] / 16 + size / 2)).max()))
+head, s = pitches.read_tile(OUT + '/b/0_0.bin')
+info = s['info'].reshape(-1, 7)
+result['records'] = sorted({(head['names'][r[6]], (r[5] - r[4]) / 4) for r in info.tolist()})
+result['same'] = all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bml')
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out.old).toEqual([0, 0, 0]);
+    expect(out.neighbour).toEqual([8, 8, 8]);
+    for (const top of out.tops) expect(top).toBeCloseTo(24, 0);
+    for (const far of out.far) expect(far).toBeLessThanOrEqual(1.5);
+    expect(out.records).toEqual([['', 6], ['Banco Nación', 12], ['Banco Nación', 24]]);
+    expect(out.same).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('el techo rojo cubre los cuerpos A y B del plano, sin huecos ni faldones superpuestos, y el fondo C queda gris y bajo', () => {
+    const out = python(`${bankFixture}
+red = [shapely.Polygon(local(verts)[t][:, :2]) for verts, tris, style, tint, top, v, far in pieces if tint == models.RED
+       for t in tris if local(verts)[t][:, 2].max() < 13]
+grey = [(local(verts)[t], style) for verts, tris, style, tint, top, v, far in pieces if tint == 0 and style == models.GREY for t in tris]
+tree = shapely.STRtree(red)
+ground = shapely.STRtree([shapely.Polygon(t[:, :2]) for t, _ in grey])
+# puntos cada 0,7 m, lejos de los límites entre cuerpos
+main = shapely.union_all([shapely.box(15, 0, 47.7, 22), shapely.box(30, 0, 47.7, 30.8)]).intersection(shapely.Polygon([(0, 0), (43, 0), (47.7, 4.2), (47.7, 30.8), (0, 30.8)]))
+small = shapely.box(0, 0, 14, 15)
+rear = shapely.Polygon([(0, 0), (43, 0), (47.7, 4.2), (47.7, 30.8), (0, 30.8)]).difference(main.union(small))
+def hits(t, area):
+    out = []
+    for u in np.arange(0.13, 47.7, 0.7):
+        for v in np.arange(0.17, 30.8, 0.7):
+            p = shapely.Point(u, v)
+            if area.buffer(-0.05).contains(p): out.append(len(t.query(p, predicate='within')))
+    return sorted(set(out))
+print(json.dumps({'main': hits(tree, main), 'small': hits(tree, small), 'rear': hits(tree, rear), 'floor': hits(ground, rear),
+  'heights': sorted({round(float(z), 2) for t, _ in grey for z in t[:, 2]})}))
+`);
+    expect(out.main).toEqual([1]);
+    expect(out.small).toEqual([1]);
+    expect(out.rear).toEqual([0]);
+    expect(out.floor).toEqual([1]);
+    expect(out.heights).toEqual([4]);
+  });
+
+  it.skipIf(!existsSync(PY))('las paredes son blancas, la cumbrera llega a 12 m y los frontones cierran con sus faldones', () => {
+    const out = bankPieces();
+    const pieces = out.pieces as BankPiece[];
+    const roofs = pieces.filter((p) => p.tint === out.red && span(p, 2)[1] < 13);
+    expect(Math.max(...roofs.map((p) => span(p, 2)[1]))).toBeCloseTo(out.h.ridge, 5);
+    expect(Math.min(...roofs.map((p) => span(p, 2)[0]))).toBeCloseTo(out.h.smallEave, 5);
+    // todo lo que no es techo, vidrio, puerta, columna ni el fondo gris es blanco
+    for (const p of pieces) if (p.tint !== out.red && p.tint !== out.glass && p.style !== out.wood && !(p.tint === 0 && (span(p, 2)[0] === 4 || span(p, 2)[1] === out.h.columnTop))) expect(p.tint).toBe(out.white);
+    // cada frontón: una pared triangular desde el alero hasta su punta, y el faldón rojo llega a esa misma punta
+    const gables: [number, number, number][] = [...out.h.mayoGables, ...out.h.fontanaGables, out.h.entranceGable];
+    expect(gables).toHaveLength(4);
+    for (const [, , apex] of gables) {
+      const at = (p: BankPiece) => p.points.some((q) => Math.abs(q[2] - apex) < 0.01);
+      expect(roofs.some(at), `faldón hasta ${apex}`).toBe(true);
+      expect(pieces.some((p) => p.tint === out.white && at(p)), `frontón hasta ${apex}`).toBe(true);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('la torre tiene balcón, cuatro relojes claros con borde oscuro, campanario más angosto y dos techitos rojos', () => {
+    const out = bankPieces();
+    const pieces = out.pieces as BankPiece[];
+    const [radius, height] = out.h.clock;
+    const discs = (tint: number, r: number) => pieces.filter((p) => p.flat && p.tint === tint && Math.abs((span(p, 2)[1] - span(p, 2)[0]) / 2 - r) < 0.05
+      && Math.abs((span(p, 2)[1] + span(p, 2)[0]) / 2 - height) < 0.05);
+    expect(discs(out.white, radius)).toHaveLength(4);
+    expect(discs(out.glass, radius + 0.25)).toHaveLength(4);
+    const roofs = pieces.filter((p) => p.tint === out.red && span(p, 2)[0] > 13);
+    expect(roofs.map((p) => span(p, 2)[0]).sort((a, b) => a - b).filter((z, i, all) => !i || z - all[i - 1] > 0.1)).toHaveLength(2);
+    const width = (p: BankPiece) => span(p, 0)[1] - span(p, 0)[0];
+    const body = (z0: number, z1: number) => Math.max(...pieces.filter((p) => !p.flat && Math.abs(span(p, 2)[0] - z0) < 0.01 && Math.abs(span(p, 2)[1] - z1) < 0.01).map(width));
+    const clockBody = body(out.h.balcony + 0.3, out.h.clockTop);
+    expect(body(out.h.balcony, out.h.balcony + 0.3)).toBeGreaterThan(out.h.towerSide + 0.5); // el balcón sobresale
+    expect(body(out.h.clockTop + 1, out.h.belfryTop)).toBeLessThan(clockBody - 1); // campanario más angosto
+    expect(Math.max(...pieces.map((p) => span(p, 2)[1]))).toBeCloseTo(out.h.towerTop, 5);
+  });
+
+  it.skipIf(!existsSync(PY))('la entrada tiene puerta en la ochava, dos columnas y ventanas altas en arco sobre las dos calles', () => {
+    const out = bankPieces();
+    const pieces = out.pieces as BankPiece[];
+    // los muros del plano, en u y v: la ochava y las dos fachadas sobre las calles
+    type Wall = [[number, number], [number, number]];
+    const cut: Wall = [[43, 0], [47.7, 4.2]], mayo: Wall = [[0, 0], [43, 0]], fontana: Wall = [[47.7, 4.2], [47.7, 30.8]];
+    // toda la pieza a menos de `reach` m de ese muro, y entre sus extremos
+    const on = (p: BankPiece, [[au, av], [bu, bv]]: Wall, reach: number) => p.points.every(([u, v]) => {
+      const t = Math.max(0, Math.min(1, ((u - au) * (bu - au) + (v - av) * (bv - av)) / ((bu - au) ** 2 + (bv - av) ** 2)));
+      return Math.hypot(u - au - t * (bu - au), v - av - t * (bv - av)) < reach;
+    });
+    // posición a lo largo de la ochava, desde su punto medio
+    const along = (p: BankPiece) => {
+      const [u, v] = [0, 1].map((k) => (span(p, k as 0 | 1)[0] + span(p, k as 0 | 1)[1]) / 2);
+      return ((u - 45.35) * 4.7 + (v - 2.1) * 4.2) / Math.hypot(4.7, 4.2);
+    };
+
+    const doors = pieces.filter((p) => p.style === out.wood);
+    expect(doors).toHaveLength(1);
+    expect(on(doors[0], cut, 0.5), 'la puerta, en la ochava').toBe(true);
+    const columns = pieces.filter((p) => Math.abs(span(p, 2)[1] - out.h.columnTop) < 0.01 && span(p, 2)[0] < 0 && span(p, 0)[1] - span(p, 0)[0] < 1
+      && span(p, 1)[1] - span(p, 1)[0] < 1);
+    expect(columns).toHaveLength(2);
+    for (const column of columns) expect(on(column, cut, 1), 'las columnas, en la ochava').toBe(true);
+    const [before, after] = columns.map(along).sort((a, b) => a - b);
+    expect(before, 'una columna a cada lado de la puerta').toBeLessThan(along(doors[0]) - 1);
+    expect(after).toBeGreaterThan(along(doors[0]) + 1);
+
+    const [w, sill, spring] = out.h.window;
+    const tall = pieces.filter((p) => p.tint === out.glass && Math.abs(span(p, 2)[0] - sill) < 0.01 && Math.abs(span(p, 2)[1] - spring - w / 2) < 0.01);
+    // cada calle tiene las suyas, donde dice models.json: a tantos metros del extremo que toca la ochava
+    for (const [street, wall, places] of [['25 de Mayo', [mayo[1], mayo[0]], out.h.mayoWindows], ['Fontana', fontana, out.h.fontanaWindows]] as const) {
+      const [from] = wall;
+      const found = tall.filter((p) => on(p, wall as Wall, 0.5))
+        .map((p) => Math.hypot((span(p, 0)[0] + span(p, 0)[1]) / 2 - from[0], (span(p, 1)[0] + span(p, 1)[1]) / 2 - from[1]))
+        .sort((a, b) => a - b);
+      expect(found, `ventanas sobre ${street}`).toHaveLength(places.length);
+      [...places].sort((a: number, b: number) => a - b).forEach((s: number, k: number) => expect(Math.abs(found[k] - s), `ventana a ${s} m en ${street}`).toBeLessThan(0.3));
+    }
+    expect(tall).toHaveLength(out.h.mayoWindows.length + out.h.fontanaWindows.length);
+    expect(Math.min(out.h.mayoWindows.length, out.h.fontanaWindows.length)).toBeGreaterThan(0);
+  });
+
+  it.skipIf(!existsSync(PY))('vidrios, puerta y relojes son caras planas, sin cantos que asomen ni cuñas en el tile', () => {
+    const out = bankPieces();
+    const faces = (out.pieces as BankPiece[]).filter((p) => p.tint === out.glass || p.style === out.wood
+      || (p.tint === out.white && p.flat && Math.abs((span(p, 2)[1] + span(p, 2)[0]) / 2 - out.h.clock[1]) < 0.05));
+    expect(faces.length).toBeGreaterThan(20);
+    for (const face of faces) {
+      expect(face.flat).toBe(true); // sin caras de arriba que el motor pinte como techo
+      expect(face.tilt).toBeLessThan(0.5);
+    }
+  });
+});
+
+describe('Escenario 28: el banco también se dice estimado', () => {
+  it('registry/map.json y "About" lo nombran y dicen que los límites entre sus partes son estimados', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
+    expect(r.coverage).toContain('Banco de la Nación');
+    expect(r.limitations).toMatch(/limits between[^.]*Banco de la Nación[^.]*estimated[^.]*local knowledge[^.]*not measurements/i);
+    const more: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(more).toMatch(/Banco de la Nación[^.]*simplified models[^.]*estimated from photos and local knowledge/);
+    expect(more).toMatch(/limits between[^.]*Banco de la Nación[^.]*estimated/);
+  });
+
+  it('los límites entre las partes figuran como conocimiento local, no como medidas', () => {
+    const values = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).banco.values;
+    for (const k of ['mainFrom', 'wingFrom', 'mainDepth', 'smallWidth', 'smallDepth', 'rearHeight'])
+      expect([values[k].origin, values[k].estimated], k).toEqual(['local knowledge', true]);
+    expect([values.mainFrom.value, values.wingFrom.value, values.mainDepth.value, values.smallWidth.value, values.smallDepth.value, values.rearHeight.value])
+      .toEqual([15, 30, 22, 14, 15, 4]);
   });
 });
 
@@ -1349,7 +1575,7 @@ specs = models.load()
 rows, ways = models.sources(${JSON.stringify(G)})
 named, streets = models.places(${JSON.stringify(G)})
 out = {}
-for kind, paint in (('capilla', models.CHAPEL), ('municipalidad', models.CREAM)):
+for kind, paint in (('capilla', models.CHAPEL), ('municipalidad', models.CREAM), ('banco', models.BANK)):
     spec = specs[kind]
     block = models.locate(spec, rows, named)
     plan = models.plan(kind, spec, block, streets)
@@ -1368,7 +1594,7 @@ print(json.dumps(out))
   const drawn = (kind: 'b' | 'm' | 'l', ring: [number, number][], radius: number) =>
     [...vertices(kind)].filter((v) => Math.hypot(v.x - ring[0][0], v.n - ring[0][1]) < 100 && outside(v.x, v.n, ring) <= radius);
 
-  for (const [kind, highest] of [['capilla', 7.5], ['municipalidad', 11]] as const) {
+  for (const [kind, highest] of [['capilla', 7.5], ['municipalidad', 11], ['banco', 24]] as const) {
     it(`Escenario 26: ${kind}, con su altura, dentro de 1,5 m del contorno y sin el bloque original`, () => {
       const m = data()[kind];
       expect(m.old).not.toBe(m.paint);
@@ -1395,6 +1621,11 @@ print(json.dumps(out))
     expect(capilla.street[0]).toBeLessThan(capilla.centre[0] - 8);
     for (const k of [0, 1]) expect(municipalidad.street[k]).toBeLessThan(municipalidad.centre[k]);
   });
+
+  it('Escenario 26: la entrada del banco es la ochava de 25 de Mayo y Avenida Fontana, sobre el contorno de OpenStreetMap', () => {
+    const { banco } = data();
+    for (const k of [0, 1]) expect(banco.street[k]).toBeLessThan(banco.centre[k] - 8);
+  });
 });
 
 // para mirar el diff (escenarios 20 y 29); sin .git no hay rama y esos tests se saltan
@@ -1407,7 +1638,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 

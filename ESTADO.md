@@ -1,6 +1,6 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los tres ajustes del 2026-12-23)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -9,19 +9,24 @@
 | 3 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | mergeado (PR #5) |
 | 4 | Salón San David con forma propia | mergeado (PR #6) |
 | 5 | Capilla Tabernacl y Municipalidad con forma propia | mergeado (PR #7) |
-| 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | en PR |
-| 7 | Banco de la Nación con forma propia | pendiente |
+| 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | mergeado (PR #8) |
+| 7 | Banco de la Nación con forma propia | en PR |
 | 8 | Glorieta de la Plaza Independencia | pendiente |
 | 9 | Museo Municipal de Artes Visuales y Museo Regional | pendiente |
+| 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | pendiente |
 | 10 | Techos turquesas (depende del 6) | pendiente |
 | 11 | Barrios con nombre | pendiente |
 | 12 | Materiales de otros edificios conocidos (faltan fotos de fachada) | pendiente |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 7 (Banco de la Nación) cuando se mergee el PR del tramo 6. Antes, ajuste de la spec para sumar la catedral María Auxiliadora.
+**Siguiente paso:** tramo 8 (glorieta de la Plaza Independencia) cuando se mergee el PR del tramo 7. El ajuste de la catedral y las preguntas A a E (spec, sección 9) quedaron aprobados el 2026-12-23.
 
-**Capturas:** los tramos 2 a 10 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 5 están aprobadas.
+**Ramas:** el ajuste de la spec y este archivo van en `nuevo/banco-nacion`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
+
+**Ubicaciones decididas por la persona responsable (2026-12-23):** Banco, OpenStreetMap 821951845; museos, 823661331 y 187760864; glorieta, en el centro de la plaza, con la posición calculada sobre los senderos de OpenStreetMap (way 823661326 y vecinos). El detalle está en la spec ("Ubicación de los edificios de los tramos 7 a 9").
+
+**Capturas:** los tramos 2 a 10 y el 15 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 7 están aprobadas.
 
 **Tramo 2, decisiones de la persona responsable:** el 2026-12-22 no aprobó cerrarlo sin código, y se rehízo con el alcance nuevo. El 2026-12-23 aprobó las capturas y confirmó que la construcción de 40 m² en la esquina de la cancha noroeste existe: se queda. **Corregido el mismo día, con las capturas del tramo 3: no existe y se quita.**
 
@@ -31,15 +36,161 @@
 - Edificios con la mitad o más dentro del polígono: 71 en el Cementerio Municipal (78 en todos los cementerios), 15 en canchas y 48 en pistas, casi todos en el hipódromo. Muchos pueden ser reales: no se quita nada por regla automática, solo lo que confirme la persona responsable.
 - Sin revisar: 43 edificios de 1.500 m² o más que no vienen de OpenStreetMap (medidos antes de quitar los de las canchas). No se quita ninguno más en esta etapa sin confirmación.
 
-**Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración.
+**Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración. El 15 (catedral) se hace entre el 9 y el 10: lleva ese número para no renumerar los demás.
 
-**Vuelta de checks:** 2 (tramo 6, ok). Las del tramo 5 están en su sección; la búsqueda de claves se repite antes del commit.
+**Vuelta de checks:** 2 (tramo 7, ok). Las del tramo 5 están en su sección; la búsqueda de claves se repite antes del commit.
 
-**Vuelta de revisión:** 2 (tramo 6). El tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 2 (tramo 7, aprobado). El tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Tramo 7 de la etapa 1: Banco de la Nación (2026-12-23, rama `nuevo/banco-nacion`)
+Forma propia sobre OpenStreetMap 821951845 ("Banco Nación"), en `bake/models.py`. No se toca el motor y no hay dependencias, variables ni fuentes nuevas.
+
+**Reparto aprobado por la persona responsable (2026-12-23),** sobre un plano hecho solo con datos abiertos. Los límites son estimados (conocimiento local), no medidas. El contorno mide unos 47,7 x 30,8 m, y su ochava de 6,4 m ya está en OpenStreetMap.
+- A, cuerpo principal en la esquina, techo rojo (867 m²): 22 m de fondo, hasta 33 m al oeste de Fontana; sus 18 m junto a Fontana llegan hasta el fondo.
+- B, cuerpo chico, techo rojo (210 m²): los 14 m del extremo oeste sobre 25 de Mayo, con 15 m de fondo.
+- C, el fondo (384 m²): 4 m, liso, con techo gris.
+
+**Qué se ve:** paredes blancas; faldones rojos de varias aguas; cuatro frontones con borde y ventana redonda (ochava, uno sobre 25 de Mayo y dos sobre Fontana); puerta con vidrio en arco, dos columnas y dintel; ventanas altas en arco; torre de 24 m con balcón, cuatro relojes, campanario más angosto y dos techitos rojos. A y B, alero 8 m y 7 m, cumbrera 12 m y 9,5 m.
+
+**Estimado y no dicho en la spec:** las alturas de B, la cantidad de ventanas y de frontones y el tamaño de la torre salen a ojo de la foto. Las columnas van en un tono algo más apagado que el muro, para que se lean.
+
+**Cómo se evitan las cuñas:** vidrios, puerta y relojes son una sola cara, sin cantos, apoyada en una recta de la grilla del tile. Puede quedar girada unos grados respecto del muro.
+
+**Pendientes de orden del código:** hechos (tests de "origen y estimado" unidos, cabecera, `vertices`, `styles.wood` y parámetros `plan` y `outline`).
+
+**Tests** (`reconocible.test.ts`): escenarios 26, 27 y 28 con datos inventados y sobre el mapa generado; la rama se sumó a la del escenario 20. La lista de modelos del escenario 28 suma `banco`.
+
+**Verificación:** typecheck ok; trelew 159 pasan y 1 saltado (el diff del motor, solo corre en la rama del tramo 6); seattle 54 (2 saltados) y boston 64 (4 saltados), con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Mapa:** tiles de 7.783.622 a 7.789.267 bytes. De cerca y a media distancia solo cambian `b` y `m` `0_-1`. Repetir el bake da los mismos `b` y `m`; los `l` y `shore.bin` cambian de una corrida a otra (ver "Pendientes"), y el banco queda igual en `l`.
+
+**Archivos (8):** `bake.sh` (solo el comentario de cabecera), `bake/models.py`, `bake/models.json`, `registry/map.json`, `city.json`, `tests/reconocible.test.ts` (todos en `cities/trelew/`), la spec y `ESTADO.md`.
+
+### Capturas (escenario 32): aprobadas el 2026-12-24
+La persona responsable aprobó las capturas del Banco y sus valores estimados tal como están.
+
+Fuera del repo: antes y después, desde la esquina, de cerca, media distancia, lejos, los dos costados, planta, fondo, tarde, noche, al tocarlo y un recorte de la torre.
+
+### Revisiones manuales pendientes
+- Parecido con la foto (escenario 26).
+- Entre A y B queda una ranura de 1 m (sale del plano aprobado): se ve como una línea oscura.
+- De noche los techos rojos se ven casi negros (ya conocido).
+- Ficha: dice "Banco Nación" (nombre de OpenStreetMap) y 12 m; sobre la torre, 24 m. Sus ejemplos de modelos siguen nombrando solo a los otros tres. Se probó un clic; falta en los bordes.
+- "About" y la ficha en 375, 768 y 1280 px, con texto al 200 % y solo con teclado: no se miró.
+- En un equipo con tarjeta gráfica: que aberturas, relojes y bordes no parpadeen (se miró solo con dibujo por software).
+- Bloqueantes descartados: ninguno.
+
+## Correcciones del tramo 7 de la etapa 1, vuelta 2 (2026-12-24)
+Los seis puntos de la vuelta 1 están hechos. Es orden interno: no cambia nada visible.
+
+1. Una sola `_front` para las caras: da puntos, franjas, dirección, salida y largo. El punto interior se elige: el centro del banco en las fachadas y el de la torre en sus caras.
+2. `_hips` arma los faldones del banco y de la torre, y también los de las torres del salón, que eran una tercera copia.
+3. `solid` usa `_walls` y `_level` (sin `base`). Las tolerancias quedan como estaban en cada uso: `solid` pasa las suyas.
+4. El test comprueba que la puerta y las dos columnas están en la ochava, una a cada lado, y que cada calle tiene sus ventanas en las posiciones de `models.json`. Se vio que falla con la puerta o las columnas sobre 25 de Mayo, con las doce ventanas en una calle y con las de las dos calles cambiadas.
+5. Quitadas las opciones que nadie pasaba en las ventanas y en `beam`.
+6. `_panel`, `_window` (antes `arch`) y `_disc` pasan al módulo; `_tower` ya no recibe funciones.
+
+**Comparación contra los tiles de antes:** `b`, `m`, `g`, `t` y `f` salen iguales byte a byte. 5 de los 13 `l` cambian en el archivo, con los mismos triángulos en otro orden; `shore.bin.gz` y la versión en `meta.json` cambian como en cada bake (ver "Pendientes"). Las piezas de los cuatro modelos, calculadas con los datos reales, salen idénticas. Las capturas aprobadas siguen valiendo: no hay nuevas.
+
+**Archivos:** `cities/trelew/bake/models.py`, `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`. No hay tests nuevos; se amplió uno del escenario 26.
+
+**Verificación:** typecheck ok; trelew 159 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+## Propuesta de commit (etapa 1, tramo 7)
+```
+Nuevo: Banco de la Nación con forma propia
+
+Por qué: es uno de los edificios que más se reconocen de Trelew y se veía como un bloque de varios pisos. Forma, alturas y colores estimados a partir de fotos; el reparto de sus techos, por conocimiento local. De paso, se ordena el código de los modelos (los otros tres edificios quedan iguales) y la spec suma la catedral María Auxiliadora como tramo 15 y la posición de la glorieta, calculada con OpenStreetMap; de esas dos todavía no hay código.
+Zonas: cities/trelew/ (bake/models.py, bake/models.json, bake.sh, registry/, city.json, tests/), la spec y ESTADO.md. No se toca el motor.
+Cómo se probó: tests con datos inventados y sobre el mapa generado; comparación de tiles; capturas de antes y después; typecheck, tests y build en trelew, seattle y boston.
+```
+
+## Revisión del tramo 7 de la etapa 1, vuelta 2 (2026-12-24)
+Decisión: **aprobado**. Código aprobó sin bloqueantes y dio por resueltos los cuatro bloqueantes y las dos sugerencias de la vuelta 1. Seguridad, UX y UI valen de la vuelta 1: según las correcciones, después no cambiaron descargas, textos, ficha ni nada visible. Ninguno descartado en ninguna vuelta.
+
+**Ruta:** `PR`, 8 archivos. Nada de la lista de riesgo que la spec no marque; sin cambios en el motor. `cities/trelew/bake.sh` entra en el commit: solo cambia el comentario de cabecera, que ahora cuenta el banco.
+
+**Propuesta de commit:** ajustada, para decir que la spec suma la catedral y la posición de la glorieta.
+
+**Revisiones manuales, para la descripción del PR:** las de "Revisiones manuales pendientes" de este tramo y las dos que sumó la vuelta 1 (manchas del techo junto a la torre; tocar el banco en todas sus partes, girar alrededor y mirar la consola).
+
+**Antes del commit**
+- [x] La persona responsable aprueba las capturas y los valores estimados (escenario 32).
+- [x] La persona responsable autoriza commit, push y PR.
+- [x] Repetir la búsqueda de claves, porque `ESTADO.md` cambió después de los checks, y revisar el diff completo.
+- [x] Agregar los 8 archivos por nombre; `revisiones/` no entra.
+
+## Checks del tramo 7 de la etapa 1, vuelta 2 (2026-12-24)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. No hizo falta `npm ci`: el tramo no cambia dependencias. Betterleaks 2.0.3 corrió fuera del repo, sobre una copia de los 8 archivos del diff y de `revisiones/`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 159 pasan y 1 saltado (el del escenario 29, que solo corre en la rama `mejora/colores-de-techo`).
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves: Betterleaks sin hallazgos. Con una clave sintética de prueba sí detecta (sale con código 1). Ninguna línea agregada asigna valor a `password`, `pass`, `secret`, `token` o `api key`; las menciones de "clave" son texto de `ESTADO.md`. Sin `.env` en el diff (`.env` y `.env.*` están en `.gitignore`, salvo `.env.example`). Sin direcciones IP en líneas agregadas.
+- Cobertura: escenarios 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: 7 de los 8 archivos están en la lista de commit del tramo 7 de la spec. El que no (`cities/trelew/bake.sh`) aparece en los avisos.
+- Propuesta de commit: `Nuevo: Banco de la Nación con forma propia`, 43 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 20 líneas quitadas y 251 agregadas contra `main`. Las quitadas son de los escenarios 20, 26, 27 y 28, que la spec prevé. Lo decide el revisor de Código.
+- El mismo test suma 7 pruebas con `it.skipIf(!existsSync(PY))`. Solo saltan si falta el Python del bake; en esta corrida ninguna saltó. Lo decide el revisor de Código.
+- `cities/trelew/bake.sh` cambia solo el comentario de cabecera. La lista de commit de la spec no lo nombra: decidir si se suma.
+- `revisiones/` sigue sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+
+## Checks del tramo 7 de la etapa 1, vuelta 1 (2026-12-24)
+Resultado: **ok**. Fallos: 0. Avisos: 5.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 159 pasan y 1 saltado, con el mapa generado (los tiles de `web/public/city/` son posteriores a `bake/models.py`). El saltado es el del escenario 29, que solo corre en la rama `mejora/colores-de-techo`.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo), sobre una copia de los 8 archivos modificados y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que se detectó. Búsqueda de `password`, `pass`, `secret`, `token`, `api key`, `bearer` y `clave` en las líneas agregadas: ninguna. Sin `.env` en el diff (`.env` está en `.gitignore`). Sin lecturas nuevas de variables de entorno ni descargas nuevas.
+- Cobertura: escenarios 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: 7 de los 8 archivos están en la lista de commit del tramo 7 de la spec. El que no (`cities/trelew/bake.sh`) aparece en los avisos.
+- Propuesta de commit: `Nuevo: Banco de la Nación con forma propia`, 43 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 20 líneas quitadas y 220 agregadas contra `main`. Las quitadas son de los escenarios 20, 26, 27 y 28, que la spec prevé. Lo decide el revisor de Código.
+- El mismo test suma 7 pruebas con `it.skipIf(!existsSync(PY))`. Solo saltan si falta el Python del bake; en esta corrida ninguna saltó. Lo decide el revisor de Código.
+- `cities/trelew/bake.sh` cambia solo el comentario de cabecera (ahora dice cuatro edificios con forma propia). La lista de commit de la spec dice `bake/` y no lo nombra: decidir si se suma.
+- `revisiones/` sigue sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+- Escenario 32 pendiente: las capturas y los valores estimados los aprueba la persona responsable antes del commit.
+
+## Revisión del tramo 7 de la etapa 1, vuelta 1 (2026-12-24)
+Decisión: **vuelve al Builder**. Cuatro bloqueantes, todos de Código y comprobados. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir** (`models.py` está en `cities/trelew/bake/`; el test, en `cities/trelew/tests/`)
+1. **Bloqueante** (Código). `models.py:703-712`, `:576-581` y `:362-369`: `faces()` llama a `frame(p, q)`, usa solo el largo (`facade` queda sin usar) y vuelve a armar dirección, salida y puntos; `frame` ya repite casi todo `_front`. Dejar una sola versión. Cuidado: `frame` orienta hacia afuera desde el centro del banco y `faces`, desde el centro de la torre; el punto interior tiene que poder elegirse, o algunas caras de la torre quedan al revés.
+2. **Bloqueante** (Código). `models.py:714-718` y `:614-619`: `roof()` de la torre repite los planos a cuatro aguas de `hips()`. Compartirlos.
+3. **Bloqueante** (Código). `models.py:549-565` y `:514-516`: `_walls` repite el bucle de muros de `solid` (`:195-206`), y `_level`, su `height` (`:175`); el `base` de `_level` siempre es 0 (única llamada, `:637`). Unirlos. Cuidado: las tolerancias no son iguales (`solid` parte con 1e-5 y no descarta tramos; `_walls` usa 0,01 y 0,001 y saltea los de menos de 1 cm).
+4. **Bloqueante** (Código). `reconocible.test.ts:1451-1461`: el test solo cuenta piezas; pasaría con la puerta y las columnas sobre 25 de Mayo o con las doce ventanas en una calle. El de `:1594` mira `plan['front']`, no la puerta dibujada. Comprobar dónde están: puerta y dos columnas en la ochava, y en cada calle sus ventanas. Ver que falla al moverlas.
+5. Sugerencia (Código). `models.py:598` y `:606`: quitar las opciones que nadie pasa: `style`, `tint` y `d` de `arch`; `style`, `tint` y `far` de `beam`.
+6. Sugerencia (Código). `models.py:697`: `_tower` recibe `arch`, `disc` y `frame` como parámetros. Pasarlos a nivel de módulo, junto con el punto 1.
+
+Los puntos 1 a 3, 5 y 6 son de orden: los cuatro edificios tienen que salir iguales en los tiles `b` y `m`. Comparar antes de hacer cualquier cambio visible. Si unir algo cambia la forma de los tres ya aprobados, parar y avisar.
+
+**Frontón de Av. Fontana más cercano a la esquina: cerrado (2026-12-24).** La persona responsable decidió dejar el banco como está: el frontón no se agranda y las columnas no se tocan.
+
+**Revisores de la vuelta 2:** Código. Si entra el cambio del frontón, también UI. Seguridad y UX no vuelven a correr: vale su aprobación de la vuelta 1, mientras no cambien descargas, textos ni la ficha.
+
+**Ruta:** `PR`, 8 archivos. Nada de la lista de riesgo que la spec no marque; sin cambios en el motor.
+
+**Posición de la glorieta (Seguridad, sugerencia 1): corregida en la spec el 2026-12-24.** Sale de OpenStreetMap (ODbL): el centro del arco que forman los senderos de la plaza (way 823661326 y vecinos 823661323, 823661324 y 823661325), que coincide, con menos de 1 m, con el centroide de la plaza (way 823661319). Radio de unos 9,6 m, estimado; no está comprobado que el arco cierre. El tramo 8 lo calcula y lo comprueba con las coordenadas originales. El círculo es también el tope del tamaño, que sigue siendo estimado.
+
+**Se suma a las revisiones manuales pendientes**
+- Con tarjeta gráfica: si siguen las dos manchas casi negras del techo rojo, a los lados de la torre (UI; puede ser la sombra del dibujo por software).
+- Tocar el banco en la torre, los costados, el cuerpo chico y el fondo, y los vecinos pegados; girar alrededor con ratón y con gestos; consola sin errores (UX).
+
+**Antes del commit:** la lista vigente está en la revisión de la vuelta 2.
 
 ## Tramo 6 de la etapa 1: colores de techo (2026-12-23, rama `mejora/colores-de-techo`)
 **Medido:** 1 línea agregada en `web/src/engine/buildings.ts`, ninguna quitada ni cambiada, y ningún otro archivo del motor. El límite era de 5 líneas y un archivo.
@@ -1200,16 +1351,18 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
-- Tramos 7 a 10: al usar los colores de techo, mirar también de noche (el rojo y el borravino casi no se distinguen y el turquesa se ve azul).
+- Tramos 7 a 10 y 15: al usar los colores de techo, mirar también de noche (el rojo y el borravino casi no se distinguen y el turquesa se ve azul).
 - Excluir `revisiones/` en `.git/info/exclude`, en cada copia de trabajo, para que un `git add .` no publique los informes (Seguridad, tramo 6).
 - Para repetir la comprobación de edificios del tramo 2: borrar antes `layers.osm.pkl` y las descargas de Overture en `.geo/trelew/`, porque la receta las reutiliza, y pasar `building.parquet` de longitud y latitud a metros locales, como hace `tools/bake/bake.py` (líneas 394-397). Sin esa conversión, los 1.248 edificios darían como faltantes.
 - Sin tramo asignado (el 4 no toca `bake/pitches.py`, para no pasar de 10 archivos): antes de reutilizar `_box` de ese archivo, corregir sus tapas, que quedan con las normales hacia adentro. En los arcos no se ven huecos, porque el material se dibuja de los dos lados.
 - Sin tramo asignado, por lo mismo: leer de `exceptions.json` los identificadores que `bake/pitches.py` copia a mano; aclarar en el comentario de `plan()` que solo esquiva calles a los costados, no en los extremos.
 - Sin tramo asignado, descargas: sumar `--proto '=https'` al `curl` de `cities/trelew/bake.sh`, para que una redirección no baje a HTTP; y en `bake/canopy.py`, reintentar una descarga cortada, que hoy falla por sha256 con un mensaje que pide borrar un archivo que ya no está.
 - Sin tramo asignado (UI, tramo 5): el árbol simulado delante de la capilla tapa parte de la puerta en la vista de frente, y el edificio vecino muestra ventanas moteadas.
-- Tramo 7, orden del código (Código, tramo 5): en `tests/reconocible.test.ts`, unir los dos tests de "origen y estimado" sin perder la exigencia de más de 5 valores del salón, corregir la cabecera (el escenario 3 ya tiene tests), renombrar la variable `vertices` que tapa a la función y usar `styles.wood` en lugar de `2`; en `bake/models.py`, renombrar los parámetros `plan` y `outline`, que tapan a las funciones.
-- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos).
-- Sin tramo asignado: el salón muestra alturas distintas en la ficha según dónde se toque (12, 11 y 7 m), y el buscador no lo encuentra por su nombre.
+- Sin tramo asignado: repetir el bake cambia los tiles lejanos (`l`) y `shore.bin`, sin cambios en la receta (visto en el tramo 7). Falta ver si es del motor.
+- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos). De paso (UX, tramo 7): explicar "the three parts of the block", usar para el banco el mismo nombre que la ficha y, en `text.buildingRest`, nombrarlo o no dar ejemplos.
+- Sin tramo asignado: el salón muestra alturas distintas en la ficha según dónde se toque (12, 11 y 7 m), y el buscador no lo encuentra por su nombre. Lo de las alturas pasa también en el banco (12 m, y 24 m en la torre).
+- Sin tramo asignado (UI, tramo 7): en la ochava del banco, la ventana redonda y el vidrio sobre la puerta se ven facetados de cerca.
+- La próxima vez que se toque `cities/trelew/bake/models.py` (Código, tramo 7): usar `facade.along` en lugar de `at(1, 0) - at(0, 0)` (`:574` y `:613`). Puede cambiar los últimos decimales: comparar los tiles.
 - Motor, sin tocar por ahora: la ficha de un edificio solo se abre con clic o toque, no con teclado; y su texto chico (`--faint`), con la frase sobre los modelos simplificados que sumó el tramo 4, tiene contraste 3,2:1 a 3,5:1, pide 4,5:1 (AA).
 - Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Falta ver la causa.
 - Para completar en OpenStreetMap: el edificio de la esquina del Salón San David, que no figura.

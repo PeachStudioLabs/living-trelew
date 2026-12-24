@@ -99,7 +99,7 @@
   "docs": "https://wiki.openstreetmap.org/wiki/Key:building",
   "endpoint": "cities/trelew/bake/models.py",
   "dataType": "Simplified 3D model built from the values in bake/models.json",
-  "coverage": "The Salón San David, the Capilla Tabernacl and the Municipalidad de Trelew",
+  "coverage": "The Salón San David, the Capilla Tabernacl, the Municipalidad de Trelew and the Banco de la Nación (Banco Nación in OpenStreetMap)",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not applicable",
@@ -112,6 +112,6 @@
    "at": "2026-12-23",
    "result": "Written on the near, middle and far building tiles and read back with the engine's decoder."
   },
-  "limitations": "Heights, shapes and colours are estimated from photos and local knowledge; they are not measurements. The front of the Salón San David and its join with the rear block are estimated: they extend the box around two building detections to the line of the rear block's facade, a modified version of the CC BY 4.0 data. The rest of its outline is from OpenStreetMap, and its name is local knowledge. The outlines and names of the Capilla Tabernacl and the Municipalidad de Trelew are from OpenStreetMap; the cut corner at the front of the Municipalidad is estimated, because OpenStreetMap draws that corner square."
+  "limitations": "Heights, shapes and colours are estimated from photos and local knowledge; they are not measurements. The front of the Salón San David and its join with the rear block are estimated: they extend the box around two building detections to the line of the rear block's facade, a modified version of the CC BY 4.0 data. The rest of its outline is from OpenStreetMap, and its name is local knowledge. The outlines and names of the Capilla Tabernacl and the Municipalidad de Trelew are from OpenStreetMap; the cut corner at the front of the Municipalidad is estimated, because OpenStreetMap draws that corner square. The outline, cut corner and name of the Banco de la Nación are from OpenStreetMap; the limits between the corner body, the small body and the low rear of the Banco de la Nación are estimated from local knowledge and are not measurements."
  }
 ]
