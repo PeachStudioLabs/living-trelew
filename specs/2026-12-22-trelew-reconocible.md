@@ -11,6 +11,7 @@ Fecha: 2026-12-22, ajustada el 2026-12-23
 - Nuevo: escenario 37. Cambian el 11, el 26, el 28 y el 32, solo para incluirla.
 - También aprobado: el tamaño estimado de la glorieta (pregunta E).
 - Corrección del 2026-12-24, sin cambio de alcance: la posición de la glorieta se calcula con datos de OpenStreetMap. Cambian su fila en las ubicaciones, el escenario 26, el tramo 8 y la sección 9.
+- Segunda corrección del 2026-12-24, aprobada y sin cambio de alcance: la glorieta sí tiene contorno en OpenStreetMap (way 823661320). Va igual en el centro de los senderos; de ese contorno se usan el nombre y la superficie. Cambian "Uso de las imágenes de referencia", las filas de la glorieta, los escenarios 26 y 28, el tramo 8 y la sección 9.
 
 **Ubicaciones decididas por la persona responsable (2026-12-23):** Banco de la Nación, los dos museos y la glorieta. Ver "Ubicación de los edificios de los tramos 7 a 9".
 
@@ -106,9 +107,10 @@ La persona responsable aportó capturas de Google Maps. Sirven **solo para mirar
 - Todo lo que se agrega al mapa sale de una fuente abierta con licencia registrada o del conocimiento propio de la persona responsable. Los árboles estimados salen de una regla de cálculo, no de las capturas: ni su posición ni su cantidad se miden sobre ellas.
 
 **Fotos de fachada.** No se conoce su autor ni su licencia: tampoco se suben, se enlazan ni se usan como textura. Sirven para describir con palabras y números redondos la forma, la altura y el color:
-- El contorno en planta sale siempre de OpenStreetMap, con cuatro excepciones estimadas; las dos últimas son del cuarto ajuste (la separación de la catedral, preguntas A y B, y el tamaño de la glorieta, pregunta E):
+- El contorno en planta sale siempre de OpenStreetMap, con cuatro excepciones estimadas; las dos últimas son del cuarto ajuste (la separación de la catedral, preguntas A y B, y la planta de la glorieta, pregunta E):
   - El frente del Salón San David y su unión con el cuerpo de atrás, que OpenStreetMap no tiene: se estima a partir de dos detecciones abiertas y de la fachada del way 1553208790 (ver "Ubicación de los tres edificios nuevos"). Las imágenes solo indican que el salón llega a la esquina y que no hay hueco; ninguna medida sale de ellas.
   - La ochava de la Municipalidad: OpenStreetMap dibuja la esquina recta y el modelo la corta. Su ancho es estimado.
+  - La glorieta: OpenStreetMap tiene su contorno (way 823661320), pero corrido del centro de los senderos. El modelo va en ese centro, con planta octogonal estimada; del contorno se usan el nombre y la superficie, como referencia del tamaño.
 - Alturas, posición de la torre, cantidad de columnas y colores se anotan en un archivo de `bake/`, cada uno con su origen (`photo` o `local knowledge`) y `"estimated": true`. No se llaman medidas.
 - La persona responsable confirma esos valores antes del commit.
 
@@ -145,7 +147,7 @@ Las alturas son estimaciones a ojo sobre las fotos. La persona responsable acept
 | **Capilla Tabernacl** | Nave única de ladrillo rojizo; techo gris a dos aguas; hastial al frente, sobre Belgrano, con borde blanco; puerta central y una ventana a cada lado, terminadas en punta y con marco claro | Alero 4 m, cumbrera 7,5 m; tono del ladrillo; la mitad izquierda se supone igual a la derecha; laterales con ventanas simples | Hiladas del ladrillo, placa, verja y pilares, árbol, revoque de los edificios vecinos |
 | **Municipalidad de Trelew** | Una planta alta de color crema, con techo plano; galería al frente con cuatro columnas claras; tres aberturas grandes en arco, con un marco simple color madera; escalinata central; balcón curvo saliente y parapeto claro | Piso 1 m, cornisa 6,5 m, parapeto 8 m, mástil 11 m; aberturas como piezas oscuras; escalera de pocos escalones; frente sobre la ochava (pregunta 3), que es estimada; parapeto liso | Vidrios en abanico y el resto de la carpintería, juntas del revoque, calados del parapeto, rejas, canteros, escudos, banderas, farol |
 | **Banco de la Nación** | Paredes blancas; techo rojo de varias aguas; frontones triangulares en la esquina y los costados; entrada en la ochava con dos columnas; torre blanca con balcón, campanario más angosto y techitos rojos | Alero 8 m, cumbrera 12 m, torre 24 m; posición de la torre; reloj como disco claro con borde oscuro, sin agujas; ventanas altas en arco simple | Molduras, capiteles, números del reloj, campanas, zócalo celeste, baranda calada |
-| **Glorieta** | Plataforma baja; postes claros con aire entre ellos; techo rojo ancho; cuerpo superior claro y aguja roja con mástil | Plataforma 1 m, alero 5 m, aguja 10 m; baranda y escalera simples; un frontón | Encaje de madera, cruces de la baranda, calados y ventanitas de la aguja, cartel, pintadas |
+| **Glorieta** | Plataforma baja; postes claros con aire entre ellos; techo rojo ancho; cuerpo superior claro y aguja roja con mástil | Planta octogonal; plataforma 1 m, alero 5 m, aguja 10 m, mástil 12 m; baranda y escalera simples, con la escalera hacia el lado de Rivadavia (conocimiento local; el ángulo exacto es estimado); un frontón | Encaje de madera, cruces de la baranda, calados y ventanitas de la aguja, cartel, pintadas |
 | **Museo Municipal de Artes Visuales** | Paredes crema; techo borravino a dos aguas con hastial al frente; galería con techo bajo y postes blancos | Galería 3 m, cumbrera 7 m; baranda simple; ventanas del motor | Puntillas del alero, postigos, listones, faroles |
 | **Museo Regional** | Paredes blancas; techo borravino largo; dos hastiales y el pórtico central con frontón; dos chimeneas blancas anchas | Alero 3 m, hastiales 6,5 m, chimeneas 7 m; mástil; ventanas del motor | Chapa ondulada, guardas grises, escudo, bandera, terraza curva y su baranda |
 | **Catedral María Auxiliadora** | Paredes blancas; nave larga con techo rojo a dos aguas y hastial al frente, sobre San Martín, con borde marrón claro y cruz; ventana redonda con un par de ventanas en arco a cada lado; pórtico de tres vanos con tres puertas en arco; torre alta al este del frente, con ranura vertical oscura, cuerpo superior octogonal más angosto y cruz; un cuerpo más bajo a cada lado de la nave | Nave: alero 8 m, cumbrera 11 m, cruz 13 m. Torre: cuerpo 17 m, octógono 20 m, cruz 22 m. Cuerpo oeste: de 7 m junto a la nave a 5 m; cuerpo este 5 m. Pórtico 4 m. Lo que no se ve desde la calle queda liso | Reja, cartel, molduras, cornisa dentada, dibujo del vitral, persianas de la torre, columnitas bajo la ventana redonda |
@@ -193,7 +195,7 @@ Decidido por la persona responsable el 2026-12-23.
 |---|---|---|
 | Banco de la Nación | OpenStreetMap 821951845, 25 de Mayo 2; entrada en la esquina con Av. Fontana | El techo rojo parece no cubrir todo el contorno. El tramo 7 empieza por eso. Si es así, el límite se anota como estimado, y cómo se ve la parte sin techo rojo se propone y se aprueba sobre las capturas |
 | Museo Municipal de Artes Visuales y Museo Regional | OpenStreetMap 823661331 y 187760864 | El tramo 9 comprueba, por posición, cuál es cuál: el primero está junto a la plaza (-43.25340, -65.31020) y el segundo al noreste (-43.25009, -65.30712) |
-| Glorieta | En el centro de la Plaza Independencia, confirmado por la persona responsable. La posición sale de OpenStreetMap (ODbL): el centro del arco circular que forman los senderos de la plaza (way 823661326 y vecinos 823661323, 823661324 y 823661325). Coincide, con menos de 1 m, con el centroide de la plaza (way 823661319). Radio del arco: unos 9,6 m (estimado) | El tramo 8 calcula el centro y el radio con las coordenadas originales y comprueba esa coincidencia; si no se cumple, para y lo muestra. No está comprobado que el arco cierre. No se encontró el contorno de la glorieta: se buscaron vías cerradas a 25 m, no relaciones. El tramo 8 busca también relaciones. Si no está, el tamaño se estima (pregunta E), con el círculo de los senderos como tope |
+| Glorieta | En el centro de la Plaza Independencia, confirmado por la persona responsable. La posición sale de OpenStreetMap (ODbL): el centro del arco circular que forman los senderos de la plaza (way 823661326 y vecinos 823661323, 823661324 y 823661325). Coincide, con menos de 1 m, con el centroide de la plaza (way 823661319). Su contorno también está en OpenStreetMap: way 823661320, "La Glorieta" (`building=yes`, `shelter_type=gazebo`), cinco lados, unos 90 m². Su centro está a unos 4,5 m del de los senderos y sobresale del círculo. Decidido por la persona responsable el 2026-12-24: la glorieta va en el centro de los senderos, no sobre ese contorno, del que se usan el nombre y la superficie, como referencia del tamaño | Comprobado en el tramo 8 con las coordenadas originales: radio 9,88 m, y centro a 0,48 m del centroide de la plaza. El tamaño sigue siendo estimado (pregunta E), con el círculo de los senderos como tope |
 
 ### Ubicación de la catedral (preguntas A a D, aprobadas)
 **Leído en datos abiertos** (medidas aproximadas, que el Builder recalcula)
@@ -406,12 +408,13 @@ Escenario 25: el cementerio se lee como cementerio
 ### Edificios con forma propia
 ```
 Escenario 26: el modelo reemplaza al bloque
-  Dado los edificios con modelo propio, ubicados por su nombre o identificador y su contorno en OpenStreetMap, salvo el Salón San David (escenario 33), la glorieta (centro del arco que forman los senderos de la plaza en OpenStreetMap) y la catedral (escenario 37)
+  Dado los edificios con modelo propio, ubicados por su nombre o identificador y su contorno en OpenStreetMap, salvo el Salón San David (escenario 33), la glorieta (se busca por el nombre de su contorno, way 823661320, y se coloca en el centro del arco que forman los senderos de la plaza en OpenStreetMap) y la catedral (escenario 37)
   Cuando se genera el mapa
   Entonces cada uno tiene los rasgos de la columna "Se verá", sin el bloque original superpuesto
   Y su punto más alto coincide con el valor anotado, con 0,5 m de tolerancia
-  Y ningún vértice sale más de 1,5 m del contorno (aleros y escalera)
+  Y ningún vértice sale más de 1,5 m del contorno (aleros y escalera), salvo en la glorieta, que no se apoya en el suyo
   Y el centro de la glorieta queda a menos de 1 m del centroide de la plaza (way 823661319), y ninguna de sus piezas sale del círculo de los senderos
+  Y ninguna copa de árbol queda sobre la glorieta ni sobre la franja de 45 m delante de su escalera
   Y al tocarlo sigue apareciendo su nombre
   Y ningún otro edificio del mapa cambia
   Y repetir el bake da el mismo resultado
@@ -464,8 +467,9 @@ Escenario 28: lo estimado se dice estimado
   Dado los modelos y el sector de techos turquesas
   Cuando se leen registry/map.json y "About"
   Entonces hay un registro propio de clase "simulated" que dice que alturas, formas y colores son estimados a partir de fotos y conocimiento local
-  Y dice que el contorno es de OpenStreetMap, salvo el frente del Salón San David, su unión con el cuerpo de atrás y la ochava de la Municipalidad, que son estimados
-  Y, si se aprueban, suma como estimados la separación de la catedral y el tamaño de la glorieta, cada uno en su tramo
+  Y dice que el contorno es de OpenStreetMap, salvo el frente del Salón San David, su unión con el cuerpo de atrás y la ochava de la Municipalidad, que son estimados, y la glorieta, que no va sobre su contorno
+  Y dice que la glorieta está en el centro de los senderos de OpenStreetMap y que su tamaño es estimado
+  Y en el tramo 15 suma como estimada la separación de la catedral
   Y "About" lo dice en inglés y en palabras simples
   Y ningún archivo incluye las fotos, enlaces a ellas ni nombres de personas
 ```
@@ -775,9 +779,11 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 ### Tramo 8: glorieta de la Plaza Independencia
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/glorieta`.
 - **Escenarios:** 20, 26 a 28 y 32.
-- **Commit:** `bake/`, `registry/map.json` y `text.more` en `city.json` (posición calculada con OpenStreetMap y tamaño estimado), tests y `ESTADO.md`.
+- **Commit:** `bake/`, `registry/map.json` y `text.more` en `city.json` (posición calculada con OpenStreetMap y tamaño estimado), `bake.sh` (solo el comentario de cabecera), tests, esta spec y `ESTADO.md`.
 - **Empieza calculando** el centro y el radio del arco de los senderos con las coordenadas originales, y comprobando que el centro coincide con el de la plaza (ver "Ubicación de los edificios de los tramos 7 a 9"). Si no coincide, se para y se muestra.
-- El tamaño es estimado (pregunta E, aprobada) y no pasa del círculo de los senderos.
+- El tamaño es estimado (pregunta E, aprobada), con la superficie del way 823661320 como referencia, y no pasa del círculo de los senderos.
+- Reemplaza el bloque de ese way, pero no se apoya en su contorno: va en el centro de los senderos.
+- Quita los árboles cuya copa cae sobre la glorieta o la tapa de frente (5 en el mapa actual).
 
 ### Tramo 9: los dos museos
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/museos`.
@@ -829,12 +835,18 @@ Ninguna.
 - **B. ¿Valen como punto de partida el reparto del frente (cuerpo oeste 2,5 m, nave 7 m, torre 3 m) y las alturas (cumbrera 11 m, torre 20 m, 22 m con la cruz)?** Propuesta: sí, todo a ojo y rotulado como estimado; se ajusta sobre las capturas.
 - **C. ¿Hay una construcción pegada a la torre, del lado este, que avanza más hacia San Martín?** Los datos dicen que sí, unos 5,5 m; en la foto no se reconoce. Propuesta: se deja como está en los datos y se decide con las capturas.
 - **D. ¿La nave lleva el techo rojo y los dos cuerpos bajos de los costados, uno claro, a todo el largo?** El del este se ve claro desde arriba; el techo y el largo del oeste no se distinguen. Propuesta: sí, los dos claros y a todo el largo.
-- **E. Glorieta: si OpenStreetMap no tiene su contorno, ¿vale estimar el tamaño a ojo?** Propuesta: sí, en números redondos, rotulado como estimado, y se confirma sobre las capturas.
+- **E. Glorieta: si OpenStreetMap no tiene su contorno, ¿vale estimar el tamaño a ojo?** Propuesta: sí, en números redondos, rotulado como estimado, y se confirma sobre las capturas. **Corregido el 2026-12-24:** el contorno sí está (way 823661320). El tamaño sigue siendo estimado, con su superficie, unos 90 m², como referencia.
+
+**Decidido por la persona responsable para el tramo 8 (2026-12-24):**
+- **Posición:** en el centro de los senderos, no sobre el contorno del way 823661320, que está a unos 4,5 m y se sale del círculo.
+- **Escalera:** mira hacia el lado de Rivadavia. Es conocimiento local, ya no un supuesto.
+- **Árboles:** se quitan los 5 que caen encima o la tapan de frente.
+- **Forma, valores estimados y capturas:** aprobados (escenario 32).
 
 **Decidido por la persona responsable para los tramos 7 a 9 (2026-12-23):**
 - **Banco de la Nación:** es OpenStreetMap 821951845, 25 de Mayo 2, con entrada en la esquina con Av. Fontana.
 - **Museos:** son OpenStreetMap 823661331 y 187760864.
-- **Glorieta:** está en el centro de la plaza. La posición se calcula con los senderos de OpenStreetMap (way 823661326 y vecinos).
+- **Glorieta:** está en el centro de la plaza. La posición se calcula con los senderos de OpenStreetMap (way 823661326 y vecinos), no con su contorno (way 823661320).
 - **Catedral:** se suma a los edificios con forma propia. Cómo hacerla quedó aprobado (A a D).
 
 **Del ajuste del tramo 4, cerradas.** La persona responsable aprobó las cuatro propuestas el 2026-12-23:

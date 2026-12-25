@@ -87,5 +87,30 @@
       "belfryTop": { "value": 22.6, "origin": "photo", "estimated": true },
       "towerTop": { "value": 24, "origin": "photo", "estimated": true }
     }
+  },
+  "glorieta": {
+    "name": "La Glorieta",
+    "pathWay": 823661326,
+    "plazaWay": 823661319,
+    "frontBearing": { "value": 64, "origin": "local knowledge", "estimated": true },
+    "openFront": 45,
+    "values": {
+      "platformRadius": { "value": 5.65, "origin": "photo", "estimated": true },
+      "floor": { "value": 1, "origin": "photo", "estimated": true },
+      "stairs": { "value": [2.2, 1.4], "origin": "photo", "estimated": true },
+      "steps": { "value": 4, "origin": "photo", "estimated": true },
+      "postRadius": { "value": 5, "origin": "photo", "estimated": true },
+      "postSide": { "value": 0.3, "origin": "photo", "estimated": true },
+      "railing": { "value": 1, "origin": "photo", "estimated": true },
+      "eave": { "value": 5, "origin": "photo", "estimated": true },
+      "roofRadius": { "value": 5.5, "origin": "photo", "estimated": true },
+      "gableApex": { "value": 5.95, "origin": "photo", "estimated": true },
+      "lanternRadius": { "value": 1.25, "origin": "photo", "estimated": true },
+      "lanternBase": { "value": 6.1, "origin": "photo", "estimated": true },
+      "lanternEave": { "value": 7.4, "origin": "photo", "estimated": true },
+      "spire": { "value": [1.65, 0.95, 8.3], "origin": "photo", "estimated": true },
+      "spireTop": { "value": 10, "origin": "photo", "estimated": true },
+      "mast": { "value": 12, "origin": "photo", "estimated": true }
+    }
   }
 }
