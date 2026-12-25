@@ -10,8 +10,8 @@
 | 4 | Salón San David con forma propia | mergeado (PR #6) |
 | 5 | Capilla Tabernacl y Municipalidad con forma propia | mergeado (PR #7) |
 | 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | mergeado (PR #8) |
-| 7 | Banco de la Nación con forma propia | en PR |
-| 8 | Glorieta de la Plaza Independencia | pendiente |
+| 7 | Banco de la Nación con forma propia | mergeado (PR #9) |
+| 8 | Glorieta de la Plaza Independencia | en PR |
 | 9 | Museo Municipal de Artes Visuales y Museo Regional | pendiente |
 | 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | pendiente |
 | 10 | Techos turquesas (depende del 6) | pendiente |
@@ -20,13 +20,13 @@
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 8 (glorieta de la Plaza Independencia) cuando se mergee el PR del tramo 7. El ajuste de la catedral y las preguntas A a E (spec, sección 9) quedaron aprobados el 2026-12-23.
+**Siguiente paso:** tramo 9 (Museo Municipal de Artes Visuales y Museo Regional) cuando se mergee el PR del tramo 8.
 
-**Ramas:** el ajuste de la spec y este archivo van en `nuevo/banco-nacion`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
+**Ramas:** el tramo 8 va en `nuevo/glorieta`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
 
 **Ubicaciones decididas por la persona responsable (2026-12-23):** Banco, OpenStreetMap 821951845; museos, 823661331 y 187760864; glorieta, en el centro de la plaza, con la posición calculada sobre los senderos de OpenStreetMap (way 823661326 y vecinos). El detalle está en la spec ("Ubicación de los edificios de los tramos 7 a 9").
 
-**Capturas:** los tramos 2 a 10 y el 15 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 7 están aprobadas.
+**Capturas:** los tramos 2 a 10 y el 15 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 8 están aprobadas.
 
 **Tramo 2, decisiones de la persona responsable:** el 2026-12-22 no aprobó cerrarlo sin código, y se rehízo con el alcance nuevo. El 2026-12-23 aprobó las capturas y confirmó que la construcción de 40 m² en la esquina de la cancha noroeste existe: se queda. **Corregido el mismo día, con las capturas del tramo 3: no existe y se quita.**
 
@@ -38,13 +38,209 @@
 
 **Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración. El 15 (catedral) se hace entre el 9 y el 10: lleva ese número para no renumerar los demás.
 
-**Vuelta de checks:** 2 (tramo 7, ok). Las del tramo 5 están en su sección; la búsqueda de claves se repite antes del commit.
+**Vuelta de checks:** 3 (tramo 8, ok). Las del tramo 7 están en su sección; la búsqueda de claves se repite antes del commit.
 
-**Vuelta de revisión:** 2 (tramo 7, aprobado). El tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 3 (tramo 8, aprobado). El tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Tramo 8 de la etapa 1: glorieta de la Plaza Independencia (2026-12-24, rama `nuevo/glorieta`)
+Forma propia en `bake/models.py`. Reemplaza el bloque de OpenStreetMap 823661320 ("La Glorieta"). No se toca el motor y no hay dependencias, variables ni fuentes nuevas.
+
+**Posición, como dice la spec:** el círculo se calcula sobre los senderos (way 823661326): 24 de sus 30 puntos caen en un círculo de 9,88 m de radio (desvío máximo 4 cm). Su centro queda a 0,48 m del centroide de la plaza (way 823661319). Los otros 6 puntos son una panza hacia el este.
+
+**Contorno en OpenStreetMap: corregido en la spec el 2026-12-24.** La spec decía que no existía, y sí: es el way 823661320, con nombre, cinco lados y unos 90 m². Su centro está a unos 4,5 m del de los senderos y sobresale del círculo. De él se usan el nombre y la superficie, como referencia del tamaño.
+
+**Decidido por la persona responsable (2026-12-24)**
+- La glorieta va en el centro de los senderos, no sobre ese contorno.
+- La escalera mira hacia el lado de Rivadavia: es conocimiento local, ya no un supuesto.
+- Aprobadas la regla que quita 5 árboles (los que caen encima y los que la tapan de frente), la forma, los valores estimados y las capturas (escenario 32).
+
+**Origen de `frontBearing`:** es el punto 1 de la revisión de la vuelta 1. `estimated` sigue en `true`, porque el ángulo exacto es estimado. Los textos de `registry/map.json` y "About" no se tocan en esta vuelta.
+
+**Qué se ve:** plataforma gris octogonal de 1 m con escalera de cuatro escalones y dos pilares; ocho postes crema; viga; baranda simple; techo rojo ancho (alero 5 m); frontón claro sobre la entrada; cuerpo octogonal angosto; aguja roja en dos quiebres hasta 10 m y mástil hasta 12 m.
+
+**Estimado y no dicho en la spec** (en `models.json`):
+- Planta octogonal. Radios: plataforma 5,65 m (90 m², como el contorno de OpenStreetMap), postes 5 m, techo 5,5 m. Proporciones leídas a ojo de la foto.
+- La escalera mira a 64 grados (este-noreste), perpendicular a un lado de la plaza y en línea con un sendero. Ningún dato abierto lo dice: el lado lo confirmó la persona responsable. En `models.json` figura como `"origin": "local knowledge"`, estimado.
+- El mástil llega a 12 m, sobre la aguja de 10 m.
+- Postes de 0,3 m, más gruesos que los reales, para que no desaparezcan de lejos.
+
+**Árboles:** se quitan 5 de los 455 del tile: ninguna copa queda sobre la glorieta ni sobre una franja despejada de 45 m delante de la escalera (`openFront`), que era necesaria porque un árbol en el eje la tapaba de frente. La regla está en `bake/models.py` y tiene test. Algunos pueden venir de la fuente de copas y no ser estimados.
+
+**Ficha:** dice "La Glorieta" y 10 m. A lo lejos (tiles `l`) el motor ya no guardaba este edificio y sigue igual.
+
+**Tests** (`reconocible.test.ts`): escenarios 26, 27 y 28 con datos inventados y sobre el mapa generado. La rama se sumó a la del escenario 20 y `glorieta` a la lista de modelos del escenario 28.
+
+**Verificación:** typecheck ok; trelew 169 pasan y 1 saltado; seattle 54 (2 saltados) y boston 64 (4 saltados), con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Mapa:** la carpeta generada pasa de 7.853.329 a 7.855.667 bytes. Salón San David, Capilla, Municipalidad y Banco salen idénticos, triángulo por triángulo, en `b` y `m`. Cambian `b`, `m` y `t` `0_-1`; los `l` cambian entre corridas (ver "Pendientes").
+
+**Archivos (8):** `bake.sh` (solo el comentario de cabecera), `bake/models.py`, `bake/models.json`, `registry/map.json`, `city.json`, `tests/reconocible.test.ts` (todos en `cities/trelew/`), la spec y `ESTADO.md`.
+
+### Capturas (escenario 32): aprobadas el 2026-12-24
+Fuera del repo: antes y después, de frente como la foto, de cerca, por debajo del techo, media distancia, lejos, planta, tarde, noche y, del después, al tocarla.
+
+### Revisiones manuales pendientes
+- Parecido con la foto (escenario 26), incluido el tono crema, que en sombra se ve apagado.
+- De noche el techo se ve borravino oscuro (ya conocido).
+- En un equipo con tarjeta gráfica: que postes, baranda y mástil no parpadeen (se miró solo con dibujo por software).
+- "About" en 375, 768 y 1280 px, con texto al 200 % y solo con teclado: no se miró.
+- La ficha dice "Footprint: OpenStreetMap and Overture", texto general que en la glorieta no es exacto (lo aclara "About").
+- Con tarjeta gráfica: si sigue la mancha oscura del faldón rojo junto al frontón (UI; puede ser la sombra del dibujo por software).
+- Tocar la glorieta en el techo, entre los postes, en la plataforma, en la escalera y en la aguja, en 375, 768 y 1280 px: nombre, altura y que la ficha se lea entera y se cierre. Girar alrededor y alejarse; consola sin errores (UX; no se abrió el navegador).
+- Bloqueantes descartados: ninguno.
+
+### Propuesta de commit
+```
+Nuevo: glorieta de la Plaza Independencia con forma propia
+
+Por qué: era un bloque liso de ventanas; es uno de los lugares que más se reconocen de Trelew.
+Zonas: cities/trelew/ (modelo, valores, registro, "About" y tests), la spec (corrige que la glorieta sí tiene contorno en OpenStreetMap) y ESTADO.md. No se toca el motor. Se quitan 5 árboles que la atravesaban o tapaban su frente. De paso, frontones, bordes y escaleras comparten código con los otros modelos.
+Cómo se probó: typecheck, tests y build de trelew, seattle y boston; mapa generado y visto en local; los otros cuatro modelos salen idénticos.
+```
+
+## Correcciones del tramo 8 de la etapa 1, vuelta 3 (2026-12-24)
+Los tres puntos de la vuelta 2 están hechos. Es orden interno: no cambia nada visible.
+
+1. El bucle de balaustres queda en `range(1, count + 1)`, sin el `if`.
+2. La capilla y la municipalidad arman su cara una sola vez y la usan en los dos lugares.
+3. El contorno inventado de la prueba de la glorieta tiene un solo nombre, `footprint`.
+
+No hay tests nuevos: ninguno de los tres cambia el comportamiento.
+
+**Comparación contra los tiles de antes:** `b`, `m`, `t`, `g` y `f` salen iguales byte a byte; con eso, los balaustres son los mismos. 5 de los 13 `l` cambian en el archivo, sin cambiar de tamaño, y `shore.bin.gz` y la versión en `meta.json` cambian como en cada bake (ver "Pendientes"). No hay capturas nuevas.
+
+**Archivos:** `bake/models.py` y `tests/reconocible.test.ts` (en `cities/trelew/`) y `ESTADO.md`.
+
+**Verificación:** typecheck ok; trelew 170 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+## Revisión del tramo 8 de la etapa 1, vuelta 3 (2026-12-24)
+Decisión: **aprobado**. La persona responsable autorizó commit, push y PR el 2026-12-25. Sin bloqueantes ni sugerencias. Código aprobó en esta vuelta, con lo de la vuelta 2 resuelto; Seguridad, UX y UI valen de la vuelta 1, porque no cambió nada visible, ni textos ni descargas. Ningún bloqueante descartado en las tres vueltas.
+
+**Ruta:** `PR`, 8 archivos. Nada de la lista de riesgo que la spec no marque; sin cambios en el motor.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 8). `revisiones/` no entra: agregar los 8 archivos por nombre.
+
+**Revisiones manuales pendientes:** las de la sección del tramo 8. Van también en la descripción del PR.
+
+**Pendientes:** se corrige el de `facade.along`, que ya se probó. No se anota la línea repetida en `_prism` que cita Código fuera del tramo: aparece una sola vez en `models.py`.
+
+## Checks del tramo 8 de la etapa 1, vuelta 3 (2026-12-24)
+Resultado: **ok**. Fallos: 0. Avisos: 3.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 170 pasan y 1 saltado, el del escenario 29, como en las vueltas anteriores.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo, subcomando `auto`), sobre una copia de los 8 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que sí se detectó. Búsqueda de `password`, `pass`, `secret`, `token`, `api key` y `clave` en las líneas agregadas: ningún valor escrito a mano. Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno.
+- Cobertura: escenarios 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 8 archivos están en la lista de commit del tramo 8 de la spec. En `city.json` cambia solo `text.more`, y en `bake.sh`, solo el comentario de cabecera.
+- Propuesta de commit: `Nuevo: glorieta de la Plaza Independencia con forma propia`, 58 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main` (la spec lo llama nuevo). Contra `main`: 4 líneas quitadas y 244 agregadas. Las quitadas son la lista de ramas del escenario 20, la lista de modelos del escenario 28, la comparación de las claves de `specs` y el bucle de origen de `values`. Las tres primeras vuelven a aparecer con `glorieta`, y el bucle de origen, con la misma comprobación en otra línea. Lo decide el revisor de Código.
+- Pruebas nuevas con `skipIf`: 7. Ninguna saltó en esta corrida. Lo decide el revisor de Código.
+- `revisiones/` sigue sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+
+## Revisión del tramo 8 de la etapa 1, vuelta 2 (2026-12-24)
+Decisión: **vuelve al Builder**. Un bloqueante, de Código y comprobado. Lo pedido en la vuelta 1 está resuelto. Seguridad, UX y UI valen de la vuelta 1. Ninguno descartado.
+
+**A corregir** (`models.py` está en `cities/trelew/bake/`; el test, en `cities/trelew/tests/`)
+1. **Bloqueante** (Código). `models.py:816-818`: en el lado de la entrada, el bucle de balaustres da una vuelta de más, `+ (1 if k == 0 else 0)`, que cae en `s = a1` y que `if a0 < s < a1` descarta: no hace nada. Dejar `range(1, count + 1)`, sin el `if`. Cuidado: si por redondeo `s` quedara apenas por debajo de `a1`, hoy habría un balaustre de más, en el poste de la entrada o en el de la esquina. Por eso se comparan los tiles.
+2. Sugerencia (Código). `models.py:525` y `:564`: la capilla y la municipalidad vuelven a llamar a `_front` con los puntos de `:520` y `:546`. Guardar la cara una vez y usarla en los dos lados.
+3. Sugerencia (Código). `reconocible.test.ts:1645` y `:1758`: `block`, `block_outline` y `block_` son el mismo contorno. Dejar un solo nombre, distinto de `block`, que en los otros datos de prueba es una función.
+
+**No cambia nada visible:** la forma, las capturas y los valores están aprobados. Comparar los tiles antes y después: `b`, `m` y `t` tienen que salir iguales. Si cambian, parar y avisar, sin regenerar capturas ni ajustar nada por cuenta propia. No tocar nada fuera de estos tres puntos.
+
+**Revisores de la vuelta 3:** Código. Seguridad, UX y UI no vuelven a correr, mientras no cambien descargas, textos ni nada visible.
+
+**Ruta:** `PR`, 8 archivos. Nada de la lista de riesgo que la spec no marque; sin cambios en el motor.
+
+**Propuesta de commit:** ajustada, para decir que los modelos comparten código.
+
+## Correcciones del tramo 8 de la etapa 1, vuelta 2 (2026-12-24)
+Los siete puntos de la vuelta 1 están hechos. Es orden interno: no cambia nada visible.
+
+1. `frontBearing` pasa a `local knowledge`, y el test de origen ahora lo comprueba.
+2. `_slopes` hace los dos faldones de un frontón (banco y glorieta; el tercero del banco se suma aparte) y `_verge`, el borde blanco (capilla, banco y glorieta), con alto, salida y estilo a elección. La glorieta usa `_level` para el alto.
+3. `_stairs` hace las escaleras de la municipalidad y de la glorieta.
+4. Quitado `red` de `bandstand()`.
+5. Test nuevo sobre el mapa generado: la escalera mira hacia Rivadavia (65 grados desde el centro, contra 64 de la escalera; margen de 10).
+6. `openFront` sale de `values`: es una regla para despejar árboles.
+7. El test espera cada mensaje del círculo por separado y suma el caso de senderos que no dibujan un círculo.
+
+Se vio que fallan: la escalera a 244 grados, el origen `assumption` y el mensaje de "no dibujan un círculo" cambiado.
+
+**Un detalle para el revisor de Código:** `_slopes` recibe la dirección del frontón. El banco la sigue calculando como `at(1, 0) - at(0, 0)`: difiere de `facade.along` solo por redondeo, pero con `facade.along` salían 3 triángulos más en `b` y `m` `0_-1`.
+
+**Comparación contra los tiles de antes:** `b`, `m`, `t`, `g` y `f` salen iguales byte a byte. Algunos `l` cambian en el archivo con los mismos triángulos, y `shore.bin.gz` y la versión en `meta.json` cambian como en cada bake (ver "Pendientes"). Las piezas de los cinco modelos, con datos reales, salen iguales. Las capturas aprobadas siguen valiendo: no hay nuevas.
+
+**Archivos:** `bake/models.py`, `bake/models.json` y `tests/reconocible.test.ts` (en `cities/trelew/`) y `ESTADO.md`.
+
+**Verificación:** typecheck ok; trelew 170 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+## Checks del tramo 8 de la etapa 1, vuelta 2 (2026-12-24)
+Resultado: **ok**. Fallos: 0. Avisos: 3.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 170 pasan y 1 saltado, el del escenario 29, como en las vueltas anteriores.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo), sobre una copia de los 8 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que sí se detectó. Búsqueda de `password`, `pass`, `secret`, `token`, `api key` y `clave` en las líneas agregadas: ningún valor escrito a mano (solo texto de `ESTADO.md` y la palabra `pass` del código). Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno ni descargas nuevas: la única URL agregada es la de la licencia de Google Open Buildings, que ya estaba en los créditos.
+- Cobertura: escenarios 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 8 archivos están en la lista de commit del tramo 8 de la spec.
+- Propuesta de commit: `Nuevo: glorieta de la Plaza Independencia con forma propia`, 58 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 4 líneas quitadas y 245 agregadas contra `main`. Se quitan la lista de ramas del escenario 20 y la lista de modelos del escenario 28 (ahora suman `glorieta`), la línea que compara las claves de `specs` y el bucle que comprueba `estimated` y origen de `values` en el escenario 28. La spec prevé cambios en los escenarios 20, 26, 27 y 28. Lo decide el revisor de Código, que debe confirmar que el escenario 28 sigue comprobando el origen de los valores.
+- Pruebas nuevas con `skipIf`: seis con `it.skipIf` y un bloque con `describe.skipIf`, todas con `!existsSync(PY)` o `!baked`. En esta corrida ninguna saltó. Lo decide el revisor de Código.
+- `revisiones/` sigue sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+
+## Checks del tramo 8 de la etapa 1, vuelta 1 (2026-12-24)
+Resultado: **ok**. Fallos: 0. Avisos: 3.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 169 pasan y 1 saltado, el del escenario 29, como en el tramo 7.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo), sobre una copia de los 8 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética, que sí se detectó. Búsqueda de `password`, `pass`, `secret`, `token`, `api key` y `clave` en las líneas agregadas: solo aparecen en código (`pass` como palabra del bake, `key` en bucles) y en el texto de `ESTADO.md`; ningún valor escrito a mano. Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno ni descargas nuevas.
+- Cobertura: escenarios 20, 26, 27 y 28 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante; las capturas están aprobadas.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 8 archivos están en la lista de commit del tramo 8 de la spec. `cities/trelew/bake.sh` entra por el comentario de cabecera, como dice el tramo.
+- Propuesta de commit: `Nuevo: glorieta de la Plaza Independencia con forma propia`, 58 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts`, con 2 líneas quitadas (la lista de modelos del escenario 28 y la lista de ramas del escenario 20, que ahora suman `glorieta`) y 231 agregadas contra `main`. Lo prevé la spec para esos escenarios. Lo decide el revisor de Código.
+- Pruebas nuevas con `skipIf`: 7. Seis saltan si falta el Python del bake y una si falta el mapa generado. En esta corrida ninguna saltó. Lo decide el revisor de Código.
+- `revisiones/` sigue sin seguimiento en la raíz y no figura en `.gitignore`. No entra en el commit, pero un `git add .` lo sumaría.
+
+## Revisión del tramo 8 de la etapa 1, vuelta 1 (2026-12-24)
+Decisión: **vuelve al Builder**. Cuatro bloqueantes, todos de Código y comprobados. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir** (`models.py` y `models.json` están en `cities/trelew/bake/`; el test, en `cities/trelew/tests/`)
+1. **Bloqueante** (Código). `models.json:95`: `frontBearing` dice `"origin": "assumption"`; la spec lo da como conocimiento local y solo admite `photo` o `local knowledge`. Pasarlo a `local knowledge`. El test de origen (`reconocible.test.ts:1291`) mira solo `values` y el de `:1804`, solo `estimated`: que alguno compruebe también este origen.
+2. **Bloqueante** (Código). `models.py:819-832`: el frontón repite los dos faldones de `_bank` (`:652-653`) y el borde blanco, que está también en `_bank` (`:685-686`) y en la capilla (`:506-507`). Además, `height` (`:827`) rehace `_level(planes)` con los planos de `:822`. Dejar una sola versión del frontón y del borde, y usar `_level`. Cuidado: cambian de un modelo a otro el alto del borde, cuánto sale, el estilo y el tercer faldón del banco; tienen que poder elegirse.
+3. **Bloqueante** (Código). `models.py:777-779`: la escalera es el mismo bucle que el de `_hall` (`:548-549`), con otra cantidad de escalones. Dejar una sola versión. Cuidado: la de `_hall` empieza en `start` y la de la glorieta, en 0.
+4. **Bloqueante** (Código). `reconocible.test.ts:1655-1656`: `bandstand()` devuelve y tipa `red`, y ningún test lo lee. Quitarlo, o usarlo en lugar del `10` escrito a mano.
+5. Sugerencia (Código). Lado de Rivadavia: los tests toman el rumbo de `models.json` como referencia (`reconocible.test.ts:1646` y `:1841`) y pasan con la escalera hacia cualquier lado. Comprobarlo contra la calle en el mapa generado o, si no se puede, fijar el valor 64. Ver que falla con otro rumbo.
+6. Sugerencia (Código y UX). `models.json:113`: `openFront` figura con `origin: "photo"` y es una regla para despejar árboles, no algo leído de la foto. Sacarlo de `values`, sin ese origen, y ajustar quién lo lee (`models.py:356` y `reconocible.test.ts:1841`).
+7. Sugerencia (Código). `reconocible.test.ts:1681`: `/circle/` coincide con dos mensajes, y el de "the paths do not draw a circle" queda sin probar. Precisar la expresión y sumar ese caso.
+
+**No cambia nada visible:** la forma, las capturas y los valores estimados están aprobados. Comparar los tiles antes y después: los cinco modelos tienen que salir iguales en `b` y `m`, y los árboles, en `t`. Si unir algo cambia uno, parar y avisar. Tampoco se tocan los textos de `city.json` ni de `registry/map.json`.
+
+**Revisores de la vuelta 2:** Código. Seguridad, UX y UI no vuelven a correr: vale su aprobación de la vuelta 1, mientras no cambien descargas, textos ni nada visible.
+
+**Ruta:** `PR`, 8 archivos. Nada de la lista de riesgo que la spec no marque; sin cambios en el motor.
+
+**Propuesta de commit:** revisada, vale como está.
 
 ## Tramo 7 de la etapa 1: Banco de la Nación (2026-12-23, rama `nuevo/banco-nacion`)
 Forma propia sobre OpenStreetMap 821951845 ("Banco Nación"), en `bake/models.py`. No se toca el motor y no hay dependencias, variables ni fuentes nuevas.
@@ -1359,10 +1555,10 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Sin tramo asignado, descargas: sumar `--proto '=https'` al `curl` de `cities/trelew/bake.sh`, para que una redirección no baje a HTTP; y en `bake/canopy.py`, reintentar una descarga cortada, que hoy falla por sha256 con un mensaje que pide borrar un archivo que ya no está.
 - Sin tramo asignado (UI, tramo 5): el árbol simulado delante de la capilla tapa parte de la puerta en la vista de frente, y el edificio vecino muestra ventanas moteadas.
 - Sin tramo asignado: repetir el bake cambia los tiles lejanos (`l`) y `shore.bin`, sin cambios en la receta (visto en el tramo 7). Falta ver si es del motor.
-- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos). De paso (UX, tramo 7): explicar "the three parts of the block", usar para el banco el mismo nombre que la ficha y, en `text.buildingRest`, nombrarlo o no dar ejemplos.
+- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos). De paso (UX, tramo 7): explicar "the three parts of the block", usar para el banco el mismo nombre que la ficha y, en `text.buildingRest`, nombrarlo o no dar ejemplos. También (Código y UX, tramo 8): poner la glorieta entre las excepciones de "Each outline comes from OpenStreetMap", decir que el lado de su escalera es conocimiento local y que la frase general de la ficha sobre contorno y altura valga también para los modelos.
 - Sin tramo asignado: el salón muestra alturas distintas en la ficha según dónde se toque (12, 11 y 7 m), y el buscador no lo encuentra por su nombre. Lo de las alturas pasa también en el banco (12 m, y 24 m en la torre).
 - Sin tramo asignado (UI, tramo 7): en la ochava del banco, la ventana redonda y el vidrio sobre la puerta se ven facetados de cerca.
-- La próxima vez que se toque `cities/trelew/bake/models.py` (Código, tramo 7): usar `facade.along` en lugar de `at(1, 0) - at(0, 0)` (`:574` y `:613`). Puede cambiar los últimos decimales: comparar los tiles.
+- `cities/trelew/bake/models.py` (Código, tramo 7): `facade.along` en lugar de `at(1, 0) - at(0, 0)` se probó en el tramo 8 y cambia triángulos del techo del banco, ya aprobado. Queda como está (`:630` y `:672`), salvo que se vuelvan a aprobar capturas del banco.
 - Motor, sin tocar por ahora: la ficha de un edificio solo se abre con clic o toque, no con teclado; y su texto chico (`--faint`), con la frase sobre los modelos simplificados que sumó el tramo 4, tiene contraste 3,2:1 a 3,5:1, pide 4,5:1 (AA).
 - Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Falta ver la causa.
 - Para completar en OpenStreetMap: el edificio de la esquina del Salón San David, que no figura.

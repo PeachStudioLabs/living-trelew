@@ -1285,10 +1285,13 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
 
   it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
-    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco']);
+    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta']);
     expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
-    for (const spec of Object.values(specs) as { values: Record<string, { origin: string; estimated: boolean }> }[])
-      for (const v of Object.values(spec.values)) expect([v.estimated, ['photo', 'local knowledge'].includes(v.origin)]).toEqual([true, true]);
+    type Value = { origin: string; estimated: boolean };
+    // el frente de la glorieta va fuera de "values", pero también es un valor estimado
+    for (const spec of Object.values(specs) as { values: Record<string, Value>; frontBearing?: Value }[])
+      for (const v of [...Object.values(spec.values), ...(spec.frontBearing ? [spec.frontBearing] : [])])
+        expect([v.estimated, ['photo', 'local knowledge'].includes(v.origin)]).toEqual([true, true]);
   });
 });
 
@@ -1628,6 +1631,243 @@ print(json.dumps(out))
   });
 });
 
+// Plaza inventada: senderos en círculo de 10 m con una panza hacia el este, y el bloque corrido 4,5 m como en OpenStreetMap.
+const bandstandFixture = `
+import json, math, os, tempfile, numpy as np, shapely, codec, models, pitches
+specs = models.load()
+spec = specs['glorieta']
+C = np.array((500.0, 600.0))
+turn = lambda t, r: tuple(C + r * np.array((math.cos(math.radians(t)), math.sin(math.radians(t)))))
+loop = [turn(t, 10) for t in range(40, 320, 10)] + [turn(t, 12.5) for t in (-30, -15, 0, 15)]
+paths = shapely.Polygon(loop)
+square = shapely.box(C[0] - 60, C[1] - 60, C[0] + 60, C[1] + 60)
+ways = {spec['pathWay']: paths, spec['plazaWay']: square}
+footprint = shapely.Polygon([tuple(C + np.array(p) + (3, -3)) for p in ((-3, 0), (1, 2), (7, 3), (10, -5), (1, -9))])
+plan = models.plan('glorieta', spec, footprint, ways)
+h = {k: e['value'] for k, e in spec['values'].items()}
+pieces = models.parts(plan, spec, 0)
+B = math.radians(spec['frontBearing']['value'])
+F = np.array((math.sin(B), math.cos(B)))  # hacia donde mira la escalera
+R = np.array((F[1], -F[0]))
+# cada punto como (hacia la derecha, hacia el frente, altura), desde el centro
+local = lambda v: np.column_stack([(v[:, :2] - plan['centre']) @ R, (v[:, :2] - plan['centre']) @ F, v[:, 2]])
+`;
+type Part = { points: [number, number, number][]; tris: [number, number, number][]; style: number; tint: number; far: boolean };
+const bandstand = () => python(`${bandstandFixture}
+out = [{'points': local(v).tolist(), 'tris': t.tolist(), 'style': st, 'tint': tint, 'far': far} for v, t, st, tint, top, vv, far in pieces]
+print(json.dumps({'pieces': out, 'h': h, 'plan': {'off': float(np.linalg.norm(plan['centre'] - C)), 'circle': float(plan['circle'])}}))
+`) as { pieces: Part[]; h: Record<string, any>; plan: { off: number; circle: number } };
+// los triángulos de una pieza, en metros
+const faces = (p: Part) => p.tris.map((t) => t.map((i) => p.points[i]));
+const upward = ([a, b, c]: number[][]) => {
+  const [u, w] = [b, c].map((q) => q.map((v, k) => v - a[k]));
+  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+  return { up: Math.abs(n[2]) / Math.hypot(...n), flatArea: Math.abs(n[2]) / 2, area: Math.hypot(...n) / 2 };
+};
+const reach = (p: Part, k: number) => [Math.min(...p.points.map((q) => q[k])), Math.max(...p.points.map((q) => q[k]))];
+
+describe('Escenario 27: la glorieta se ubica por su nombre y los senderos', () => {
+  it.skipIf(!existsSync(PY))('si falta un sendero o el centro no coincide con la plaza, el bake se detiene y la nombra', () => {
+    const out: string[] = python(`${bandstandFixture}
+def fails(w):
+    try: models.plan('glorieta', spec, footprint, w)
+    except SystemExit as e: return str(e)
+    return ''
+away = shapely.transform(square, lambda c: c + (2, 0))
+print(json.dumps([fails({spec['plazaWay']: square}), fails({spec['pathWay']: paths}), fails({**ways, spec['plazaWay']: away}),
+                  fails({**ways, spec['pathWay']: shapely.transform(paths, lambda c: C + (c - C) * 0.5)}),
+                  fails({**ways, spec['pathWay']: shapely.Polygon([turn(47 * i, 4 + i) for i in range(30)])})]))
+`);
+    for (const why of out) expect(why).toContain('La Glorieta');
+    expect(out[0]).toContain('823661326');
+    expect(out[1]).toContain('823661319');
+    expect(out[2]).toMatch(/2\.\d m/);
+    expect(out[3]).toMatch(/outside the circle of the paths/);
+    expect(out[4]).toMatch(/the paths do not draw a circle/);
+  });
+});
+
+describe('Escenario 26: la glorieta reemplaza a su bloque', () => {
+  it.skipIf(!existsSync(PY))('va en el centro del círculo de los senderos, sin salirse, y llega a 10 m la aguja y 12 m el mástil', () => {
+    const { pieces, plan } = bandstand();
+    expect(plan.off).toBeLessThan(0.1);
+    expect(plan.circle).toBeCloseTo(10, 1);
+    const all = pieces.flatMap((p) => p.points);
+    expect(Math.max(...all.map(([x, y]) => Math.hypot(x, y)))).toBeLessThanOrEqual(plan.circle);
+    expect(Math.max(...all.map((q) => q[2]))).toBeCloseTo(12, 2);
+    expect(Math.max(...pieces.filter((p) => p.tint === 10).flatMap((p) => p.points.map((q) => q[2])))).toBeCloseTo(10, 2);
+  });
+
+  it.skipIf(!existsSync(PY))('tiene plataforma de 1 m, ocho postes con aire entre ellos y una escalera corta al frente', () => {
+    const { pieces, h } = bandstand();
+    // los postes: piezas angostas que van de la plataforma a la viga
+    const posts = pieces.filter((p) => reach(p, 2)[0] === h.floor && reach(p, 2)[1] > 4 && reach(p, 0)[1] - reach(p, 0)[0] < 0.5);
+    expect(posts).toHaveLength(8);
+    for (const p of posts) {
+      expect(reach(p, 0)[1] - reach(p, 0)[0]).toBeGreaterThanOrEqual(0.25); // que no desaparezcan de lejos
+      expect(p.far).toBe(true);
+    }
+    // aire: entre la baranda y la viga solo hay postes
+    const between = pieces.filter((p) => reach(p, 2)[0] < 3 && reach(p, 2)[1] > 3 && !posts.includes(p));
+    expect(between).toEqual([]);
+    const steps = pieces.filter((p) => reach(p, 2)[0] < 0 && reach(p, 2)[1] > 0 && reach(p, 2)[1] < h.floor);
+    expect(steps).toHaveLength(h.steps);
+    for (const step of steps) expect(reach(step, 1)[0]).toBeGreaterThan(h.platformRadius * 0.9);
+    // nada de la baranda tapa la subida
+    const rails = pieces.filter((p) => reach(p, 2)[0] >= h.floor && reach(p, 2)[1] <= h.floor + 1.2);
+    expect(rails.length).toBeGreaterThan(8);
+    expect(rails.filter((p) => reach(p, 1)[0] > 3 && reach(p, 0)[0] < 0.9 && reach(p, 0)[1] > -0.9)).toEqual([]);
+  });
+
+  it.skipIf(!existsSync(PY))('el techo rojo es ancho y de poca pendiente, con frontón claro al frente, cuerpo angosto y aguja', () => {
+    const { pieces, h } = bandstand();
+    const red = pieces.filter((p) => p.tint === 10);
+    // todas sus caras miran lo bastante arriba como para pintarse de rojo (up > 0,32 en el motor)
+    for (const t of red.flatMap(faces).filter((f) => upward(f).area > 0.01)) expect(upward(t).up).toBeGreaterThan(0.36);
+    const main = red.find((p) => Math.abs(reach(p, 2)[0] - h.eave) < 0.01)!;
+    expect(reach(main, 0)[1] - reach(main, 0)[0]).toBeGreaterThan(9.5);
+    // sin caras superpuestas: visto desde arriba, el techo y el del frontón cubren el octógono una sola vez
+    const area = faces(main).reduce((sum, t) => sum + upward(t).flatArea, 0);
+    expect(area).toBeCloseTo(2 * Math.SQRT2 * h.roofRadius ** 2, 0);
+    // el frontón: un triángulo claro, vertical, sobre la entrada
+    const front = pieces.filter((p) => p.tint === 0 && Math.abs(reach(p, 2)[0] - h.eave) < 0.01 && Math.abs(reach(p, 2)[1] - h.gableApex) < 0.01);
+    expect(front.length).toBeGreaterThan(0);
+    for (const p of front) expect(reach(p, 1)[0]).toBeGreaterThan(h.roofRadius * 0.85);
+    const lantern = pieces.find((p) => p.tint === 0 && Math.abs(reach(p, 2)[1] - h.lanternEave) < 0.01)!;
+    expect(reach(lantern, 0)[1]).toBeLessThan(h.roofRadius / 3);
+  });
+
+  it.skipIf(!existsSync(PY))('cada cara del techo queda casi plana en el tile, sin cuñas', () => {
+    const tilts: number[] = python(`${bandstandFixture}
+out = []
+for v, t, st, tint, top, vv, far in pieces:
+    if tint != models.RED: continue
+    q = np.round(v * 16) / 16
+    for tri in t:
+        n, m = (np.cross(a[tri[1]] - a[tri[0]], a[tri[2]] - a[tri[0]]) for a in (v, q))
+        if np.linalg.norm(n) > 0.05: out.append(math.degrees(math.acos(min(1.0, abs(float(n @ m)) / np.linalg.norm(n) / np.linalg.norm(m)))))
+print(json.dumps(out))
+`);
+    expect(tilts.length).toBeGreaterThan(20);
+    expect(Math.max(...tilts)).toBeLessThan(4);
+  });
+
+  it.skipIf(!existsSync(PY))('quita el bloque, pone el modelo con su nombre, despeja los árboles que la tocan y repetir da lo mismo', () => {
+    const out = python(`${bandstandFixture}${tileHelpers}
+import shutil
+os.makedirs(OUT + '/t')
+beside = shapely.box(540, 600, 550, 610)
+record = lambda g, h, name: [*[round((v - 500) * 4) for v in g.bounds], 0, h * 4, name]
+old, neighbour = block(footprint, 7, models.byte(footprint)), block(beside, 6, 200)
+tile(OUT + '/b/0_0.bin', [old, neighbour], 1000, ['', spec['name']], [record(footprint, 7, 1), record(beside, 6, 0)])
+tile(OUT + '/m/0_0.bin', [old, neighbour], 1000, None, None)
+tile(OUT + '/l/0_0.bin', [neighbour], 4000, None, None)
+# árboles: (metros hacia el frente, hacia la derecha, altura)
+trees = [(0, 1, 8), (0, 8, 8.1), (0, -11, 14), (0, -13.5, 8.3), (25, 0, 8.4), (25, -12, 8.5), (-25, 0, 8.6), (60, 0, 9)]
+spots = [C + F * f + R * r for f, r, _ in trees]
+t = np.array([[round((x - 500) * 16), 0, round(-(y - 500) * 16), round(tree[2] * 10)] for (x, y), tree in zip(spots, trees)], 'i2')
+codec.write(OUT + '/t/0_0.bin', {}, {'t': t, 'l': np.array([[1, 2, 3, 4]], 'i2')})
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+for d in (OUT, again): models.build(d, spec, plan, [footprint])
+result = {'old': [], 'neighbour': []}
+for k in 'bm':
+    q = pitches.read_tile(OUT + '/' + k + '/0_0.bin')[1]
+    result['old'].append(int((q['a'][:, 1] == models.byte(footprint)).sum()))
+    result['neighbour'].append(int((q['a'][:, 1] == 200).sum()))
+result['far'] = int((pitches.read_tile(OUT + '/l/0_0.bin')[1]['a'][:, 1] == models.GAZEBO).sum())
+head, s = pitches.read_tile(OUT + '/b/0_0.bin')
+result['records'] = sorted({(head['names'][r[6]], (r[5] - r[4]) / 4) for r in s['info'].reshape(-1, 7).tolist()})
+left = pitches.read_tile(OUT + '/t/0_0.bin')[1]
+result['trees'] = sorted((left['t'][:, 3] / 10).tolist()); result['lamps'] = left['l'].tolist()
+result['same'] = all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bmlt')
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out.old).toEqual([0, 0]);
+    expect(out.neighbour).toEqual([8, 8]);
+    expect(out.far).toBe(0); // tan chica que el motor no la guarda a lo lejos
+    expect(out.records).toEqual([['', 6], ['La Glorieta', 10]]);
+    // quedan el de 13,5 m al costado, el del frente corrido 12 m, el de atrás y el que está más allá de la franja
+    expect(out.trees).toEqual([8.3, 8.5, 8.6, 9]);
+    expect(out.lamps).toEqual([[1, 2, 3, 4]]);
+    expect(out.same).toBe(true);
+  });
+});
+
+describe('Escenario 28: la glorieta también se dice estimada', () => {
+  it('registry/map.json y "About" dicen de dónde sale su posición y que el tamaño y el frente son estimados', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
+    expect(r.coverage).toContain('La Glorieta');
+    expect(r.limitations).toMatch(/Glorieta[^.]*position[^.]*paths[^.]*OpenStreetMap/);
+    expect(r.limitations).toMatch(/size and the direction of its stairs are estimated/);
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(about).toMatch(/Glorieta[^.]*centre of the paths[^.]*size[^.]*estimated/);
+  });
+  it('el frente y el tamaño figuran como estimados', () => {
+    const spec = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).glorieta;
+    expect(spec.frontBearing.estimated).toBe(true);
+    for (const k of ['platformRadius', 'postRadius', 'roofRadius']) expect(spec.values[k].estimated).toBe(true);
+  });
+});
+
+describe.skipIf(!baked)('Tramo 8 en el mapa generado', () => {
+  const G = join(ROOT, '.geo', 'trelew');
+  const facts = () => python(`
+import json, math, numpy as np, shapely, models, pitches
+spec = models.load()['glorieta']
+rows, ways = models.sources(${JSON.stringify(G)})
+named, streets = models.places(${JSON.stringify(G)})
+old = models.locate(spec, rows, named)
+plan = models.plan('glorieta', spec, old, ways)
+c = plan['centre']
+# hacia dónde queda Rivadavia, como rumbo de brújula desde el centro
+dx, dn = np.array(shapely.shortest_line(shapely.Point(c), streets['Rivadavia']).coords[1]) - c
+print(json.dumps({'rivadavia': math.degrees(math.atan2(dx, dn)) % 360, 'bearing': plan['bearing'], 'centre': c.tolist(), 'circle': float(plan['circle']), 'plaza': float(shapely.distance(ways[spec['plazaWay']].centroid, shapely.Point(c))),
+  'old': models.byte(old), 'ring': list(old.exterior.coords), 'paint': models.GAZEBO}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+  const near = (kind: 'b' | 'm', radius: number) => [...vertices(kind)].filter((v) => Math.hypot(v.x - data().centre[0], v.n - data().centre[1]) <= radius);
+
+  it('Escenario 26: a menos de 1 m del centro de la plaza, dentro del círculo, con 12 m hasta el mástil y sin el bloque', () => {
+    const g = data();
+    expect(g.plaza).toBeLessThan(1);
+    const mine = near('b', 30).filter((v) => v.byte === g.paint);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(Math.max(...mine.map((v) => Math.hypot(v.x - g.centre[0], v.n - g.centre[1])))).toBeLessThanOrEqual(g.circle);
+    const zs = mine.map((v) => v.z);
+    expect(Math.abs(Math.max(...zs) - Math.min(...zs) - 4 - 12)).toBeLessThanOrEqual(0.5);
+    for (const k of ['b', 'm'] as const) expect(near(k, 30).filter((v) => v.byte === g.old), k).toEqual([]);
+    expect(mapRecords().filter((r) => r.name === 'La Glorieta')).toHaveLength(1);
+  });
+
+  it('Escenario 26: la escalera mira hacia el lado de Rivadavia', () => {
+    const g = data();
+    expect(Math.abs(((g.bearing - g.rivadavia + 540) % 360) - 180)).toBeLessThan(10);
+  });
+
+  it('Escenario 26: ningún árbol la atraviesa ni la tapa del todo: ninguna copa llega sobre ella ni sobre la franja del frente', () => {
+    const [x, n] = data().centre;
+    const spec = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).glorieta;
+    const bearing = (spec.frontBearing.value * Math.PI) / 180, open: number = spec.openFront;
+    // distancia a la franja: desde el centro hacia donde mira la escalera
+    const away = (dx: number, dn: number) => {
+      const s = Math.max(0, Math.min(open, dx * Math.sin(bearing) + dn * Math.cos(bearing)));
+      return Math.hypot(dx - s * Math.sin(bearing), dn - s * Math.cos(bearing));
+    };
+    const close = [...each('t')].flatMap(({ tile, x: tx, y: ty }) => {
+      const out: [number, number][] = [];
+      for (let i = 0; tile.t && i < tile.t.length; i += 4) {
+        const d = away(tile.t[i] / 16 + tx * 1000 + 500 - x, -tile.t[i + 2] / 16 + ty * 1000 + 500 - n);
+        if (d < 40) out.push([d, tile.t[i + 3] / 10]);
+      }
+      return out;
+    });
+    expect(close.length).toBeGreaterThan(10);
+    expect(close.filter(([d, h]) => d - Math.min(0.5 * h, 6.4) < 5.6)).toEqual([]);
+  });
+});
+
 // para mirar el diff (escenarios 20 y 29); sin .git no hay rama y esos tests se saltan
 const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 const branch = existsSync(join(ROOT, '.git')) ? git('branch', '--show-current').trim() : '';
@@ -1638,7 +1878,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 

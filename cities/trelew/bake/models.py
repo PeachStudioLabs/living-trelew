@@ -1,5 +1,5 @@
-"""Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad and the Banco Nación with shapes
-of their own.
+"""Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad, the Banco Nación and the Glorieta
+with shapes of their own.
 
 Run by cities/trelew/bake.sh after world.sh: rewrites the building tiles (b, m and l), in the engine's own tile format.
 What it replaces and every estimated value are in models.json. Points are local metres (x east, n north, z up)."""
@@ -20,6 +20,7 @@ PAINT = 102  # Salón San David: ladrillo rojizo y techo gris claro
 CHAPEL = 101  # la capilla: el mismo ladrillo, sin la luz de vidriera que el motor enciende de noche en algunos
 CREAM = 29  # la municipalidad: el crema más cálido de la piedra (bytes bajo 64), también sin esa luz
 BANK = 75  # el banco: blanco a media luz, y gris claro en el techo del fondo
+GAZEBO = 8  # la glorieta: el crema amarillento de la madera
 # alto de piso y de ventana de cada material, del sombreado del motor (web/src/engine/buildings.ts)
 FLOORS = {WALL: (2.9, 0.42), BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
 FAR = 4 * TILE
@@ -73,11 +74,13 @@ def locate(spec, rows, named):
     return _matcher(spec, rows)(found[0], 'its outline')
 
 def sources(geo_dir):
-    """The Overture buildings the map draws, as {id: (source, outline)}, and the OpenStreetMap ways of models.json."""
-    spec = load()['salon']
+    """The Overture buildings the map draws, as {id: (source, outline)}, and the OpenStreetMap ways of models.json,
+    as {id: polygon}."""
+    specs = load()
+    spec, gazebo = specs['salon'], specs['glorieta']
     rows = duckdb.connect().execute(f"select id, ds, wkb from '{geo_dir}/overture/building.parquet'").fetchall()
     shapes = fixes._shapes([r[2] for r in rows])
-    wanted, ways = {spec['backWay'], spec['towerWay']}, {}
+    wanted, ways = {spec['backWay'], spec['towerWay'], gazebo['pathWay'], gazebo['plazaWay']}, {}
 
     class Ways(osmium.SimpleHandler):
         def way(self, w):
@@ -248,9 +251,10 @@ def _prism(back, front, hubs=()):
     if np.einsum('ij,ij->i', a[:, 0], np.cross(a[:, 1], a[:, 2])).sum() < 0: t = t[:, ::-1]
     return v, t
 
-def plan(kind, spec, block, streets):
-    """Where the front of a model found by name goes, and the outline it is built on."""
-    return {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan}[kind](spec, block, streets)
+def plan(kind, spec, block, around):
+    """Where the front of a model found by name goes, and the outline it is built on. around: what the model is placed by,
+    its streets by name or, for the Glorieta, the ways of its square by identifier."""
+    return {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan, 'glorieta': _bandstand_plan}[kind](spec, block, around)
 
 def _street(spec, streets, name):
     if name not in streets: _stop(spec, f'the street {name} is not in the OpenStreetMap extract')
@@ -315,6 +319,41 @@ def _bank_plan(spec, block, streets):
     return {'kind': 'banco', 'whole': block, 'face': (a, b), 'front': (a + b) / 2, 'start': start, 'eu': eu, 'ev': ev,
             'length': length, 'roofs': [main, wing], 'main': corner_body, 'small': small, 'rear': rear,
             'mayo': (corner, start), 'fontana': side}
+
+def _circle(points, tolerance=0.25):
+    """Centre, radius and number of points of the circle most of them lie on: the farthest one is left out until all are
+    within tolerance metres."""
+    while True:
+        a = np.column_stack([2 * points, np.ones(len(points))])
+        cx, cn, k = np.linalg.lstsq(a, (points ** 2).sum(axis=1), rcond=None)[0]
+        centre, radius = np.array((cx, cn)), math.sqrt(k + cx * cx + cn * cn)
+        off = np.abs(np.linalg.norm(points - centre, axis=1) - radius)
+        if off.max() <= tolerance or len(points) <= 8: return centre, radius, len(points)
+        points = np.delete(points, off.argmax(), axis=0)
+
+def _octagon(centre, radius, bearing):
+    """A regular octagon with one side facing the compass bearing. Its first side is that one."""
+    first = 90 - bearing - 22.5
+    return shapely.Polygon([centre + radius * np.array((math.cos(t), math.sin(t))) for t in np.radians(first + 45 * np.arange(8))])
+
+def _bandstand_plan(spec, block, ways):
+    """The Glorieta goes in the middle of the circle that the paths of the square draw, not where OpenStreetMap has its
+    block, which is some metres off. Its front is the side of the stairs."""
+    for key in ('pathWay', 'plazaWay'):
+        if spec[key] not in ways: _stop(spec, f'the way {spec[key]} is not in the OpenStreetMap extract')
+    path = np.asarray(ways[spec['pathWay']].exterior.coords)[:-1]
+    centre, radius, used = _circle(path)
+    if used < len(path) / 2: _stop(spec, 'the paths do not draw a circle')
+    off = float(np.linalg.norm(centre - np.asarray(ways[spec['plazaWay']].centroid.coords[0])))
+    if off > 1: _stop(spec, f'the centre of the paths is {off:.1f} m from the middle of the square')
+    h = {key: e['value'] for key, e in spec['values'].items()}
+    bearing = spec['frontBearing']['value']
+    reach = max(h['platformRadius'], h['roofRadius'], h['platformRadius'] * math.cos(math.pi / 8) + h['stairs'][1])
+    if reach > radius: _stop(spec, f'it reaches {reach:.1f} m, outside the circle of the paths ({radius:.1f} m)')
+    return {'kind': 'glorieta', 'whole': _octagon(centre, h['platformRadius'], bearing), 'front': centre, 'centre': centre,
+            'bearing': bearing, 'circle': radius,
+            # sin copas sobre ella ni sobre la franja de delante de la escalera
+            'clear': (max(h['platformRadius'], h['roofRadius']), spec['openFront'])}
 
 def _smooth(style, tint, top):
     """A v that the engine leaves without windows (above top) and without the shade it draws under a sill, which does
@@ -402,8 +441,29 @@ def parts(shape, spec, base):
     h = {k: e['value'] for k, e in spec['values'].items()}
     # el salón queda como se aprobó
     pieces = _Pieces(base, shape['kind'] != 'salon')
-    {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank}[shape['kind']](pieces, shape, h)
+    {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank, 'glorieta': _bandstand}[shape['kind']](pieces, shape, h)
     return pieces.found
+
+def _slopes(facade, base, along, s, w, eave, apex):
+    """The two slopes of a gable w metres wide, centred s metres along the face, whose direction is along."""
+    rise = (apex - eave) / (w / 2)
+    return [_plane(facade.at(s - w / 2, 0), base + eave, along, rise),
+            _plane(facade.at(s + w / 2, 0), base + eave, -along, rise)]
+
+def _verge(pieces, facade, ends, peak, eave, apex, below, above, proud, style):
+    """The white edge of a gable: a band along each slope, from its end up to the peak, reaching proud metres out of
+    the face, from below metres under the line of the roof to above metres over it."""
+    for end in ends:
+        profile = [(end, eave - below), (peak, apex - below), (peak, apex + above), (end, eave + above)]
+        pieces.add(_prism([(*facade.at(s, -0.05), pieces.base + z) for s, z in profile],
+                          [(*facade.at(s, proud), pieces.base + z) for s, z in profile]), style, apex, WHITE, far=False)
+
+def _stairs(pieces, facade, mid, width, start, end, floor, steps):
+    """Steps down from a floor, from start to end metres out of the face."""
+    tread = (end - start) / steps
+    for k in range(steps):
+        pieces.slab(facade.strip(mid - width / 2, mid + width / 2, start + k * tread, start + (k + 1) * tread),
+                    -4, floor * (steps - k) / (steps + 1), PLAIN, far=False)
 
 def _salon(pieces, shape, h):
     base, low, add, flat = pieces.base, pieces.low, pieces.add, pieces.flat
@@ -457,16 +517,13 @@ def _salon(pieces, shape, h):
 def _chapel(pieces, shape, h):
     base, add = pieces.base, pieces.add
     a, b = shape['face']
-    at, _, along, _, length = _front(a, b)
+    face = _front(a, b)
+    at, _, along, _, length = face
     mid = length / 2
     pitch = (h['ridge'] - h['eave']) / mid
     roof = [_plane(a, base + h['eave'], along, pitch), _plane(b, base + h['eave'], -along, pitch)]
     pieces.shell(shape['whole'], roof, BRICK, GREY, h['eave'], h['ridge'], lambda n: np.zeros(len(n), bool))
-    # borde blanco del hastial: una franja a lo largo de cada faldón
-    for start, end in ((0, mid), (length, mid)):
-        profile = [(start, h['eave'] - h['trim']), (end, h['ridge'] - h['trim']), (end, h['ridge'] + 0.05), (start, h['eave'] + 0.05)]
-        add(_prism([(*at(s, -0.05), base + z) for s, z in profile], [(*at(s, 0.15), base + z) for s, z in profile]),
-            PLAIN, h['ridge'], WHITE, far=False)
+    _verge(pieces, face, (0, length), mid, h['eave'], h['ridge'], h['trim'], 0.05, 0.15, PLAIN)
     pieces.opening(at, mid, *h['door'], pointed=True, door=True)
     for side in (-1, 1):
         pieces.opening(at, mid + side * h['windowOffset'], *h['window'], pointed=True)
@@ -487,7 +544,8 @@ def _offset(ring, distance):
 
 def _hall(pieces, shape, h):
     base, add, slab = pieces.base, pieces.add, pieces.slab
-    at, strip, _, out, length = _front(*shape['face'])
+    face = _front(*shape['face'])
+    at, strip, _, out, length = face
     mid, floor, cornice = length / 2, h['floor'], h['cornice']
     pieces.shell(shape['whole'], pieces.flat(cornice), STONE, STONE, cornice, cornice, lambda n: n @ out < 0.95)
 
@@ -505,9 +563,7 @@ def _hall(pieces, shape, h):
     bottom, top, depth = h['gallery']
     slab(within(strip(-length, 2 * length, -0.1, depth + 0.1)), -4, floor, STONE, far=False)
     width, start, end = h['stairs']
-    tread = (end - start) / 3
-    for k in range(3):
-        slab(strip(mid - width / 2, mid + width / 2, start + k * tread, start + (k + 1) * tread), -4, floor * (3 - k) / 4, PLAIN, far=False)
+    _stairs(pieces, face, mid, width, start, end, floor, 3)
     # los laterales inclinados de la escalinata
     for s0 in (mid - width / 2 - 0.2, mid + width / 2):
         profile = [(start - 0.05, -4), (end + 0.05, -4), (end + 0.05, floor / 4 + 0.15), (start - 0.05, floor + 0.35)]
@@ -608,13 +664,13 @@ def _bank(pieces, shape, h):
     gables = [(face, face.length / 2 + entrance[0], entrance[1], entrance[2])]
     gables += [(mayo, *g) for g in h['mayoGables']] + [(fontana, *g) for g in h['fontanaGables']]
     for facade, s, w, apex in gables:
-        at, out = facade.at, facade.out
-        rise, deep = (apex - eave) / (w / 2), h['gableDepth']
-        along = (at(1, 0) - at(0, 0))
-        planes = [_plane(at(s - w / 2, 0), base + eave, along, rise), _plane(at(s + w / 2, 0), base + eave, -along, rise),
-                  _plane(at(s, -deep), base + eave, out, rise)]  # atrás cierra con un faldón, sin pared colgada
-        domain = shapely.Polygon([at(s - w / 2, 0), at(s + w / 2, 0), at(s + w / 2, -deep), at(s - w / 2, -deep)])
-        roofs.append((domain.intersection(shape['main']), planes))
+        deep = h['gableDepth']
+        # atrás cierra con un faldón, sin pared colgada
+        back = _plane(facade.at(s, -deep), base + eave, facade.out, (apex - eave) / (w / 2))
+        domain = facade.strip(s - w / 2, s + w / 2, 0, -deep)
+        # no es facade.along: difiere por redondeo, y con ese cambian los triángulos del techo que se aprobó
+        along = facade.at(1, 0) - facade.at(0, 0)
+        roofs.append((domain.intersection(shape['main']), [*_slopes(facade, base, along, s, w, eave, apex), back]))
 
     mesh, corners = _cap(roofs)
     add(mesh, GREY, ridge, RED)
@@ -641,11 +697,7 @@ def _bank(pieces, shape, h):
 
     # frontones: borde blanco sobre los dos faldones y una ventana redonda
     for facade, s, w, apex in gables:
-        at = facade.at
-        for end in (s - w / 2, s + w / 2):
-            profile = [(end, eave - 0.3), (s, apex - 0.3), (s, apex + 0.1), (end, eave + 0.1)]
-            add(_prism([(*at(x, -0.05), base + z) for x, z in profile], [(*at(x, 0.3), base + z) for x, z in profile]),
-                WALL, apex, WHITE, far=False)
+        _verge(pieces, facade, (s - w / 2, s + w / 2), s, eave, apex, 0.3, 0.1, 0.3, WALL)
         _disc(pieces, facade, s, eave + 0.4 * (apex - eave), 0.55, 0.15, GLASS)
 
     # entrada: puerta, vidrio en arco encima y dos columnas con su dintel
@@ -723,6 +775,97 @@ def _tower(pieces, shape, h):
         _window(pieces, facade, facade.length / 2, 0.9, clock_top + 1.3, belfry_top - 0.8)
     roof(belfry + 0.7, belfry_top, top, top)
 
+def _bandstand(pieces, shape, h):
+    base, add, slab = pieces.base, pieces.add, pieces.slab
+    centre = shape['centre']
+    octagon = lambda radius: _octagon(centre, radius, shape['bearing'])
+    floor, eave, lantern_base, lantern_eave = h['floor'], h['eave'], h['lanternBase'], h['lanternEave']
+
+    # plataforma, escalera y sus dos pilares
+    slab(octagon(h['platformRadius']), -4, floor, PLAIN)
+    front = _front(*_edges(octagon(h['platformRadius']))[0], centre)
+    middle = front.length / 2
+    width, depth = h['stairs']
+    _stairs(pieces, front, middle, width, 0, depth, floor, h['steps'])
+    for s0 in (middle - width / 2 - 0.35, middle + width / 2):
+        slab(front.strip(s0, s0 + 0.35, 0, 0.45), -4, floor + 0.15, PLAIN, far=False)
+
+    # los postes, en los vértices, y la viga que los une
+    beam = eave - 0.4
+    posts = np.asarray(octagon(h['postRadius']).exterior.coords)[:-1]
+    side = h['postSide'] / 2
+    for p in posts:
+        out = (p - centre) / np.linalg.norm(p - centre)
+        across = np.array((-out[1], out[0]))
+        slab(shapely.Polygon([p + side * (a * out + b * across) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]),
+             floor, beam, WALL)
+    ring = np.asarray(orient(octagon(h['postRadius'] + 0.1)).exterior.coords)[:-1]
+    inner = _offset(ring, -0.2)
+    for k in range(8):
+        j = (k + 1) % 8
+        slab(shapely.Polygon([ring[k], ring[j], inner[j], inner[k]]), beam, eave, WALL, far=False)
+
+    # baranda simple: pasamanos, travesaño y balaustres; al frente deja libre la escalera
+    for k, (p, q) in enumerate(_edges(octagon(h['postRadius']))):
+        rail = _front(p, q, centre)
+        spans = [(side, rail.length - side)]
+        if k == 0:
+            spans = [(side, rail.length / 2 - width / 2), (rail.length / 2 + width / 2, rail.length - side)]
+        for a0, a1 in spans:
+            for z0, z1 in ((floor + 0.2, floor + 0.32), (floor + h['railing'] - 0.14, floor + h['railing'])):
+                slab(rail.strip(a0, a1, -0.06, 0.06), z0, z1, WALL, far=False)
+            count = max(1, round(a1 - a0))
+            for i in range(1, count + 1):
+                s = a0 + (a1 - a0) * i / (count + 1)
+                slab(rail.strip(s - 0.06, s + 0.06, -0.05, 0.05), floor, floor + h['railing'], WALL, far=False)
+            if k == 0:  # los dos postes de la entrada
+                s = a1 if a0 == side else a0
+                slab(rail.strip(s - 0.09, s + 0.09, -0.09, 0.09), floor, floor + h['railing'] + 0.1, WALL, far=False)
+
+    # techo principal, rojo, hasta el pie del cuerpo de arriba, cruzado con el del frontón
+    apothem = math.cos(math.pi / 8)
+    eaves = octagon(h['roofRadius'])
+    slope = (lantern_base - eave) / ((h['roofRadius'] - h['lanternRadius']) * apothem)
+    gable = _front(*_edges(eaves)[0], centre)
+    half, apex = gable.length / 2, h['gableApex']
+    planes = _slopes(gable, base, gable.along, half, gable.length, eave, apex)
+    domain = gable.strip(0, gable.length, -((apex - eave) / slope + 0.5), 0)
+    mesh, _ = _cap([(eaves, [*_hips(eaves, base + eave, slope), *pieces.flat(lantern_base)]), (domain, planes)])
+    add(mesh, WALL, lantern_base, RED)
+    add(_walls([(gable.at(0, 0), gable.at(gable.length, 0))], base + eave, _level(planes), [gable.at(half, 0)]), WALL, apex)
+    _verge(pieces, gable, (0, gable.length), half, eave, apex, 0.12, 0.08, 0.12, PLAIN)
+
+    # cuerpo superior, claro y más angosto, y la aguja en dos quiebres
+    slab(octagon(h['lanternRadius']), lantern_base - 0.1, lantern_eave, WALL)
+    low, waist, waist_z = h['spire']
+    for r0, z0, r1, z1 in ((low, lantern_eave, waist, waist_z), (waist, waist_z, 0, h['spireTop'])):
+        poly = octagon(r0)
+        planes = _hips(poly, base + z0, (z1 - z0) / ((r0 - r1) * apothem))
+        cut = pieces.flat(z1) if r1 else []  # el primer quiebre se corta; el de arriba termina en punta
+        add(_cap([(poly, [*planes, *cut])])[0], WALL, z1, RED)
+    mast = shapely.box(*(centre - 0.07), *(centre + 0.07))
+    slab(mast, h['spireTop'] - 0.2, h['mast'], PLAIN, WHITE, far=False)
+
+def _clear_trees(out, centre, bearing, radius, ahead):
+    """Take out of the tree tiles every tree whose crown reaches within radius metres of the model or of the strip that
+    goes ahead metres from its centre towards its front, so that none goes through it or hides it. The engine draws crowns
+    about half as wide, on each side, as the tree is tall (web/src/engine/trees.ts)."""
+    front = np.array((math.sin(math.radians(bearing)), math.cos(math.radians(bearing))))
+    reach = ahead + radius + 7
+    for tx, ty in {(math.floor((centre[0] + dx) / TILE), math.floor((centre[1] + dn) / TILE))
+                   for dx in (-reach, reach) for dn in (-reach, reach)}:
+        path = f'{out}/t/{tx}_{ty}.bin'
+        if not os.path.exists(path + '.gz'): continue
+        head, secs = pitches.read_tile(path)
+        if 't' not in secs: continue
+        t = secs['t']
+        at = np.column_stack([t[:, 0] / 16 + tx * TILE + TILE / 2, -t[:, 2] / 16 + ty * TILE + TILE / 2]) - centre
+        away = np.linalg.norm(at - np.outer(np.clip(at @ front, 0, ahead), front), axis=1)
+        keep = away - np.minimum(t[:, 3] / 20, 6.4) >= radius
+        if keep.all(): continue
+        secs['t'] = t[keep]
+        codec.write(path, head, secs)
+
 def _slices(poly, start, along, count=4):
     """The outline cut across a direction, so that the boxes that answer to a tap stay close to it."""
     across = np.array((-along[1], along[0]))
@@ -736,6 +879,7 @@ def records(shape, spec, base):
     """The boxes that answer to a tap, several so that they stay close to the outline: (outline, top). Masts do not count
     as height of the building."""
     h = {k: e['value'] for k, e in spec['values'].items()}
+    if shape['kind'] == 'glorieta': return [(shape['whole'], h['spireTop'])]
     if shape['kind'] != 'salon':
         a, b = shape['face']
         inward = np.array((b[1] - a[1], a[0] - b[0])) / np.linalg.norm(b - a)
@@ -764,7 +908,7 @@ def _strip(secs, old, size, tx, ty, margin):
 
 def build(out, spec, shape, old):
     """Replace the old buildings, on every level of detail, with the model."""
-    paint = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK}[shape['kind']]
+    paint = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK, 'glorieta': GAZEBO}[shape['kind']]
     centre = shape['whole'].representative_point()
     tx, ty = math.floor(centre.x / TILE), math.floor(centre.y / TILE)
     for g in old:
@@ -811,6 +955,7 @@ def build(out, spec, shape, old):
             added = [[*box(g), round(base * 4), round((base + top) * 4), len(head['names']) - 1] for g, top in records(shape, spec, base)]
             secs['info'] = np.concatenate([info[keep], np.array(added)]).astype('i2').reshape(-1)
         codec.write(path, head, secs)
+    if 'clear' in shape: _clear_trees(out, shape['centre'], shape['bearing'], *shape['clear'])
 
 def draw(geo_dir, out):
     specs = load()
@@ -822,9 +967,9 @@ def draw(geo_dir, out):
     check(front, spec, obstacles(geo_dir, out, spec, front, rows, ways))
     models = [(spec, front, [*detections, back])]
     # se ubican todos antes de escribir nada
-    for kind in ('capilla', 'municipalidad', 'banco'):
+    for kind in ('capilla', 'municipalidad', 'banco', 'glorieta'):
         block = locate(specs[kind], rows, named)
-        models.append((specs[kind], plan(kind, specs[kind], block, streets), [block]))
+        models.append((specs[kind], plan(kind, specs[kind], block, ways if kind == 'glorieta' else streets), [block]))
     for spec, shape, old in models:
         build(out, spec, shape, old)
     return ', '.join(f'{spec["name"]} ({shape["whole"].area:.0f} m2)' for spec, shape, _ in models)
