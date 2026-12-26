@@ -13,14 +13,14 @@
 | 7 | Banco de la Nación con forma propia | mergeado (PR #9) |
 | 8 | Glorieta de la Plaza Independencia | mergeado (PR #10) |
 | 9 | Museo Municipal de Artes Visuales, Museo Regional, Dirección de Turismo y árboles de su predio | mergeado (PR #11) |
-| 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | en PR |
-| 10 | Techos turquesas (depende del 6) | pendiente |
+| 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | mergeado (PR #12) |
+| 10 | Techos turquesas (depende del 6) | en PR |
 | 11 | Barrios con nombre | pendiente |
 | 12 | Materiales de otros edificios conocidos (faltan fotos de fachada) | pendiente |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 10 (techos turquesas) cuando se mergee el PR del tramo 15.
+**Siguiente paso:** tramo 11 (barrios con nombre) cuando se mergee el PR del tramo 10. Las capturas del tramo 10 (escenario 32), con los límites del sector y el tono (escenario 30), se aprobaron el 2026-12-26.
 
 **Ramas:** el tramo 9 va en `nuevo/museos`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
 
@@ -40,11 +40,137 @@
 
 **Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 2 (tramo 15, cerrado en esta; la 1 volvió al Builder). El tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 3 (tramo 10, aprobado; la 1 y la 2 volvieron al Builder). El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Correcciones del tramo 10 de la etapa 1, vuelta 3 (2026-12-26)
+Hecho el único punto de la revisión de la vuelta 2: el script del test del mapa generado importa solo `json, models, roofs`. Sin bake ni capturas.
+
+**Verificación:** typecheck ok; trelew 213 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Aviso:** en la primera corrida de Trelew, "todas las casas del sector tienen techo turquesa" superó el límite de 15 s (16,0 s). Solo tarda 10,5 s (dos corridas) y la suite completa repetida pasó. No se tocó el límite ni el test.
+
+## Correcciones del tramo 10 de la etapa 1, vuelta 2 (2026-12-26)
+Hechos los cinco puntos de la revisión de la vuelta 1.
+1. `bake/models.py` tiene una sola vez la tabla de niveles (`LEVELS`) y el reconocimiento de vértices (`vertices_of`); los usan `_strip`, `build` y `roofs.paint`.
+2. El test del escenario 30 usa `outside` y `vertices`, que ahora devuelve también el tinte. Comprueba lo mismo que antes.
+3. a 5. Textos del registro ("Tested") y de "About" (tono estimado y "in some neighbouring blocks"), como los propuso UX. La frase de "Tested" estaba repetida en otra entrada del registro: solo cambió la de los techos.
+
+**Tiles:** `world.sh` una vez y, sobre dos copias, los pasos propios y `codec.py` con la receta de antes y con la nueva: salidas idénticas byte a byte, modelos aprobados incluidos. Contra el mapa de las capturas, `b`, `m`, `g`, `t` y `f` son iguales; cambian 5 tiles `l`, como en cualquier bake nuevo (ya anotado en "Pendientes"). Las capturas siguen valiendo.
+
+**Verificación:** typecheck ok; trelew 213 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Archivos (8):** los 7 de la construcción más `cities/trelew/bake/models.py`. Sin tests nuevos.
+
+## Tramo 10 de la etapa 1, construido (2026-12-26, rama `mejora/techos-turquesa`)
+
+**Qué se ve:** 300 casas con techo turquesa. Solo cambia el tinte: forma, altura y paredes, iguales. El sector se lee como un bloque de color, de cerca y a media distancia, también en la vista a 3 km.
+
+**Cómo:** paso nuevo `bake/roofs.py`, después de `models.py`, con el sector en `bake/roofs.json` (vías de OpenStreetMap, `approximate`). No se toca el motor y no hay dependencias, variables ni fuentes nuevas.
+
+**Límites del sector, a confirmar en las capturas:** al noroeste, Donald Borsella; al sur, San David; al noreste, la calle sin nombre junto a Victoriano Ayuso. Del otro lado de Mario Abel Amaya entran las manzanas pegadas a ella: hasta Cacique Nahuelpan, y la de José Mármol hasta Ramón Molina y Las Heras. Al suroeste entra la punta entre Camaruco, Pucará y San David. Las de Manuel Porcel de Peralta quedan adentro. Ningún edificio de 500 m² o más cae en el sector.
+
+**De lejos:** la versión lejana del motor (`l`) no guarda casas de este tamaño (la mayor tiene 311 m²), así que ahí no cambia ningún tile; a media distancia (`m`) sí van en turquesa.
+
+**Verificación:** typecheck ok; trelew 213 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Búsqueda de claves hecha (ver abajo).
+
+**Checks del tramo 10 (2026-12-26, después de las correcciones de la vuelta 2 de revisión, 8 archivos): ok.** Vuelta de checks sin contar: no hubo fallo del tramo.
+- Corridos de nuevo, uno detrás de otro, con los comandos de `CLAUDE.md`: typecheck exit 0 (2 s); trelew 213 pasan y 1 saltado (exit 0, 73 s, sin fallos ni tests con límite de tiempo excedido en esta corrida, sin reintentos); boston 64 pasan y 4 saltados (exit 0, 2 s); seattle 54 pasan y 2 saltados (exit 0, 2 s), los dos últimos con `TILES_DIR` vacío; build ok en las tres (1 a 2 s cada una).
+- Claves con Betterleaks 2.0.3, instalado con npm fuera del repo (sin scripts de instalación; el binario nativo, `@betterleaks/cli-linux-x64`, se usó directo). Prueba sintética antes: un token de GitHub inventado en un archivo aparte, detectado (salida 1). Después, una copia fuera del repo de los 8 archivos del diff más `revisiones/` (13 archivos, 518 KB): sin hallazgos (salida 0).
+- Búsqueda manual en las líneas agregadas (`password`, `pass`, `secret`, `token`, `clave`, claves con formato conocido, URLs e IP): sin hallazgos. Las menciones de esas palabras en `revisiones/` son prosa, no valores. Sin `.env` en el diff.
+- Tests existentes: `reconocible.test.ts` quita 3 líneas de `main` (la lista de ramas, que la spec prevé; el comentario de cabecera; y la línea del `execFileSync` que ahora sube `maxBuffer`). Lo decide el revisor de Código.
+- Tres tests nuevos con `skipIf` dependen del Python de `.geo/` y del mapa generado. Aquí corren; fuera de esa máquina se saltan.
+- Escenarios 20, 28 y 30 con tests; el 32 (capturas) es revisión manual y el commit espera la aprobación.
+
+**Mapa:** generado de nuevo en esta sesión (Overture 2026-12-16.0). Contra el mismo bake sin este paso, cambian solo `b` y `m` `1_0` y `1_1`, y en ellos solo el tinte; `l`, `g`, `t` y `f`, iguales.
+
+**Archivos (7):** `bake.sh`, `bake/roofs.py` y `bake/roofs.json` (nuevos), `registry/map.json`, `city.json` y `tests/reconocible.test.ts` (todos en `cities/trelew/`) y `ESTADO.md`. La spec no cambia.
+
+**Tests agregados:** escenario 28 (registro y "About"), cuatro del escenario 30 (receta, límites del sector, tinte en un sector inventado y mapa generado). En el ayudante `python()` se subió `maxBuffer`, porque la lista de casas no entraba. La rama se sumó al escenario 20.
+
+### Capturas (escenario 32): pendientes de aprobación
+Fuera del repo: antes y después, desde arriba, a media distancia, de cerca y de lejos, de día y de noche, y un plano con los límites del sector.
+
+### Revisiones manuales pendientes
+- Confirmar los límites del sector (escenario 30) y el tono.
+- De noche el turquesa se ve azul muy oscuro (ya visto en el tramo 6).
+- Con tarjeta gráfica y en 375 y 768 px: las capturas son de escritorio (1280 x 800), con render por software.
+- "About" en los tres anchos, con el párrafo nuevo.
+
+### Propuesta de commit
+```
+Mejora: techos turquesas en las casas del sector norte
+
+Por qué: es un rasgo por el que se reconoce ese sector. Se aplica al sector entero por conocimiento local, no casa por casa; los límites y el tono son aproximados.
+Zonas: cities/trelew/ (bake.sh, bake/roofs.py, bake/roofs.json, bake/models.py, registry/, city.json, tests/) y ESTADO.md. No se toca el motor.
+Cómo se probó: typecheck, tests y build de Trelew, Boston y Seattle; bake completo y comparación de tiles sin el paso nuevo; capturas de día y de noche.
+```
+
+## Revisión del tramo 10 de la etapa 1, vuelta 3 (2026-12-26)
+Decisión: **aprobado**, sin bloqueantes. Código confirmó resuelto el de la vuelta 2. Seguridad y UI habían aprobado en la 1 y UX en la 2, y nada visible cambió desde entonces. Bloqueantes descartados en las tres vueltas: ninguno.
+
+**Ruta:** `PR`, 8 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 10). Agregar los 8 archivos por nombre: `revisiones/` no entra.
+
+**Antes del commit** (persona responsable)
+- Aprobar las capturas (escenario 32) y confirmar los límites del sector y el tono, estimado sin foto (escenario 30).
+- Confirmar que alcanza con el turquesa de cerca y a media distancia: el escenario 30 pide también "de lejos", pero en los tiles lejanos (`l`) el motor no guarda casas de este tamaño y no hay nada que pintar.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR)
+- De noche el turquesa se ve azul muy oscuro y el sector casi no se distingue, sobre todo de lejos. Aclararlo pide tocar el motor.
+- No se abrió el navegador en la revisión. En 375, 768 y 1280 px: el párrafo nuevo de "About" y la entrada "Turquoise roofs in one sector" en las fuentes (que aparezca con el filtro, se abra y se lea entera), sin desplazamiento horizontal, con texto al 200 % y solo con teclado.
+- El sector en 375 y 768 px y con tarjeta gráfica: que se reconozca, que las etiquetas de calles se lean sobre los techos y que el color no salte al acercar y alejar. Consola sin errores.
+
+**A "Pendientes":** nada nuevo. La sugerencia de Código, el enlace "Documentation" y el tiempo del test del escenario 30 ya estaban anotados.
+
+## Revisión del tramo 10 de la etapa 1, vuelta 2 (2026-12-26)
+Decisión: **vuelve al Builder**. Un bloqueante, de Código y comprobado. Los dos de la vuelta 1 están resueltos, según Código. UX aprobó; Seguridad y UI habían aprobado en la 1. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:2806`: el script de Python importa `os` y `shapely` y no los usa. Dejar `import json, models, roofs`. Los otros dos scripts del tramo (`:2758` y `:2768`) sí usan esos módulos: no se tocan.
+
+**Nada más cambia:** sin bake ni capturas. No sumar otros cambios. Después, los checks de siempre.
+
+**Capturas (escenario 32):** la persona responsable puede verlas mientras tanto. Si pide cambios de límites o de tono antes de cerrar esta vuelta, entran aquí, y UX y UI vuelven a correr.
+
+**Revisores de la vuelta 3:** solo Código. Seguridad y UI valen de la vuelta 1 y UX de la 2, mientras no cambie nada visible.
+
+**Ruta:** `PR`, 8 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 10). Agregar los 8 archivos por nombre: `revisiones/` no entra.
+
+**Revisiones manuales:** las de la sección del tramo 10 y las de la revisión de la vuelta 1, sin cambios. Bloqueantes descartados: ninguno.
+
+**A "Pendientes":** el enlace "Documentation" de los techos (UX) y el aviso que falta en los tiles lejanos (Código).
+
+## Revisión del tramo 10 de la etapa 1, vuelta 1 (2026-12-26)
+Decisión: **vuelve al Builder**. Dos bloqueantes, los dos de Código (lógica duplicada) y comprobados. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir** (rutas dentro de `cities/trelew/`)
+1. **Bloqueante** (Código). `bake/roofs.py:48` y `:60-61`: repite la tabla de niveles, tamaños y márgenes de `models.build` (`bake/models.py:1354`) y la forma de reconocer los vértices de un edificio de `models._strip` (`bake/models.py:1327`). Dejar las dos cosas una sola vez en `models.py` y usarlas desde `roofs.py`. Es solo mover código: los tiles tienen que salir iguales, también los de los modelos aprobados. Compararlos partiendo de los mismos tiles de `world.sh`, porque los `l` cambian de un bake a otro. Si cambia algo, parar y avisar.
+2. **Bloqueante** (Código). `tests/reconocible.test.ts:2817-2820` y `:2826-2831`: `holds` repite el punto en polígono de `outside` (`:2935`), y el recorrido, la conversión a metros de `vertices` (`:2947`). Usar los dos ayudantes, sumando el tinte a lo que devuelve `vertices`. Sin aflojar lo que comprueba: ningún turquesa fuera, ningún vértice sin pintar y todas las casas pintadas en `b` y `m`.
+3. Sugerencia (UX). `registry/map.json:136`: "Tested" nombra los tiles "far", donde no cambia nada. Propuesta: "Written on the near and middle building tiles and read back with the engine's decoder. The far tiles leave out houses this small."
+4. Sugerencia (UX). `city.json:49`: "About" no dice que el tono es estimado. Terminar la frase con "its limits are approximate, and the shade is estimated without a photo."
+5. Sugerencia (UX). `city.json:49`: cambiar "in the blocks beside them", que no se entiende, por "in some neighbouring blocks".
+
+**Capturas:** no hay que rehacerlas si los tiles salen iguales. Si la persona responsable pide cambios de límites o de tono antes de cerrar esta vuelta, entran aquí.
+
+**Revisores de la vuelta 2:** Código y UX (cambia el texto de "About" y del registro). Seguridad y UI valen de la vuelta 1, mientras no cambie nada visible en el mapa.
+
+**Ruta:** `PR`. Hoy son 7 archivos y con `bake/models.py` serán 8, dentro de lo que la spec prevé para el tramo. Sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** la primera línea vale. Al corregir, sumar `bake/models.py` a "Zonas".
+
+**Revisiones manuales que se suman** a las de la sección del tramo 10, también para la descripción del PR:
+- El escenario 30 pide el techo turquesa "de cerca y de lejos": en los tiles lejanos (`l`) el motor no guarda casas de este tamaño, así que ahí no hay nada que pintar. Confirmarlo al aprobar las capturas.
+- De noche el sector casi no se distingue, sobre todo de lejos (UI y UX). Aclararlo pide tocar el motor.
+- No se abrió el navegador en la revisión. En 375, 768 y 1280 px: el párrafo nuevo de "About" y la entrada "Turquoise roofs in one sector" en las fuentes, sin desplazamiento horizontal, con texto al 200 % y solo con teclado (UX).
+- Que el color no salte al acercar y alejar, que las etiquetas de calles se lean sobre los techos y que la consola quede sin errores (UX).
+- Bloqueantes descartados: ninguno.
 
 ## Revisión del tramo 15 de la etapa 1, vuelta 2 (2026-12-26)
 Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los tres de la vuelta 1; Seguridad, UX y UI habían aprobado en la 1 y nada visible cambió. Bloqueantes descartados en las dos vueltas: ninguno.
@@ -1981,6 +2107,11 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Tramo 15, catedral (UI): la ficha dice 11 m en la nave y 20 m en la torre, como ya pasa en el salón y el banco.
 - Tramo 15, textos de la catedral en `registry/map.json` y "About": las dos propuestas de la revisión de la vuelta 1, si no entran antes. Al partir el párrafo de "About" (tramo 13), darle a la catedral una parte propia.
 - Sin tramo asignado (Código, tramo 15), `cities/trelew/bake/models.py`: un ayudante para el círculo que comparten el rosetón (`:1220`) y `_disc` (`:793`). `_disc` lo usan modelos aprobados: solo con bake y comparación de tiles.
+- Motor, sin tocar por ahora (UI, tramo 10): las etiquetas de calles (`web/src/style.css:25`), de 11 px y semitransparentes, dependen de su sombra para leerse de día.
+- Motor, sin tocar por ahora (UX, tramo 10): la leyenda de "About" solo da autos, ventanas encendidas y faroles como ejemplos de "Simulated"; no ayuda a entender por qué unos techos figuran así.
+- Tramo 13 (UX, tramo 10), `cities/trelew/registry/map.json:123`: el enlace "Documentation" de "Turquoise roofs in one sector" lleva a la wiki de OpenStreetMap sobre calles y no explica los techos. Apuntarlo a algo que explique el sector o sus límites.
+- Sin tramo asignado (Código, tramo 10), `cities/trelew/bake/roofs.py:59`: si una casa del sector falta en un tile lejano (`l`), pasa sin aviso, también una de más de 320 m², que el motor sí puede guardar. Hoy no hay ninguna (la mayor tiene 311 m²).
+- Sin tramo asignado (tramo 10), `cities/trelew/tests/reconocible.test.ts`: el test del escenario 30 en el mapa generado tarda 10,5 s solo y el límite es 15 s (`vitest.config.ts`, del original); con la suite completa lo superó una vez (16,0 s) y al repetir pasó.
 
 ## Propuesta de commit (tramo 2)
 ```

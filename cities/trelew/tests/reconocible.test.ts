@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6), Banco de la Nación (tramo 7), glorieta (tramo 8), los dos museos (tramo 9) y la catedral (tramo 15).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6), Banco de la Nación (tramo 7), glorieta (tramo 8), los dos museos (tramo 9), la catedral (tramo 15) y las casas con techo turquesa (tramo 10).
 // Los escenarios 1, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
@@ -2725,6 +2725,117 @@ print(json.dumps({'front': float(np.linalg.norm(b - a)), 'area': [float(wing.are
   });
 });
 
+const EXTRACT = join(ROOT, '.geo', 'trelew', 'osm', 'region.osm.pbf');
+
+describe('Escenario 28: el sector de techos turquesas se dice estimado', () => {
+  it('registry/map.json lo registra como "simulated" y "About" lo dice en inglés', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'turquoise-roofs');
+    expect(r.class).toBe('simulated');
+    expect(r.limitations).toMatch(/turquoise[^.]*whole sector[^.]*not house by house/i);
+    expect(r.limitations).toMatch(/limits[^.]*approximate/i);
+    expect(r.limitations).toMatch(/local knowledge/i);
+    expect(r.license).toContain('ODbL');
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(about).toMatch(/turquoise roofs[^.]*whole sector[^.]*limits are approximate/i);
+  });
+});
+
+describe('Escenario 30: casas con techo turquesa', () => {
+  it('el sector es aproximado y la receta lo pinta después de los modelos y antes de renovar la versión', () => {
+    const sector = JSON.parse(read(join(CITY_DIR, 'bake', 'roofs.json')));
+    expect(sector.approximate).toBe(true);
+    expect(sector.maxArea).toBe(500);
+    const recipe = read(RECIPE);
+    const at = recipe.indexOf('bake/roofs.py');
+    expect(at).toBeGreaterThan(recipe.indexOf('bake/models.py'));
+    expect(at).toBeLessThan(recipe.lastIndexOf('codec.py'));
+  });
+
+  it.skipIf(!existsSync(PY) || !existsSync(EXTRACT))('el sector toma las manzanas de los dos lados de Mario Abel Amaya y de Porcel de Peralta', () => {
+    const inside = [[1600, 1300], [1550, 1180], [1400, 990], [1600, 1040], [1740, 1190]];
+    const outside = [[1400, 1300], [1750, 1050], [1620, 950], [1850, 1150], [1300, 1100]];
+    const script = `
+import json, shapely, roofs
+area = roofs.sector(roofs.load(), ${JSON.stringify(EXTRACT)})
+print(json.dumps([bool(area.covers(shapely.Point(p))) for p in ${JSON.stringify([...inside, ...outside])}]))
+`;
+    expect(python(script)).toEqual([...inside.map(() => true), ...outside.map(() => false)]);
+  });
+
+  it.skipIf(!existsSync(PY))('solo cambia el color del techo de las casas de menos de 500 m² con el centro dentro', () => {
+    // Un sector inventado con una casa, un galpón de 600 m² adentro y una casa afuera, escritos en tiles de cerca, medios y lejanos
+    const script = `
+import json, os, tempfile, numpy as np, shapely, codec, models, pitches, roofs
+area = shapely.box(1000, 1000, 1200, 1200)
+shapes = [shapely.box(1010, 1010, 1020, 1018), shapely.box(1050, 1050, 1080, 1070), shapely.box(1300, 1010, 1310, 1018)]
+houses = roofs.houses(shapes, area, 500)
+out = tempfile.mkdtemp()
+def corners(g, size, k):
+    x0, n0, x1, n1 = g.bounds
+    ox = k * size + size / 2
+    return [[round((x - ox) * 16), z * 16, round(-(n - ox) * 16), 8] for z in (0, 4) for x, n in ((x0, n0), (x1, n0), (x1, n1))]
+files = [('b', 1000, 1), ('m', 1000, 1), ('l', 4000, 0)]
+for kind, size, k in files:
+    os.makedirs(f'{out}/{kind}')
+    p = np.array([v for g in shapes for v in corners(g, size, k)], 'i2')
+    a = np.array([(0, models.byte(g), 4, 0) for g in shapes for _ in range(6)], 'u1')
+    i = np.array([j * 6 + v for j in range(3) for v in (0, 1, 2, 3, 4, 5)], 'u2')
+    codec.write(f'{out}/{kind}/{k}_{k}.bin', {'names': ['']}, {'p': p, 'a': a, 'i': i})
+def read():
+    return {kind: pitches.read_tile(f'{out}/{kind}/{k}_{k}.bin')[1] for kind, size, k in files}
+before = read()
+roofs.paint(out, houses)
+after = read()
+roofs.paint(out, houses)
+again = read()
+same = lambda x, y: all(np.array_equal(x[f][s], y[f][s]) for f in x for s in x[f])
+print(json.dumps({'houses': len(houses),
+    'tints': {f: [sorted(set(after[f]['a'][j * 6:j * 6 + 6, 3].tolist())) for j in range(3)] for f in after},
+    'untouched': all(np.array_equal(before[f]['p'], after[f]['p']) and np.array_equal(before[f]['i'], after[f]['i'])
+                     and np.array_equal(before[f]['a'][:, :3], after[f]['a'][:, :3]) for f in after),
+    'repeatable': same(after, again)}))
+`;
+    const only = [[12], [0], [0]];
+    expect(python(script)).toEqual({ houses: 1, tints: { b: only, m: only, l: only }, untouched: true, repeatable: true });
+  });
+});
+
+describe.skipIf(!baked || !existsSync(PY))('Tramo 10 en el mapa generado', () => {
+  it('Escenario 30: todas las casas del sector tienen techo turquesa de cerca y a media distancia, y nada más lo tiene', () => {
+    const script = `
+import json, models, roofs
+spec = roofs.load()
+geo = ${JSON.stringify(join(ROOT, '.geo', 'trelew'))}
+found = roofs.sector_houses(spec, geo)
+print(json.dumps([{'byte': models.byte(g), 'x': g.centroid.x, 'n': g.centroid.y,
+    'near': list(g.minimum_rotated_rectangle.buffer(0.3).exterior.coords),
+    'far': list(g.minimum_rotated_rectangle.buffer(2.7).exterior.coords)} for g in found]))
+`;
+    type House = { byte: number; x: number; n: number; near: [number, number][]; far: [number, number][] };
+    const houses: House[] = python(script);
+    expect(houses.length).toBeGreaterThan(100);
+    const byByte = new Map<number, House[]>();
+    for (const h of houses) byByte.set(h.byte, [...(byByte.get(h.byte) ?? []), h]);
+    for (const [kind, reach] of [['b', 'near'], ['m', 'far'], ['l', 'far']] as const) {
+      const painted = new Set<House>();
+      let stray = 0, missed = 0;
+      for (const v of vertices(kind)) {
+        const same = byByte.get(v.byte);
+        const turquoise = v.tint === 12;
+        if (!same && !turquoise) continue;
+        const house = same?.find((h) => outside(v.x, v.n, h[reach]) === 0);
+        if (turquoise && !house) stray++;
+        if (turquoise && house) painted.add(house);
+        if (!turquoise && house) missed++;
+      }
+      expect(stray, `${kind}: techos turquesas fuera del sector`).toBe(0);
+      expect(missed, `${kind}: vértices de casas del sector sin pintar`).toBe(0);
+      // a lo lejos el motor no guarda las construcciones chicas y bajas
+      if (kind !== 'l') expect(painted.size, kind).toBe(houses.length);
+    }
+  });
+});
+
 // para mirar el diff (escenarios 20 y 29); sin .git no hay rama y esos tests se saltan
 const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 const branch = existsSync(join(ROOT, '.git')) ? git('branch', '--show-current').trim() : '';
@@ -2735,7 +2846,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
@@ -2825,13 +2936,13 @@ function outside(x: number, n: number, ring: [number, number][]) {
   return inside ? 0 : near;
 }
 
-// todos los vértices dibujados de los edificios, en metros locales, con su byte de color
+// todos los vértices dibujados de los edificios, en metros locales, con su byte de color y su tinte
 function* vertices(kind: 'b' | 'm' | 'l') {
   const size = kind === 'l' ? 4000 : 1000;
   for (const { tile, x: tx, y: ty } of each(kind))
     for (let v = 0; v < tile.a.length / 4; v++) {
       const x = tile.p[v * 4] / 16 + tx * size + size / 2, n = -tile.p[v * 4 + 2] / 16 + ty * size + size / 2;
-      yield { x, n, z: tile.p[v * 4 + 1] / 16, byte: tile.a[v * 4 + 1] };
+      yield { x, n, z: tile.p[v * 4 + 1] / 16, byte: tile.a[v * 4 + 1], tint: tile.a[v * 4 + 3] };
     }
 }
 
@@ -2860,7 +2971,7 @@ function expectSmooth([style, tint, top, v]: [number, number, number, number]) {
 
 function python(script: string) {
   const path = [join(CITY_DIR, 'bake'), join(ROOT, 'tools', 'bake')].join(':');
-  return JSON.parse(execFileSync(PY, ['-B', '-c', script], { env: { ...process.env, CITY: 'trelew', PYTHONPATH: path }, encoding: 'utf8' }));
+  return JSON.parse(execFileSync(PY, ['-B', '-c', script], { env: { ...process.env, CITY: 'trelew', PYTHONPATH: path }, encoding: 'utf8', maxBuffer: 1 << 26 }));
 }
 
 function* each(kind: 'b' | 'm' | 'l' | 'g' | 't') {
