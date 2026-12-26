@@ -12,15 +12,15 @@
 | 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | mergeado (PR #8) |
 | 7 | Banco de la Nación con forma propia | mergeado (PR #9) |
 | 8 | Glorieta de la Plaza Independencia | mergeado (PR #10) |
-| 9 | Museo Municipal de Artes Visuales, Museo Regional, Dirección de Turismo y árboles de su predio | en PR |
-| 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | pendiente |
+| 9 | Museo Municipal de Artes Visuales, Museo Regional, Dirección de Turismo y árboles de su predio | mergeado (PR #11) |
+| 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | en PR |
 | 10 | Techos turquesas (depende del 6) | pendiente |
 | 11 | Barrios con nombre | pendiente |
 | 12 | Materiales de otros edificios conocidos (faltan fotos de fachada) | pendiente |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 15 (catedral María Auxiliadora) cuando se mergee el PR del tramo 9.
+**Siguiente paso:** tramo 10 (techos turquesas) cuando se mergee el PR del tramo 15.
 
 **Ramas:** el tramo 9 va en `nuevo/museos`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
 
@@ -38,13 +38,155 @@
 
 **Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración. El 15 (catedral) se hace entre el 9 y el 10: lleva ese número para no renumerar los demás.
 
-**Vuelta de checks:** 3 (tramo 9, ok). Las del tramo 8 están en su sección; la búsqueda de claves se repite antes del commit.
+**Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 3 (tramo 9, cerrada). El tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 2 (tramo 15, cerrado en esta; la 1 volvió al Builder). El tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 15 de la etapa 1, vuelta 2 (2026-12-26)
+Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los tres de la vuelta 1; Seguridad, UX y UI habían aprobado en la 1 y nada visible cambió. Bloqueantes descartados en las dos vueltas: ninguno.
+
+**Ruta:** `PR`, 6 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 15). Agregar los 6 archivos por nombre: `revisiones/` no entra.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR)
+- No se abrió el navegador en la revisión. En 375, 768 y 1280 px: tocar la nave, la torre, el resto del bloque y los bordes del ala (frente, pórtico y costados), donde podría salir la ficha del resto o ninguna; que la ficha se lea entera y se cierre. Consola sin errores al cargar, girar y alejarse.
+- "About" en los tres anchos, con texto al 200 % y solo con teclado, sin desplazamiento horizontal.
+- Con tarjeta gráfica: la mancha oscura del techo junto a la torre, las manchas alrededor de las puertas del pórtico, el borde de sus arcos, los gajos de distinto tono del rosetón, y que cruces, rosetón y ventanas no parpadeen.
+- Parecido con la foto (escenario 26).
+- De noche queda sin ventanas encendidas; el resto del bloque sí las tiene.
+
+**Sin respuesta todavía:** los dos textos en inglés de la revisión de la vuelta 1 (registro y "About"). No frenan el tramo: quedan en "Pendientes" (tramo 13).
+
+**A "Pendientes":** nada nuevo. La sugerencia de Código (el círculo del rosetón) ya estaba anotada.
+
+## Correcciones del tramo 15 de la etapa 1, vuelta 2 (2026-12-26)
+Hechos los cuatro puntos de la revisión de la vuelta 1. Nada visible cambia: el modelo es el aprobado, sin bake ni capturas. Las comprobaciones nuevas pasan con él sin ajustar nada.
+1. Sobre las piezas de la catedral: alero a 8 m, paredes de la nave blancas, puertas y dos pares de ventanas en arco de medio punto, y pórtico de 4 m (el borde del frente, a 4,1 m).
+2. "Nada sale del ala más de 1,5 m" mira ahora todos los lados contra el contorno del ala.
+3. Quitados `'rest'` de `facts()` y `top` de las piezas de la catedral.
+4. La función que dibuja la cruz pasa a llamarse `draw_cross`.
+
+**Comprobado que fallan:** con cambios temporales en `bake/models.py`, ya restaurados: puertas con `rise=0`, ventanas en punta, paredes altas sin blanco, techo del pórtico 10 cm más bajo y cuerpo este corrido 2 m.
+
+**Verificación:** typecheck ok; trelew 208 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter.
+
+**Archivos:** `bake/models.py` y `tests/reconocible.test.ts` (en `cities/trelew/`) y `ESTADO.md`. No hay tests nuevos: se suman aserciones a tres existentes. Los dos textos en inglés que esperan decisión no se tocaron.
+
+## Tramo 15 de la etapa 1, construido (2026-12-26, rama `nuevo/catedral`)
+
+**Medido antes de modelar:** el bloque medía 9,75 m, no 19 m: el motor no lo tomaba por iglesia, así que no hubo que parar.
+
+**Separación (escenario 37):** frente de 12,5 m y costado oeste de 45 m. El ala queda en 634 m² y el resto en 913 m², que suman los 1.548 m² del bloque. Ningún solape con los vecinos, las veredas ni las calzadas.
+
+**Qué se ve:** nave blanca de 8 a 11 m con techo rojo, hastial con borde marrón claro y cruz (13 m), rosetón, dos pares de ventanas en arco, pórtico de 4 m con tres puertas, torre de 3 x 3 m al este (17 m, octógono a 20 m, cruz a 22 m) con ranura al frente y a los costados, y los dos cuerpos bajos claros. Todo en `bake/models.json`, estimado.
+
+**El resto del bloque:** conserva altura (9,8 m), material y color, sin nombre. Dos diferencias a la vista:
+- A media distancia y de lejos el motor rellenaba el patio; ahora tiene el mismo contorno que de cerca.
+- El suelo del patio, que antes se veía en sombra, ahora se ve claro. La causa probable es ese relleno (lectura, sin comprobar).
+
+**Ficha:** el ala dice "Catedral María Auxiliadora", 11 m, y 20 m en la torre. El resto dice "Building", 10 m.
+
+**Verificación:** typecheck ok; trelew 208 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Mapa:** tiles de 7.872.890 a unos 7.876.000 bytes. De cerca y a media distancia solo cambian `b` y `m` `0_-1`, y ahí solo los triángulos del bloque: los otros modelos salen iguales. `g`, `f` y `t`, iguales. Los `l` y `shore.bin` cambian de una corrida a otra (ver "Pendientes").
+
+**Archivos (6):** `bake/models.py`, `bake/models.json`, `registry/map.json`, `city.json` y `tests/reconocible.test.ts` (todos en `cities/trelew/`) y `ESTADO.md`. La spec no cambia.
+
+### Capturas (escenario 32): aprobadas el 2026-12-26
+Fuera del repo: antes y después, de frente, de cerca, a media distancia, desde arriba, de lejos, de tarde, de noche y al tocarla; y una tanda "sin cuerpo".
+
+**Decisión de la persona responsable (2026-12-26), opción A:** el cuerpo junto a la torre queda como está en los datos, así que la pregunta C queda cerrada: al mirar desde el este tapa parte del frente y la base de la torre, y se acepta. Se avanza con el modelo tal como se mostró. Las aberturas en arco del octógono de la torre y las ventanas chicas de la torre y de los cuerpos bajos laterales van a "Pendientes".
+
+### Revisiones manuales pendientes
+- Parecido con la foto (escenario 26).
+- Con tarjeta gráfica: la mancha oscura del techo junto a la torre, el borde de los arcos de las puertas, que sale algo en punta por el redondeo de los tiles, y que cruces, rosetón y ventanas no parpadeen.
+- Tocar la catedral y el resto en 375 y 768 px (probado solo en 1280) y "About" en los tres anchos.
+- De noche queda sin ventanas encendidas; el resto del bloque sí las tiene.
+
+### Propuesta de commit
+```
+Nuevo: catedral María Auxiliadora con forma propia
+
+Por qué: era parte de un bloque liso y sin nombre; se la reconoce por su torre, su techo rojo y su frente. Qué parte del bloque es la catedral, los cortes y la torre son estimados.
+Zonas: cities/trelew/ (modelo, valores, registro, "About" y tests) y ESTADO.md. No se toca el motor.
+Cómo se probó: typecheck, tests y build de Trelew, Boston y Seattle; bake completo y comparación de tiles con la versión anterior; capturas.
+```
+
+## Checks del tramo 15 de la etapa 1, vuelta 2 (2026-12-26)
+Resultado: **ok**. Fallos: 0. Avisos: 3.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, contra `origin/main` (a505029). El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`. El diff sigue en 6 archivos.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 208 pasan y 1 saltado.
+- `CITY=seattle` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan y 2 saltados; boston 64 pasan y 4 saltados.
+- `CITY=trelew`, `CITY=seattle` y `CITY=boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo, subcomando `auto`), sobre una copia de los 6 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que sí se detectó. Búsqueda de `password`, `pass`, `secret`, `token`, `api key` y `clave` en las líneas agregadas: ningún valor escrito a mano. Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno.
+- Cobertura: escenarios 26, 28 y 37 con tests (los bloques de la catedral, con su número en el título), y el de no encontrar el punto de la catedral ("el bake se detiene y la nombra"). Escenario 20: sus tests siguen. Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 6 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 6 archivos están en la lista del tramo 15 de la spec.
+- Propuesta de commit: primera línea `Nuevo: catedral María Auxiliadora con forma propia`, 51 caracteres, tipo válido.
+
+Avisos:
+- Ocho líneas nuevas con `skipIf` en `cities/trelew/tests/reconocible.test.ts`: siete dependen del Python local de `.geo/` y una del mapa generado. Fuera de esa máquina, esos tests se saltan sin fallar, y en el CI no corren. El patrón ya se usa en `main` (82 veces). Lo decide el revisor de Código.
+- Tres líneas quitadas de un test que ya estaba en `main` (`cities/trelew/tests/reconocible.test.ts`): la lista de edificios con forma propia, la de ramas y el comentario de cabecera. Se cambian para incluir la catedral, lo que prevén los escenarios 11, 26, 28 y 32 de la spec.
+- Del repo: `main` local está en 5e66d61 y `origin/main` en a505029. `revisiones/` sigue sin seguimiento y no figura en `.gitignore`: agregar los 6 archivos del tramo por nombre.
+
+## Checks del tramo 15 de la etapa 1, vuelta 1 (2026-12-26)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. La comparación se hace contra `origin/main` (a505029), que tiene el tramo 9 mergeado. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 208 pasan y 1 saltado.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `CITY=seattle` y `CITY=boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo, subcomando `auto`), sobre una copia de los 6 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que sí se detectó. Búsqueda de `password`, `pass`, `secret`, `token`, `api key` y `clave` en las líneas agregadas: ningún valor escrito a mano. Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno ni descargas.
+- Cobertura: escenarios 20, 26, 28 y 37 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 6 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo de la spec. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 6 archivos están en la lista de commit del tramo 15 de la spec.
+- Propuesta de commit: `Nuevo: catedral María Auxiliadora con forma propia`, tipo válido, menos de 72 caracteres.
+
+Avisos:
+- `main` local está atrás: apunta a 5e66d61, y `origin/main` a a505029 (tramo 9 mergeado). No se tocó. Con `git diff main` salen 10 archivos y cambios del tramo 9; el tramo en sí son 6.
+- Escenario 27 (y la última línea del 37, "si el punto falta, el bake se detiene y nombra la catedral"): no hay test nuevo con esos títulos para la catedral. El "Escenario 27" que existe viene de tramos anteriores. Lo decide el revisor de Código.
+- `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`: 272 líneas agregadas y ninguna quitada contra `origin/main`. Hay un bloque nuevo con `describe.skipIf(!baked)` ("Tramo 15 en el mapa generado"), que corrió aquí con el mapa generado.
+- `revisiones/` sigue sin seguimiento y no figura en `.gitignore`. No entra en el commit: agregar los 6 archivos por nombre.
+
+## Revisión del tramo 15 de la etapa 1, vuelta 1 (2026-12-26)
+Decisión: **vuelve al Builder**. Tres bloqueantes, los tres de Código, comprobados y solo de tests. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir** (rutas dentro de `cities/trelew/`)
+1. **Bloqueante** (Código). `tests/reconocible.test.ts:2577` y `:2614`: los títulos prometen rasgos del escenario 26 que ninguna aserción mira en las piezas. Comprobar sobre las piezas, no sobre `h`:
+   - que el techo de la nave arranca en el alero de 8 m y que sus paredes son blancas;
+   - que las tres puertas y los dos pares de ventanas terminan en arco;
+   - que el pórtico mide 4 m (el borde del frente sube 0,1 m más, a propósito).
+
+   Ver que el test falla con `rise=0` en las puertas (`bake/models.py:1209`) y dejar el modelo como estaba.
+2. **Bloqueante** (Código). `tests/reconocible.test.ts:2639-2644`: "nada sale del ala más de 1,5 m" mira solo el oeste y el frente. Comprobar todos los lados contra el contorno de `plan['whole']`, con `within` (`:2044`) y las dos cosas en las mismas coordenadas.
+3. **Bloqueante** (Código). Datos que ningún test lee: `'rest'` en `facts()` (`:2677`) y `top` en las piezas de la catedral (`:2463` y `:2466`). Quitarlos. El `out.rest` de `:2568` es otro y se queda.
+4. Sugerencia (Código). `bake/models.py:1213`: llamar `draw_cross` a la función que dibuja la cruz, y en sus dos llamadas, para no confundirla con el producto vectorial de `:461`. Solo el nombre.
+
+**Nada visible cambia:** el modelo se aprobó tal como se mostró. Sin bake ni capturas. Si una comprobación nueva se pone roja con el modelo de ahora, parar y avisar con los números: no aflojar el test ni tocar el modelo.
+
+**Para decidir por la persona responsable** (textos en inglés que se ven en la aplicación; no frenan el tramo). Si da el ok antes de cerrar esta vuelta, entran aquí y UX vuelve a correr; si no, quedan en "Pendientes":
+- `registry/map.json`, `limitations` de `modelled-buildings`: dice que el nombre sale de un punto de OpenStreetMap, pero el punto se llama "Maria Auxiliadora". Propuesta: "the point of OpenStreetMap inside it is called Maria Auxiliadora, and that it is the cathedral is local knowledge" (Seguridad).
+- `city.json`, "About": la frase de la catedral no dice que es un modelo simplificado y se lee trabada. Propuesta: "The Catedral María Auxiliadora is a simplified model of one part of a larger block. Which part of the block is the cathedral, where it ends and its tower are estimated, and so are its heights, shape and colours." (UX). Obliga a ajustar el test del escenario 28, que busca la frase de ahora.
+
+**Revisores de la vuelta 2:** solo Código. Seguridad, UX y UI valen de la vuelta 1, mientras no cambie nada visible.
+
+**Ruta:** `PR`, 6 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 15).
+
+**Revisiones manuales que se suman** a las de la sección del tramo 15, también para la descripción del PR:
+- En 375, 768 y 1280 px: tocar también la torre y los bordes del ala (frente, pórtico y costados), donde podría salir la ficha del resto o ninguna; que la ficha se lea entera y se cierre. Consola sin errores al girar y alejarse (UX; no se abrió el navegador).
+- "About" con texto al 200 % y solo con teclado, sin desplazamiento horizontal (UX).
+- Con tarjeta gráfica: las manchas oscuras alrededor de las puertas del pórtico y los gajos de distinto tono del rosetón (UI).
+- Bloqueantes descartados: ninguno.
 
 ## Revisión del tramo 9 de la etapa 1, vuelta 3 (2026-12-26)
 Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los dos de la vuelta 2; Seguridad, UX y UI habían aprobado en la 1. Bloqueantes descartados en las tres vueltas: ninguno.
@@ -1809,6 +1951,7 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Sin tramo asignado (Código, tramo 9), `cities/trelew/bake/models.py`: un ayudante para la pared detrás de la galería (`:992`, `:1026` y `:1051`), otro para los planos del techo largo (`:1037` y `:1069`) y una sola forma de armar el rectángulo de la puerta (`:1009` y `:1090`). Tocan modelos aprobados: solo con bake y comparación de tiles.
 - Sin tramo asignado (tramo 9): dentro del pórtico del Museo Regional queda una lámina de 2 cm. Quitarla dejaba sin pared el hastial izquierdo, y el edificio está aprobado.
 - Tramos 7 a 10 y 15: al usar los colores de techo, mirar también de noche (el rojo y el borravino casi no se distinguen y el turquesa se ve azul).
+- Sin tramo asignado (tramo 15): el comentario de cabecera de `cities/trelew/bake.sh` cuenta ocho piezas con forma propia y ya son nueve. El archivo no está en los del tramo.
 - Excluir `revisiones/` en `.git/info/exclude`, en cada copia de trabajo, para que un `git add .` no publique los informes (Seguridad, tramo 6).
 - Para repetir la comprobación de edificios del tramo 2: borrar antes `layers.osm.pkl` y las descargas de Overture en `.geo/trelew/`, porque la receta las reutiliza, y pasar `building.parquet` de longitud y latitud a metros locales, como hace `tools/bake/bake.py` (líneas 394-397). Sin esa conversión, los 1.248 edificios darían como faltantes.
 - Sin tramo asignado (el 4 no toca `bake/pitches.py`, para no pasar de 10 archivos): antes de reutilizar `_box` de ese archivo, corregir sus tapas, que quedan con las normales hacia adentro. En los arcos no se ven huecos, porque el material se dibuja de los dos lados.
@@ -1831,6 +1974,13 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`).
 - Sin tarjeta gráfica, el motor ofrece un video de la ciudad y Trelew no tiene (`cities/trelew/static/media/`).
 - `airport.geoidM` sigue en 0. Entra en el tramo 13 de la etapa 1.
+- Tramo 15, catedral (capturas aprobadas el 2026-12-26): las aberturas en arco del octógono de la torre salen lisas. La foto las tiene y la spec no las pide.
+- Tramo 15, catedral (capturas aprobadas el 2026-12-26): las ventanas chicas de la torre y de los cuerpos bajos laterales. La foto las muestra y la spec no las pide.
+- Tramo 15, catedral (UI): los arcos de las puertas salen en punta y en la foto son de medio punto (se podría probar con volumen, como los pares de ventanas); las cruces, marrón claro, casi se pierden contra el fondo y en la foto son oscuras. Cambian lo aprobado: solo con capturas nuevas.
+- Tramo 15, catedral (UX y UI): la etiqueta del mapa y la búsqueda dicen "Maria Auxiliadora", sin tilde, y la ficha "Catedral María Auxiliadora"; buscar "catedral" no la encuentra. Falta ver si se puede igualar sin tocar el motor.
+- Tramo 15, catedral (UI): la ficha dice 11 m en la nave y 20 m en la torre, como ya pasa en el salón y el banco.
+- Tramo 15, textos de la catedral en `registry/map.json` y "About": las dos propuestas de la revisión de la vuelta 1, si no entran antes. Al partir el párrafo de "About" (tramo 13), darle a la catedral una parte propia.
+- Sin tramo asignado (Código, tramo 15), `cities/trelew/bake/models.py`: un ayudante para el círculo que comparten el rosetón (`:1220`) y `_disc` (`:793`). `_disc` lo usan modelos aprobados: solo con bake y comparación de tiles.
 
 ## Propuesta de commit (tramo 2)
 ```
