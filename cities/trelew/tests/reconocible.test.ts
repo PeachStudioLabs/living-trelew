@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6), Banco de la Nación (tramo 7), glorieta (tramo 8) y los dos museos (tramo 9).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6), Banco de la Nación (tramo 7), glorieta (tramo 8), los dos museos (tramo 9) y la catedral (tramo 15).
 // Los escenarios 1, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
@@ -1434,7 +1434,7 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
 
   it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
-    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo']);
+    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo', 'catedral']);
     expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
     type Value = { origin: string; estimated: boolean };
     // el frente de la glorieta y de los museos va fuera de "values", pero también es un valor estimado
@@ -2439,6 +2439,292 @@ print(json.dumps({'floor': floor, 'gap': min(top - ground(face.at(s, -d)) for s 
   });
 });
 
+// Catedral inventada: un bloque con patio, girado 23 grados, con la forma del real. s va al este y n al norte, desde
+// la esquina oeste del frente.
+const churchFixture = `
+import json, math, os, shutil, tempfile, numpy as np, shapely, shapely.affinity, codec, models, pitches
+specs = models.load()
+spec = specs['catedral']
+O = np.array((300.0, 300.0))
+def placed(points): return shapely.transform(shapely.affinity.rotate(points, 23, origin=(0, 0)), lambda c: c + O)
+PATIO = [(14, -7.7), (15, -36), (34, -36), (34, -8), (17, -5)]
+RING = [(0, 0), (0, -45), (40, -45), (48, -40), (40, 4), (30, 18), (11, 5.5), (12.5, 0)]
+lot = placed(shapely.Polygon(RING, [PATIO]))
+point = placed(shapely.Point(6, -20))
+ways = {spec['point']: point}
+rows = {'x': ('OpenStreetMap', lot)}
+plan = models.plan('catedral', spec, lot, ways)
+h = {k: e['value'] for k, e in spec['values'].items()}
+a, b = np.array(plan['face'])
+along = (b - a) / np.linalg.norm(b - a); ahead = np.array((-along[1], along[0]))
+# cada punto como (metros por el frente desde su esquina oeste, hacia la calle, altura)
+local = lambda v: np.column_stack([(v[:, :2] - a) @ along, (v[:, :2] - a) @ ahead, v[:, 2]])
+`;
+type ChurchPart = Part & { engine: boolean };
+let churchCache: { pieces: ChurchPart[]; h: Record<string, any>; wing: number[][] } | undefined;
+const church = () => (churchCache ??= python(`${churchFixture}
+out = [{'points': local(v).tolist(), 'tris': t.tolist(), 'style': st, 'tint': tint, 'far': far, 'engine': vv is None} for v, t, st, tint, top, vv, far in models.parts(plan, spec, 0)]
+ring = np.array(plan['whole'].exterior.coords)
+ring = local(np.column_stack([ring, np.zeros(len(ring))]))[:, :2]
+print(json.dumps({'pieces': out, 'h': h, 'wing': ring.tolist()}))
+`) as { pieces: ChurchPart[]; h: Record<string, any>; wing: number[][] });
+
+describe('Escenario 37: la catedral se separa del resto de su bloque', () => {
+  it.skipIf(!existsSync(PY))('el ala mide 12,5 m al frente y 45 m al oeste, suma con el resto el bloque entero y contiene la torre', () => {
+    const out = python(`${churchFixture}
+wing, rest = plan['whole'], plan['rest']
+print(json.dumps({'front': float(np.linalg.norm(b - a)), 'side': float(np.linalg.norm(a - np.array(placed(shapely.Point(0, -45)).coords[0]))),
+  'north': float(ahead[1]), 'gap': float(lot.symmetric_difference(wing.union(rest)).area), 'overlap': float(wing.intersection(rest).area),
+  'wing': float(wing.area), 'holes': len(rest.interiors), 'patio': float(rest.intersection(placed(shapely.Polygon(PATIO))).area),
+  'tower': local(np.column_stack([np.array(plan['tower'].exterior.coords), np.zeros(5)]))[:, :2].tolist(),
+  'inside': float(plan['tower'].difference(wing).area), 'point': bool(wing.contains(point))}))
+`);
+    expect(Math.abs(out.front - 12.5)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(out.side - 45)).toBeLessThanOrEqual(0.5);
+    expect(out.north).toBeGreaterThan(0.8);
+    for (const area of [out.gap, out.overlap, out.patio, out.inside]) expect(area).toBeLessThan(0.05);
+    expect(out).toMatchObject({ holes: 0, point: true });
+    // el ala: el frente por 45 m, ensanchada hacia el fondo
+    expect(out.wing).toBeGreaterThan(12.5 * 45);
+    expect(out.wing).toBeLessThan(15.5 * 45);
+    // la torre, de 3 m de lado, en la esquina este del frente
+    const s = out.tower.map((p: number[]) => p[0]), d = out.tower.map((p: number[]) => p[1]);
+    expect([Math.min(...s), Math.max(...s)].map((v) => Math.round(v * 10) / 10)).toEqual([9.5, 12.5]);
+    expect(Math.min(...d)).toBeCloseTo(-3, 1);
+  });
+
+  it.skipIf(!existsSync(PY))('si falta el punto, no cae en un solo edificio o una medida no se cumple, el bake se detiene y la nombra', () => {
+    const out: string[] = python(`${churchFixture}
+def fails(f):
+    try: f()
+    except SystemExit as e: return str(e)
+    return ''
+grown = lambda x, y: placed(shapely.Polygon([(s * x, n * y) for s, n in RING], [[(s * x, n * y) for s, n in PATIO]]))
+print(json.dumps([fails(lambda: models.at_point(spec, rows, {})),
+  fails(lambda: models.at_point(spec, {}, ways)), fails(lambda: models.at_point(spec, {**rows, 'y': rows['x']}, ways)),
+  fails(lambda: models.plan('catedral', spec, grown(1.1, 1), ways)), fails(lambda: models.plan('catedral', spec, grown(1, 1.1), ways)),
+  fails(lambda: models.plan('catedral', spec, shapely.Polygon(lot.exterior), ways))]))
+`);
+    for (const why of out) expect(why).toContain('Catedral María Auxiliadora');
+    expect(out[0]).toContain('point');
+    expect(out[1]).toContain('0 buildings');
+    expect(out[2]).toContain('2 buildings');
+    expect(out[3]).toContain('front');
+    expect(out[4]).toContain('west side');
+    expect(out[5]).toContain('courtyard');
+  });
+
+  it.skipIf(!existsSync(PY))('sobre los tiles: el resto queda como estaba, de cerca y de lejos, y solo el ala responde con el nombre', () => {
+    const out = python(`${churchFixture}${tileHelpers}
+old = block(shapely.Polygon(lot.exterior), 9, models.byte(lot))
+record = [*[round((v - 500) * 4) for v in lot.bounds], 0, 36, 0]
+tile(OUT + '/b/0_0.bin', [old], 1000, [''], [record])
+tile(OUT + '/m/0_0.bin', [old], 1000, None, None)
+tile(OUT + '/l/0_0.bin', [old], 4000, None, None)
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+for d in (OUT, again): models.build(d, spec, plan, [lot])
+def surface(kind, size, mine):
+    s = pitches.read_tile(OUT + '/' + kind + '/0_0.bin')[1]
+    p, a = s['p'].astype(float), s['a']
+    tris = [t for t in s['i'].reshape(-1, 3) if (a[t[0], 1] == models.byte(lot)) == mine]
+    xy = np.column_stack([p[:, 0] / 16 + size / 2, -p[:, 2] / 16 + size / 2])
+    return s, tris, p, xy
+out = {}
+for kind, size in (('b', 1000), ('m', 1000), ('l', 4000)):
+    s, tris, p, xy = surface(kind, size, True)
+    roof = shapely.union_all([shapely.Polygon(xy[t]) for t in tris if shapely.Polygon(xy[t]).area > 0.5])
+    used = np.unique(np.concatenate(tris))
+    out[kind] = {'area': float(roof.symmetric_difference(plan['rest']).area), 'attrs': np.unique(s['a'][used], axis=0).tolist(),
+                 'v': [float(p[used, 3].min() / 8), float(p[used, 3].max() / 8)], 'z': [float(p[used, 1].min() / 16), float(p[used, 1].max() / 16)],
+                 'model': int((s['a'][:, 1] == models.PAINTS['catedral']).sum())}
+head, s = pitches.read_tile(OUT + '/b/0_0.bin')
+boxes = [(head['names'][r[6]], shapely.box(r[0] / 4 + 500, r[1] / 4 + 500, r[2] / 4 + 500, r[3] / 4 + 500), (r[5] - r[4]) / 4) for r in s['info'].reshape(-1, 7).tolist()]
+def answers(area):
+    x0, y0, x1, y1 = area.bounds
+    inner = area.buffer(-1.3)
+    found, miss = set(), 0
+    for x in np.arange(x0, x1, 0.7):
+        for y in np.arange(y0, y1, 0.7):
+            q = shapely.Point(x, y)
+            if not inner.contains(q): continue
+            names = {name for name, g, _ in boxes if g.covers(q)}
+            found |= names
+            miss += not names
+    return [sorted(found), miss]
+out['wing'], out['rest'] = answers(plan['whole']), answers(plan['rest'])
+out['patio'] = answers(placed(shapely.Polygon(PATIO)).difference(plan['whole'].buffer(1.3)))[0]
+out['heights'] = sorted({(name, height) for name, _, height in boxes})
+out['same'] = all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bml')
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(out))
+`);
+    for (const k of ['b', 'm', 'l']) {
+      // el patio incluido: se compara el techo del resto con su contorno
+      expect(out[k].area, k).toBeLessThan(3);
+      expect(out[k].attrs, k).toHaveLength(1);
+      expect([out[k].attrs[0][0], out[k].attrs[0][2], out[k].attrs[0][3]], k).toEqual([3, 9, 0]);
+      expect([out[k].z, out[k].v], k).toEqual([[0, 9], [0, 9]]);
+      expect(out[k].model, k).toBeGreaterThan(0);
+    }
+    expect(out.wing).toEqual([['Catedral María Auxiliadora'], 0]);
+    expect(out.rest).toEqual([[''], 0]);
+    expect(out.patio).toEqual([]);
+    expect(out.heights).toEqual([['', 9], ['Catedral María Auxiliadora', 11], ['Catedral María Auxiliadora', 20]]);
+    expect(out.same).toBe(true);
+  });
+});
+
+// arco de medio punto: los hombros quedan medio ancho por debajo de la clave, al centro, con una curva entre medio
+const expectArch = (p: Part) => {
+  const [[s0, s1], [, apex]] = [reach(p, 0), reach(p, 2)];
+  const sides = p.points.filter((q) => q[0] - s0 < 0.01 || s1 - q[0] < 0.01);
+  const shoulder = Math.max(...sides.map((q) => q[2]));
+  expect(apex - shoulder).toBeCloseTo((s1 - s0) / 2, 1);
+  for (const q of p.points.filter((q) => apex - q[2] < 0.01)) expect(q[0]).toBeCloseTo((s0 + s1) / 2, 1);
+  expect(new Set(p.points.filter((q) => q[2] > shoulder + 0.01).map((q) => q[2].toFixed(2))).size).toBeGreaterThan(2);
+};
+
+describe('Escenario 26: la catedral tiene forma propia', () => {
+  it.skipIf(!existsSync(PY))('nave blanca de 8 a 11 m con techo rojo, borde marrón claro y cruz hasta 13 m; torre de 17, 20 y 22 m', () => {
+    const { pieces, h } = church();
+    expect([h.eave, h.ridge, h.cross, h.towerWall, h.octagon, h.towerCross]).toEqual([8, 11, 13, 17, 20, 22]);
+    const roof = pieces.filter((p) => p.tint === 10);
+    expect(highest(roof)).toBeCloseTo(11, 2);
+    const [[s0, s1], [d0]] = [0, 1].map((k) => reach({ ...roof[0], points: roof.flatMap((p) => p.points) }, k));
+    expect(s0).toBeCloseTo(2.5, 0);
+    expect(s1).toBeLessThan(10.5); // la nave de 7 m, apenas torcida respecto del frente
+    expect(d0).toBeLessThan(-44);
+    expect(Math.min(...roof.flatMap((p) => p.points.map((q) => q[2])))).toBeCloseTo(8, 2); // el alero
+    // las paredes de la nave, blancas: abajo hasta el pórtico y arriba hasta el techo
+    for (const [z0, z1] of [[-4, 4], [4, 11]]) {
+      const walls = pieces.filter((p) => Math.abs(reach(p, 2)[0] - z0) < 0.01 && Math.abs(reach(p, 2)[1] - z1) < 0.01);
+      expect(walls.map((p) => [p.style, p.tint]), `paredes de ${z0} a ${z1} m`).toEqual([[0, 9]]);
+    }
+    // el borde del hastial: color del material sin tinte, sobre los dos faldones
+    const verge = pieces.filter((p) => p.tint === 0 && p.style === 0 && highest([p]) > 10.9);
+    expect(verge.length).toBeGreaterThanOrEqual(2);
+    // la cruz de la nave, al medio del frente, y la de la torre, sobre su centro
+    const crosses = pieces.filter((p) => p.style === 8 && highest([p]) > 12);
+    expect(highest(crosses.filter((p) => reach(p, 0)[1] < 8))).toBeCloseTo(13, 2);
+    expect(highest(crosses.filter((p) => reach(p, 0)[0] > 9))).toBeCloseTo(22, 2);
+    expect(highest(pieces)).toBeCloseTo(22, 2);
+    // cuerpo de la torre, de 3 x 3 m al este del frente, y el octógono más angosto
+    const tower = pieces.filter((p) => highest([p]) === 17);
+    expect(tower.length).toBeGreaterThan(0);
+    expect(reach(tower[0], 0)[1] - reach(tower[0], 0)[0]).toBeCloseTo(3, 1);
+    const octagon = pieces.filter((p) => highest([p]) === 20);
+    expect(octagon).toHaveLength(1);
+    expect(new Set(octagon[0].points.map((q) => `${q[0].toFixed(2)},${q[1].toFixed(2)}`)).size).toBe(8);
+    expect(reach(octagon[0], 0)[1] - reach(octagon[0], 0)[0]).toBeLessThan(2.8);
+  });
+
+  it.skipIf(!existsSync(PY))('cuerpos bajos claros a los costados: el oeste de 7 m junto a la nave a 5 m, y el este de 5 m', () => {
+    const { pieces } = church();
+    const low = pieces.filter((p) => p.tint === 9 && reach(p, 1)[0] < -40 && highest([p]) <= 7.01);
+    const west = low.filter((p) => reach(p, 0)[0] < 1), east = low.filter((p) => reach(p, 0)[1] > 11);
+    expect(west).toHaveLength(1);
+    expect(highest(west)).toBeCloseTo(7, 1);
+    expect(Math.max(...west[0].points.filter((q) => q[0] < 0.5 && q[1] > -1).map((q) => q[2]))).toBeCloseTo(5, 1);
+    expect(highest(east)).toBeCloseTo(5, 2);
+  });
+
+  it.skipIf(!existsSync(PY))('pórtico de 4 m con tres puertas en arco, ventana redonda, dos pares en arco y ranura oscura en la torre', () => {
+    const { pieces } = church();
+    const flatten = (p: Part) => ({ piece: p, s: (reach(p, 0)[0] + reach(p, 0)[1]) / 2, w: reach(p, 0)[1] - reach(p, 0)[0], z: reach(p, 2), d: reach(p, 1) });
+    // las puertas: hojas de madera, retiradas en el pórtico
+    const doors = pieces.filter((p) => p.style === 2).map(flatten);
+    expect(doors.map((p) => Math.round(p.s * 10) / 10).sort((x, y) => x - y)).toEqual([3.7, 6, 8.3]);
+    for (const door of doors) {
+      expect(door.d[1]).toBeLessThan(-0.8);
+      expect(door.z[1]).toBeLessThan(3.8);
+      expectArch(door.piece);
+    }
+    // el pórtico: su techo y la pared de arriba empiezan a los 4 m, y el borde del frente sube 0,1 m más
+    const front = pieces.filter((p) => reach(p, 0)[1] - reach(p, 0)[0] > 6 && reach(p, 2)[0] > 3.5 && reach(p, 2)[1] < 4.5);
+    const spans = front.map((p) => [...reach(p, 1), ...reach(p, 2)].map((v) => Math.round(v * 100) / 100));
+    expect(spans.sort((x, y) => x[0] - y[0])).toEqual([[-1.2, 0, 3.75, 4], [-0.05, 0.15, 3.7, 4.1]]);
+    // cuatro pilares hasta el techo del pórtico, que deja tres vanos
+    const pillars = pieces.filter((p) => reach(p, 2)[0] === -4 && reach(p, 0)[1] - reach(p, 0)[0] < 0.5 && reach(p, 1)[0] > -0.5).map(flatten);
+    expect(pillars).toHaveLength(4);
+    const glass = pieces.filter((p) => p.tint === 2).map(flatten);
+    const round = glass.filter((p) => p.w > 1.5);
+    expect(round).toHaveLength(1);
+    expect(round[0].s).toBeCloseTo(6, 1);
+    expect(Math.abs(round[0].w - (round[0].z[1] - round[0].z[0]))).toBeLessThan(0.15); // la cara se redondea a la grilla del tile
+    const pairs = glass.filter((p) => p.w < 0.6 && p.z[1] < 8);
+    expect(pairs.map((p) => p.s > 6).sort()).toEqual([false, false, true, true]);
+    for (const pane of pairs) expectArch(pane.piece);
+    const slot = glass.filter((p) => p.z[1] - p.z[0] > 5);
+    expect(slot).toHaveLength(3); // al frente y a los dos costados de la torre; atrás queda lisa
+    expect(slot.filter((p) => p.d[0] > 0)).toHaveLength(1);
+  });
+
+  it.skipIf(!existsSync(PY))('nada sale del ala más de 1,5 m, ninguna pared lleva ventanas del motor y de lejos quedan torre y nave', () => {
+    const { pieces, wing } = church();
+    expect(pieces.every((p) => !p.engine)).toBe(true);
+    for (const p of pieces) expect(within(p.points, wing, 1.5), JSON.stringify([0, 1, 2].map((k) => reach(p, k)))).toBe(true);
+    const far = pieces.filter((p) => p.far);
+    expect(highest(far)).toBe(20);
+    expect(far.some((p) => p.tint === 10)).toBe(true);
+  });
+});
+
+describe('Escenario 28: la catedral también se dice estimada', () => {
+  it('registry/map.json y "About" dicen que la separación y la torre son estimadas', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    for (const text of [r.limitations, about]) {
+      expect(text).toMatch(/Catedral María Auxiliadora/);
+      expect(text).toMatch(/which part of the block is the cathedral[^.]*tower[^.]*estimated/i);
+    }
+    expect(r.coverage).toContain('Catedral María Auxiliadora');
+  });
+});
+
+describe.skipIf(!baked)('Tramo 15 en el mapa generado', () => {
+  const G = join(ROOT, '.geo', 'trelew');
+  const facts = () => python(`
+import json, numpy as np, shapely, models, pitches
+spec = models.load()['catedral']
+rows, ways = models.sources(${JSON.stringify(G)})
+old = models.at_point(spec, rows, ways)
+plan = models.plan('catedral', spec, old, ways)
+wing, rest = plan['whole'], plan['rest']
+a, b = np.array(plan['face'])
+others = [g for _, g in rows.values() if g is not old and g.area >= 12 and g.distance(wing) < 20]
+print(json.dumps({'front': float(np.linalg.norm(b - a)), 'area': [float(wing.area), float(rest.area), float(old.area)],
+  'overlap': float(sum(wing.intersection(g).area for g in [rest, *others])), 'paved': float(sum(g.area for g in pitches._paved(${JSON.stringify(tiles)}, wing))),
+  'ring': list(wing.exterior.coords), 'paint': models.PAINTS['catedral'], 'old': models.byte(old)}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+
+  it('Escenario 37: 12,5 m de frente, unos 635 m² de ala y el resto sin hueco, sin pisar vecinos, veredas ni calzadas', () => {
+    const g = data();
+    expect(Math.abs(g.front - 12.5)).toBeLessThanOrEqual(0.5);
+    const [wing, rest, block] = g.area;
+    expect(Math.abs(wing - 635)).toBeLessThan(10);
+    expect(Math.abs(wing + rest - block)).toBeLessThan(0.1);
+    expect(g.overlap).toBeLessThan(0.05);
+    expect(g.paved).toBeLessThan(0.05);
+  });
+
+  it('Escenario 26: 22 m hasta la cruz, sin salirse del ala, y al tocarla aparece su nombre', () => {
+    const g = data();
+    const close = (v: { x: number; n: number }, margin: number) => within([[v.x, v.n]], g.ring, margin);
+    const mine = [...vertices('b')].filter((v) => v.byte === g.paint && close(v, 3));
+    expect(mine.length).toBeGreaterThan(0);
+    expect(within(mine.map((v) => [v.x, v.n]), g.ring, 1.5)).toBe(true);
+    const zs = mine.map((v) => v.z);
+    expect(Math.abs(Math.max(...zs) - Math.min(...zs) - 4 - 22)).toBeLessThanOrEqual(0.5);
+    // el resto conserva su color y su altura
+    const kept = [...vertices('b')].filter((v) => v.byte === g.old && within([[v.x, v.n]], g.ring, 40));
+    expect(kept.length).toBeGreaterThan(0);
+    expect(Math.abs(Math.max(...kept.map((v) => v.z)) - Math.min(...kept.map((v) => v.z)) - 4 - 9.8)).toBeLessThanOrEqual(0.2);
+    expect(mapRecords().filter((r) => r.name === 'Catedral María Auxiliadora').length).toBeGreaterThan(0);
+  });
+});
+
 // para mirar el diff (escenarios 20 y 29); sin .git no hay rama y esos tests se saltan
 const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 const branch = existsSync(join(ROOT, '.git')) ? git('branch', '--show-current').trim() : '';
@@ -2449,7 +2735,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
