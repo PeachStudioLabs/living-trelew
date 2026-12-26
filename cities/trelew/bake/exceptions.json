@@ -1,6 +1,8 @@
 {
   "sparse": [],
-  "wooded": [],
+  "wooded": [
+    {"name": "Predio de Artes Visuales y Turismo", "sides": {"north": 823628708, "east": 1460947371, "south": 156538369, "west": 823628714}, "reason": "El predio que comparten el Museo de Artes Visuales y la Dirección de Turismo está arbolado y OpenStreetMap no lo dibuja", "confirmed": "2026-12-25, persona responsable", "buildings": ["artes", "turismo"]}
+  ],
   "falseBuildings": [
     {"id": "722b0ac2-bf17-4ff7-b2e5-dd013731f043", "reason": "Cancha al aire libre junto a Victoriano Ayuso, detectada como edificio", "confirmed": "2026-12-22, persona responsable", "pitch": true},
     {"id": "6b9e37ec-81b1-4543-a028-a88dc5998dc9", "reason": "Cancha al aire libre junto a Victoriano Ayuso, detectada como edificio", "confirmed": "2026-12-22, persona responsable", "pitch": true},
