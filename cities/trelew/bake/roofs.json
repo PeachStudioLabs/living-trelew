@@ -1,0 +1,14 @@
+{
+  "approximate": true,
+  "source": "local knowledge",
+  "maxArea": 500,
+  "ways": {
+    "Donald Borsella": [1299598263, 1299598262, 189074150],
+    "San David": [157791031],
+    "calle sin nombre del borde noreste": [639547821],
+    "Las Heras, al otro lado de Mario Abel Amaya": [1374306051],
+    "Ramón Molina, al otro lado de Mario Abel Amaya": [118256484],
+    "Cacique Nahuelpan, al otro lado de Mario Abel Amaya": [1374306048],
+    "borde suroeste, Camaruco, Pucará y una calle sin nombre": [148233215, 120448019, 259618624]
+  }
+}

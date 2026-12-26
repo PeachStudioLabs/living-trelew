@@ -32,6 +32,9 @@ PAINTS = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BA
 # alto de piso y de ventana de cada material, del sombreado del motor (web/src/engine/buildings.ts)
 FLOORS = {WALL: (2.9, 0.42), BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
 FAR = 4 * TILE
+# los niveles de detalle del motor, como (carpeta, lado del tile, margen para reconocer un edificio): de cerca el motor sigue
+# el contorno (lo simplifica 0,35 m); en m y l usa una versión más gruesa, simplificada hasta 2,5 m (tools/bake/bake.py, emit_mid)
+LEVELS = (('b', TILE, 0.3), ('m', TILE, 2.7), ('l', FAR, 2.7))
 
 def load():
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models.json'), encoding='utf8') as f:
@@ -1316,16 +1319,24 @@ def _rest(outline, p, a):
     verts, tris = solid(outline, [(float(top), 0.0, 0.0)], float(p[:, 1].min() / 16))
     return verts, tris, a[0], verts[:, 2] - (top - p[:, 3].max() / 8)
 
+def vertices_of(secs, size, tx, ty, margin):
+    """For a tile, a function that marks the vertices of a building: those with its colour byte on its outline."""
+    p = secs['p']
+    x, n = p[:, 0] / 16 + tx * size + size / 2, -p[:, 2] / 16 + ty * size + size / 2
+    def of(g):
+        mine = secs['a'][:, 1] == byte(g)
+        mine[mine] = shapely.contains_xy(g.minimum_rotated_rectangle.buffer(margin), x[mine], n[mine])
+        return mine
+    return of
+
 def _strip(secs, old, size, tx, ty, margin):
     """Take out of a tile the triangles of the old buildings: their colour byte and every corner on their outline.
     Returns how many went for each, and their vertices."""
-    p = secs['p']
-    x, n = p[:, 0] / 16 + tx * size + size / 2, -p[:, 2] / 16 + ty * size + size / 2
+    p, of = secs['p'], vertices_of(secs, size, tx, ty, margin)
     tris = secs['i'].astype('i8').reshape(-1, 3)
     gone, removed = np.zeros(len(tris), bool), []
     for g in old:
-        mine = (secs['a'][:, 1] == byte(g)) & shapely.contains_xy(g.minimum_rotated_rectangle.buffer(margin), x, n)
-        hit = mine[tris].all(axis=1)
+        hit = of(g)[tris].all(axis=1)
         removed.append(int(hit.sum()))
         gone |= hit
     taken = np.unique(tris[gone])
@@ -1349,9 +1360,7 @@ def build(out, spec, shape, old):
     base = float(pitches._plane(base_tris[hit[0]], *front))
     pieces = parts(shape, spec, base)
 
-    # margen para reconocer el bloque viejo: de cerca el motor sigue el contorno (lo simplifica 0,35 m); en m y l usa
-    # una versión más gruesa, simplificada hasta 2,5 m (tools/bake/bake.py, emit_mid)
-    for kind, size, margin in (('b', TILE, 0.3), ('m', TILE, 2.7), ('l', FAR, 2.7)):
+    for kind, size, margin in LEVELS:
         kx, ky = (tx, ty) if size == TILE else (math.floor(tx / 4), math.floor(ty / 4))
         path = f'{out}/{kind}/{kx}_{ky}.bin'
         head, secs = pitches.read_tile(path)
