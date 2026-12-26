@@ -1,5 +1,5 @@
-"""Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad, the Banco Nación and the Glorieta
-with shapes of their own.
+"""Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad, the Banco Nación, the Glorieta,
+the Museo de Artes Visuales, the Museo Regional and the Dirección de Turismo with shapes of their own.
 
 Run by cities/trelew/bake.sh after world.sh: rewrites the building tiles (b, m and l), in the engine's own tile format.
 What it replaces and every estimated value are in models.json. Points are local metres (x east, n north, z up)."""
@@ -14,13 +14,19 @@ from geo import TILE, fwd
 BRICK, STONE, GREY, PLAIN, WHITE, GLASS = 1, 3, 6, 8, 9, 2
 WOOD = 2  # el estilo «brownstone»: su marrón es lo más parecido a una puerta de madera
 # «wood»: el único claro sin manchas en los remates planos ni luz propia de noche. El 10 es el techo rojo del motor
-WALL, RED = 0, 10
+WALL, RED, MAROON = 0, 10, 11
 # byte de color de cada pieza: elige el color dentro de la gama del motor. Uno por modelo, para distinguirlos
 PAINT = 102  # Salón San David: ladrillo rojizo y techo gris claro
 CHAPEL = 101  # la capilla: el mismo ladrillo, sin la luz de vidriera que el motor enciende de noche en algunos
 CREAM = 29  # la municipalidad: el crema más cálido de la piedra (bytes bajo 64), también sin esa luz
 BANK = 75  # el banco: blanco a media luz, y gris claro en el techo del fondo
 GAZEBO = 8  # la glorieta: el crema amarillento de la madera
+ARTS = 43  # el museo de artes visuales: el crema de la piedra, sin el brillo de local comercial que el motor da de noche
+REGION = 141  # el museo regional: va en blanco
+TOURISM = 42  # la dirección de turismo: el mismo crema que artes visuales, también sin brillo de noche
+FRAME = 0.15  # metros de marco alrededor de cada vidrio de los museos y de turismo
+PAINTS = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK, 'glorieta': GAZEBO, 'artes': ARTS,
+          'regional': REGION, 'turismo': TOURISM}
 # alto de piso y de ventana de cada material, del sombreado del motor (web/src/engine/buildings.ts)
 FLOORS = {WALL: (2.9, 0.42), BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
 FAR = 4 * TILE
@@ -37,8 +43,9 @@ def byte(geom):
 def _stop(spec, why):
     raise SystemExit(f'models.py: {spec["name"]}: {why}')
 
-def places(geo_dir):
-    """The OpenStreetMap buildings that models.json names, as {name: [outline, ...]}, and its streets, as {name: line}."""
+def places(geo_dir, extract=None):
+    """The OpenStreetMap buildings that models.json names, as {name: [outline, ...]}, and its streets, as {name: line},
+    from the extract of the bake or another one."""
     specs = load().values()
     wanted = {s['name'] for s in specs if 'detections' not in s}
     asked = {n for s in specs for n in [*s.get('streets', []), *([s['street']] if 'street' in s else [])]}
@@ -52,7 +59,7 @@ def places(geo_dir):
             x, n = fwd([p.location.lon for p in w.nodes], [p.location.lat for p in w.nodes])
             if is_building: named.setdefault(name, []).append(shapely.Polygon(np.column_stack([x, n])))
             else: lines.setdefault(name, []).append(shapely.LineString(np.column_stack([x, n])))
-    Named().apply_file(os.path.join(geo_dir, 'osm', 'region.osm.pbf'), locations=True)
+    Named().apply_file(extract or os.path.join(geo_dir, 'osm', 'region.osm.pbf'), locations=True)
     return named, {name: shapely.union_all(found) for name, found in lines.items()}
 
 def _matcher(spec, rows):
@@ -254,7 +261,9 @@ def _prism(back, front, hubs=()):
 def plan(kind, spec, block, around):
     """Where the front of a model found by name goes, and the outline it is built on. around: what the model is placed by,
     its streets by name or, for the Glorieta, the ways of its square by identifier."""
-    return {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan, 'glorieta': _bandstand_plan}[kind](spec, block, around)
+    by_kind = {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan, 'glorieta': _bandstand_plan,
+               'artes': _artes_plan, 'regional': _regional_plan, 'turismo': _tourism_plan}
+    return by_kind[kind](spec, block, around)
 
 def _street(spec, streets, name):
     if name not in streets: _stop(spec, f'the street {name} is not in the OpenStreetMap extract')
@@ -350,10 +359,75 @@ def _bandstand_plan(spec, block, ways):
     bearing = spec['frontBearing']['value']
     reach = max(h['platformRadius'], h['roofRadius'], h['platformRadius'] * math.cos(math.pi / 8) + h['stairs'][1])
     if reach > radius: _stop(spec, f'it reaches {reach:.1f} m, outside the circle of the paths ({radius:.1f} m)')
+    towards = np.array((math.sin(math.radians(bearing)), math.cos(math.radians(bearing))))
     return {'kind': 'glorieta', 'whole': _octagon(centre, h['platformRadius'], bearing), 'front': centre, 'centre': centre,
             'bearing': bearing, 'circle': radius,
             # sin copas sobre ella ni sobre la franja de delante de la escalera
-            'clear': (max(h['platformRadius'], h['roofRadius']), spec['openFront'])}
+            'clear': (shapely.LineString([centre, centre + towards * spec['openFront']]),
+                      max(h['platformRadius'], h['roofRadius']))}
+
+def _museum_plan(spec, block):
+    """The face of a museum, from left to right as seen from the front, on the line of its most protruding wall, and the
+    walls of the outline that look that way, as (from, to, out, ends): metres along the face and out of it, and the two
+    corners."""
+    bearing = math.radians(spec['frontBearing']['value'])
+    out = np.array((math.sin(bearing), math.cos(bearing)))
+    right = np.array((-out[1], out[0]))
+    ring = np.asarray(orient(block).exterior.coords)
+    s, d = ring @ right, ring @ out
+    left, edge = s.min(), d.max()
+    fronts = []
+    for p, q in zip(ring[:-1], ring[1:]):
+        side = q - p
+        if (side[1] * out[0] - side[0] * out[1]) / np.linalg.norm(side) < 0.9: continue
+        p, q = sorted((p, q), key=lambda c: c @ right)
+        fronts.append((float(p @ right - left), float(q @ right - left), float((p + q) @ out / 2 - edge), (p, q)))
+    if len(fronts) < 3: _stop(spec, f'the outline has {len(fronts)} fronts facing that side, not three or more')
+    a = right * left + out * edge
+    b = a + right * float(np.ptp(s))
+    face = _front(a, b, (a + b) / 2 - out)
+    # 'face' va al revés, como en los otros modelos: con el exterior a la izquierda
+    return {'whole': block, 'face': (b, a), 'front': (a + b) / 2, 'facade': face,
+            'fronts': sorted(fronts, key=lambda f: f[0]),
+            'clear': _open(spec, block, face, 0, face.length)}
+
+def _open(spec, block, face, s0, s1):
+    """No crowns over the building, nor over the strip from s0 to s1 ahead of its face."""
+    return shapely.union_all([block, face.strip(s0, s1, -4, spec['openFront'])]), 0.3
+
+def _setback(spec, block, out):
+    """The walls behind a gallery: the outline without its depth on the side that out points to."""
+    back = shapely.transform(block, lambda c: c - out * spec['values']['gallery']['value'][0])
+    return max(shapely.get_parts(block.intersection(back)), key=lambda g: g.area).simplify(0.05)
+
+def _artes_plan(spec, block, around):
+    """The trees are kept off the width of the main gable only, the first one from the left."""
+    shape = _museum_plan(spec, block)
+    face = shape['facade']
+    main = shape['fronts'][0]
+    return {**shape, 'kind': 'artes', 'walls': _setback(spec, block, face.out), 'clear': _open(spec, block, face, *main[:2]),
+            # delante del cuerpo retirado y del segundo hastial
+            'ahead': face.strip(main[1], face.length, -4, 60)}
+
+def _tourism_plan(spec, block, streets):
+    """A single front, on the side of its street, with the trees kept off its middle."""
+    a, b = _chapel_plan(spec, block, streets)['face']
+    face = _front(a, b)
+    half = spec['openWidth'] / 2
+    return {'kind': 'turismo', 'whole': block, 'face': (a, b), 'front': (a + b) / 2, 'facade': face,
+            'fronts': [(0.0, face.length, 0.0, (a, b))], 'walls': _setback(spec, block, face.out),
+            'clear': _open(spec, block, face, face.length / 2 - half, face.length / 2 + half),
+            'ahead': face.strip(0, face.length, -4, 60)}
+
+def _regional_plan(spec, block, around):
+    """The most protruding front is the porch: it is left open, back to the wall on its left."""
+    shape = _museum_plan(spec, block)
+    fronts = shape['fronts']
+    k = max(range(len(fronts)), key=lambda i: fronts[i][2])
+    if not 0 < k < len(fronts) - 1: _stop(spec, 'the porch does not stand between two of the fronts')
+    (s0, s1), wall = fronts[k][:2], fronts[k - 1][2]
+    walls = max(shapely.get_parts(block.difference(shape['facade'].strip(s0, s1, wall, 1))), key=lambda g: g.area)
+    return {**shape, 'kind': 'regional', 'walls': walls.simplify(0.05), 'porch': k}
 
 def _smooth(style, tint, top):
     """A v that the engine leaves without windows (above top) and without the shade it draws under a sill, which does
@@ -441,7 +515,9 @@ def parts(shape, spec, base):
     h = {k: e['value'] for k, e in spec['values'].items()}
     # el salón queda como se aprobó
     pieces = _Pieces(base, shape['kind'] != 'salon')
-    {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank, 'glorieta': _bandstand}[shape['kind']](pieces, shape, h)
+    by_kind = {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank, 'glorieta': _bandstand,
+               'artes': _artes, 'regional': _regional, 'turismo': _tourism}
+    by_kind[shape['kind']](pieces, shape, h)
     return pieces.found
 
 def _slopes(facade, base, along, s, w, eave, apex):
@@ -450,13 +526,31 @@ def _slopes(facade, base, along, s, w, eave, apex):
     return [_plane(facade.at(s - w / 2, 0), base + eave, along, rise),
             _plane(facade.at(s + w / 2, 0), base + eave, -along, rise)]
 
-def _verge(pieces, facade, ends, peak, eave, apex, below, above, proud, style):
+def _gable(facade, base, along, s, w, eave, apex, deep, within):
+    """The roof of a gable on a face, as (domain, planes): it goes deep metres back and closes there with a slope, so no
+    wall is left hanging."""
+    back = _plane(facade.at(s, -deep), base + eave, facade.out, (apex - eave) / (w / 2))
+    domain = facade.strip(s - w / 2, s + w / 2, 0, -deep)
+    return domain.intersection(within), [*_slopes(facade, base, along, s, w, eave, apex), back]
+
+def _over(roofs, least):
+    """A function that gives the height of the walls under several roofs: that of the highest one over the point."""
+    def top(p):
+        point = shapely.Point(p)
+        return max([_level(planes)(p) for domain, planes in roofs if domain.distance(point) < 0.005] or [least])
+    return top
+
+def _extrude(pieces, facade, profile, d0, d1, style, top, tint=0, far=True):
+    """A flat shape of (s, z) points on a face, given the thickness from d0 to d1 metres out of it."""
+    pieces.add(_prism([(*facade.at(s, d0), pieces.base + z) for s, z in profile],
+                      [(*facade.at(s, d1), pieces.base + z) for s, z in profile]), style, top, tint, far=far)
+
+def _verge(pieces, facade, ends, peak, eave, apex, below, above, proud, style, tint=WHITE):
     """The white edge of a gable: a band along each slope, from its end up to the peak, reaching proud metres out of
     the face, from below metres under the line of the roof to above metres over it."""
     for end in ends:
         profile = [(end, eave - below), (peak, apex - below), (peak, apex + above), (end, eave + above)]
-        pieces.add(_prism([(*facade.at(s, -0.05), pieces.base + z) for s, z in profile],
-                          [(*facade.at(s, proud), pieces.base + z) for s, z in profile]), style, apex, WHITE, far=False)
+        _extrude(pieces, facade, profile, -0.05, proud, style, apex, tint, far=False)
 
 def _stairs(pieces, facade, mid, width, start, end, floor, steps):
     """Steps down from a floor, from start to end metres out of the face."""
@@ -664,19 +758,13 @@ def _bank(pieces, shape, h):
     gables = [(face, face.length / 2 + entrance[0], entrance[1], entrance[2])]
     gables += [(mayo, *g) for g in h['mayoGables']] + [(fontana, *g) for g in h['fontanaGables']]
     for facade, s, w, apex in gables:
-        deep = h['gableDepth']
-        # atrás cierra con un faldón, sin pared colgada
-        back = _plane(facade.at(s, -deep), base + eave, facade.out, (apex - eave) / (w / 2))
-        domain = facade.strip(s - w / 2, s + w / 2, 0, -deep)
         # no es facade.along: difiere por redondeo, y con ese cambian los triángulos del techo que se aprobó
         along = facade.at(1, 0) - facade.at(0, 0)
-        roofs.append((domain.intersection(shape['main']), [*_slopes(facade, base, along, s, w, eave, apex), back]))
+        roofs.append(_gable(facade, base, along, s, w, eave, apex, h['gableDepth'], shape['main']))
 
     mesh, corners = _cap(roofs)
     add(mesh, GREY, ridge, RED)
-    def top(p):
-        point = shapely.Point(p)
-        return max([_level(planes)(p) for domain, planes in roofs if domain.distance(point) < 0.005] or [base + eave])
+    top = _over(roofs, base + eave)
     add(_walls(_edges(shape['main']), low, lambda p: base + eave), WALL, eave, WHITE)
     add(_walls(_edges(shape['main']), base + eave, top, corners), WALL, ridge, WHITE)
 
@@ -775,6 +863,15 @@ def _tower(pieces, shape, h):
         _window(pieces, facade, facade.length / 2, 0.9, clock_top + 1.3, belfry_top - 0.8)
     roof(belfry + 0.7, belfry_top, top, top)
 
+def _railing(pieces, facade, a0, a1, floor, height, tint=0):
+    """A simple railing along a face, from a0 to a1: handrail, lower rail and balusters about a metre apart."""
+    for z0, z1 in ((floor + 0.2, floor + 0.32), (floor + height - 0.14, floor + height)):
+        pieces.slab(facade.strip(a0, a1, -0.06, 0.06), z0, z1, WALL, tint, far=False)
+    count = max(1, round(a1 - a0))
+    for i in range(1, count + 1):
+        s = a0 + (a1 - a0) * i / (count + 1)
+        pieces.slab(facade.strip(s - 0.06, s + 0.06, -0.05, 0.05), floor, floor + height, WALL, tint, far=False)
+
 def _bandstand(pieces, shape, h):
     base, add, slab = pieces.base, pieces.add, pieces.slab
     centre = shape['centre']
@@ -812,12 +909,7 @@ def _bandstand(pieces, shape, h):
         if k == 0:
             spans = [(side, rail.length / 2 - width / 2), (rail.length / 2 + width / 2, rail.length - side)]
         for a0, a1 in spans:
-            for z0, z1 in ((floor + 0.2, floor + 0.32), (floor + h['railing'] - 0.14, floor + h['railing'])):
-                slab(rail.strip(a0, a1, -0.06, 0.06), z0, z1, WALL, far=False)
-            count = max(1, round(a1 - a0))
-            for i in range(1, count + 1):
-                s = a0 + (a1 - a0) * i / (count + 1)
-                slab(rail.strip(s - 0.06, s + 0.06, -0.05, 0.05), floor, floor + h['railing'], WALL, far=False)
+            _railing(pieces, rail, a0, a1, floor, h['railing'])
             if k == 0:  # los dos postes de la entrada
                 s = a1 if a0 == side else a0
                 slab(rail.strip(s - 0.09, s + 0.09, -0.09, 0.09), floor, floor + h['railing'] + 0.1, WALL, far=False)
@@ -846,22 +938,201 @@ def _bandstand(pieces, shape, h):
     mast = shapely.box(*(centre - 0.07), *(centre + 0.07))
     slab(mast, h['spireTop'] - 0.2, h['mast'], PLAIN, WHITE, far=False)
 
-def _clear_trees(out, centre, bearing, radius, ahead):
-    """Take out of the tree tiles every tree whose crown reaches within radius metres of the model or of the strip that
-    goes ahead metres from its centre towards its front, so that none goes through it or hides it. The engine draws crowns
-    about half as wide, on each side, as the tree is tall (web/src/engine/trees.ts)."""
-    front = np.array((math.sin(math.radians(bearing)), math.cos(math.radians(bearing))))
-    reach = ahead + radius + 7
-    for tx, ty in {(math.floor((centre[0] + dx) / TILE), math.floor((centre[1] + dn) / TILE))
-                   for dx in (-reach, reach) for dn in (-reach, reach)}:
+def _under_roofs(pieces, shape, roofs, eave, tint):
+    """The roof and the walls of a museum or of the tourism office, smooth: their windows are their own."""
+    base, low, add = pieces.base, pieces.low, pieces.add
+    mesh, corners = _cap(roofs)
+    add(mesh, GREY, float(mesh[0][:, 2].max()) - base, MAROON)
+    smooth = 0.95 * FLOORS[STONE][0]  # como en shell: ni ventanas ni sombra
+    add(_walls(_edges(shape['walls']), low, _over(roofs, base + eave), corners), STONE, round(smooth), tint, v=smooth)
+
+def _pane(pieces, wall, s, w, z0, spring, d=0.0, rise=0, frame=WHITE):
+    """A window on a wall d metres out of a face: its frame and, ahead of it, the glass. Rectangular, or with a segmental
+    arch that rises above the spring line."""
+    for grow, ahead, style, tint in ((FRAME, 0.12, PLAIN, frame), (0, 0.27, WALL, GLASS)):
+        half, top = w / 2 + grow, spring + grow
+        head = [(s + half, top), (s - half, top)]
+        if rise:
+            radius = (half ** 2 + rise ** 2) / (2 * rise)
+            turn = math.asin(half / radius)
+            head = [(s + radius * math.sin(t), top + rise - radius + radius * math.cos(t)) for t in np.linspace(turn, -turn, 9)]
+        _panel(pieces, wall, [(s - half, z0 - grow), (s + half, z0 - grow), *head], (s, (z0 + spring) / 2), d + ahead,
+               style, tint, top + rise)
+
+def _other_windows(pieces, shape, w, z0, spring, taken, rise=0, frame=WHITE):
+    """The same window, evenly spaced, on every wall long enough that taken(facing, s, d) does not rule out: how much it
+    faces the front, and where its middle is."""
+    face = shape['facade']
+    for p, q in _edges(shape['walls']):
+        wall = _front(q, p)  # el contorno gira al revés que las agujas: así el exterior queda afuera
+        middle = (p + q) / 2 - face.at(0, 0)
+        if wall.length < w + 1.2 or taken(wall.out @ face.out, middle @ face.along, middle @ face.out): continue
+        count = max(1, int(wall.length // 3.5))
+        for k in range(count):
+            _pane(pieces, wall, wall.length * (k + 0.5) / count, w, z0, spring, rise=rise, frame=frame)
+
+def _gallery(pieces, shape, h):
+    """A low gallery ahead of each front, with a window in every bay between its posts, a door in the middle bay of the
+    first front, and windows on the other walls."""
+    base, slab = pieces.base, pieces.slab
+    face, walls, fronts = shape['facade'], shape['walls'], shape['fronts']
+    depth, low, high = h['gallery']
+    spacing, side = h['posts']
+    w, z0, spring = h['window']
+    centre = np.asarray(walls.centroid.coords[0])
+
+    # piso, techo bajo, borde blanco, postes con riostras y baranda
+    floor = h['floor']
+    for k, (s0, s1, d, ends) in enumerate(fronts):
+        slab(face.strip(s0, s1, d - depth, d), -4, floor, PLAIN)
+        ring = lambda s: [(*face.at(s, d + out), base + z) for out, z in ((0, low), (-depth, high), (-depth, high + 0.15), (0, low + 0.15))]
+        pieces.add(_prism(ring(s0), ring(s1)), WALL, high + 0.15, MAROON)  # casi plano: en otros materiales el motor lo mancha o lo agrisa
+        slab(face.strip(s0, s1, d, d + 0.1), low - 0.15, low + 0.15, PLAIN, WHITE)
+        rail = _front(face.at(0, d - 0.15), face.at(face.length, d - 0.15), centre)
+        wall = _front(*(p - face.out * depth for p in ends), centre)
+        bays = math.ceil((s1 - s0 - 0.4) / spacing)
+        if k == 0: bays += 1 - bays % 2  # con la puerta al centro, los tramos son impares: si no, cae un poste delante
+        posts = np.linspace(s0 + 0.2, s1 - 0.2, bays + 1)
+        for s in posts:
+            slab(rail.strip(s - side / 2, s + side / 2, -side / 2, side / 2), floor, low, PLAIN, WHITE)
+        for bay, (a, b) in enumerate(zip(posts[:-1], posts[1:])):
+            door = k == 0 and bay == bays // 2
+            if not door: _railing(pieces, rail, a + side / 2, b - side / 2, floor, h['railing'], WHITE)
+            for p, way in ((a, 1), (b, -1)):
+                brace = [(p, low - 0.6), (p + way * 0.55, low), (p + way * 0.4, low), (p, low - 0.45)]
+                _extrude(pieces, rail, brace, -0.05, 0.05, PLAIN, low, WHITE, far=False)
+            middle = float((rail.at((a + b) / 2, 0) - wall.at(0, 0)) @ wall.along)
+            if not door:
+                _pane(pieces, wall, middle, w, z0, spring)
+                continue
+            width, height = h['door']
+            box = [(middle - width / 2, floor), (middle + width / 2, floor), (middle + width / 2, floor + height), (middle - width / 2, floor + height)]
+            _panel(pieces, wall, box, (middle, floor + height / 2), 0.12, WOOD, 0, floor + height)
+
+    # sin ventanas detrás de una galería: ni en los frentes ni en los costados que quedan bajo su techo
+    under = lambda s, d: any(s0 - 0.2 <= s <= s1 + 0.2 and at - depth <= d <= at for s0, s1, at, _ in fronts)
+    _other_windows(pieces, shape, w, z0, spring, lambda facing, s, d: facing > 0.9 or under(s, d))
+
+def _artes(pieces, shape, h):
+    base = pieces.base
+    face, walls, fronts, eave = shape['facade'], shape['walls'], shape['fronts'], h['eave']
+    depth = h['gallery'][0]
+    centre = np.asarray(walls.centroid.coords[0])
+
+    # dos alas con hastial al frente y, entre ellas, el cuerpo largo con la cumbrera a lo largo
+    wings, roofs = [], []
+    for (s0, s1, _, ends), apex in ((fronts[0], h['ridge']), (fronts[-1], h['wingRidge'])):
+        # sobre la línea real de la pared: unos centímetros al costado y la punta del hastial queda sin cerrar
+        wall = _front(*(p - face.out * depth for p in ends), centre)
+        wings.append((wall, apex))
+        domain = face.strip(s0, s1, -60, 1).intersection(walls)
+        roofs.append((domain, _slopes(wall, base, wall.along, wall.length / 2, wall.length, eave, apex)))
+    m0, m1, d, _ = fronts[len(fronts) // 2]
+    front = d - depth
+    middle = walls.intersection(face.strip(m0 + 0.5, m1 - 0.5, -60, 1))
+    back = float(min((np.asarray(p) - face.at(0, 0)) @ face.out for p in middle.exterior.coords))
+    slope = (h['longRidge'] - eave) / ((front - back) / 2)
+    ends = [(s0 + s1) / 2 for s0, s1, *_ in (fronts[0], fronts[-1])]
+    roofs.append((face.strip(*ends, back, front).intersection(walls),
+                  [_plane(face.at(0, front), base + eave, -face.out, slope), _plane(face.at(0, back), base + eave, face.out, slope)]))
+    _under_roofs(pieces, shape, roofs, eave, 0)
+    for wall, apex in wings:
+        _verge(pieces, wall, (0, wall.length), wall.length / 2, eave, apex, h['trim'], 0.08, 0.2, PLAIN)
+
+    _gallery(pieces, shape, h)
+
+def _tourism(pieces, shape, h):
+    """Like the Museo de Artes Visuales, much smaller: a hipped roof with a gable on the front and a low gallery."""
+    base = pieces.base
+    face, walls, eave, apex = shape['facade'], shape['walls'], h['eave'], h['gableApex']
+    _, short = sorted(np.linalg.norm(np.diff(walls.minimum_rotated_rectangle.exterior.coords[:3], axis=0), axis=1))[::-1]
+    hips = _hips(walls, base + eave, (h['ridge'] - eave) / (short / 2))
+    (_, _, _, ends), = shape['fronts']
+    wall = _front(*(p - face.out * h['gallery'][0] for p in ends), np.asarray(walls.centroid.coords[0]))
+    w, mid = h['gableWidth'], wall.length / 2
+    gable = _gable(wall, base, wall.along, mid, w, eave, apex, h['gableDepth'], walls)
+    _under_roofs(pieces, shape, [(walls, hips), gable], eave, 0)
+    _verge(pieces, wall, (mid - w / 2, mid + w / 2), mid, eave, apex, h['trim'], 0.08, 0.2, PLAIN)
+    _gallery(pieces, shape, h)
+
+def _regional(pieces, shape, h):
+    base, slab = pieces.base, pieces.slab
+    face, walls, fronts, eave = shape['facade'], shape['walls'], shape['fronts'], h['eave']
+    k = shape['porch']
+    (_, _, left, west), (s0, s1, porch, _), (_, _, right, east) = fronts[k - 1:k + 2]
+    mid = (s0 + s1) / 2
+    centre = np.asarray(walls.centroid.coords[0])
+
+    # el techo largo, con la cumbrera a lo largo del frente, y un hastial a cada lado del pórtico
+    back = float(min((np.asarray(p) - face.at(0, 0)) @ face.out for p in walls.exterior.coords))
+    slope = (h['ridge'] - eave) / ((right - back) / 2)
+    roofs = [(walls, [_plane(face.at(0, right), base + eave, -face.out, slope), _plane(face.at(0, back), base + eave, face.out, slope)])]
+    offset, w, deep = h['gable']
+    gables = []
+    for s, ends in ((mid - offset, west), (mid + offset, east)):
+        wall = _front(*ends, centre)  # la pared real, como en el otro museo
+        s = float((face.at(s, 0) - ends[0]) @ wall.along)
+        gables.append((wall, s))
+        roofs.append(_gable(wall, base, wall.along, s, w, eave, h['gableApex'], deep, walls))
+    _under_roofs(pieces, shape, roofs, eave, WHITE)
+    z0, spring, rise = h['window']
+    for across, width in h['frontWindows']:
+        # cada ventana del frente va en la pared que tiene detrás: la de la izquierda del pórtico o la de la derecha
+        ends = west if across < 0 else east
+        front = _front(*ends, centre)
+        _pane(pieces, front, float((face.at(mid + across, 0) - ends[0]) @ front.along), width, z0, spring, rise=rise, frame=0)
+    # los tres frentes ya tienen las suyas, y en los costados del pórtico no van
+    taken = lambda facing, at, d: (facing > 0.9 and d > porch - 4) or (s0 - 0.2 <= at <= s1 + 0.2 and d > left)
+    _other_windows(pieces, shape, h['sideWidth'], z0, spring, taken, rise, 0)
+    width, height = h['door']
+    wall = _front(*west, centre)
+    hinge = float((face.at(mid, 0) - west[0]) @ wall.along)
+    box = lambda a0, a1, z0, z1: [(a0, z0), (a1, z0), (a1, z1), (a0, z1)]
+    _panel(pieces, wall, box(hinge - width / 2, hinge + width / 2, 0, height), (hinge, height / 2), 0.12, PLAIN, 0, height)
+    for a0, a1 in ((hinge - width / 2 + 0.12, hinge - 0.06), (hinge + 0.06, hinge + width / 2 - 0.12)):
+        _panel(pieces, wall, box(a0, a1, 1, height - 0.15), ((a0 + a1) / 2, (height + 0.85) / 2), 0.27, WALL, GLASS, height - 0.15)
+    for wall, s in gables:
+        _verge(pieces, wall, (s - w / 2, s + w / 2), s, eave, h['gableApex'], 0.2, 0.08, 0.2, PLAIN, 0)
+
+    offset, behind, width, thick = h['chimneys']
+    for s in (mid - offset, mid + offset):
+        slab(face.strip(s - width / 2, s + width / 2, right - behind - thick, right - behind), eave, h['chimneyTop'],
+             PLAIN, WHITE)
+
+    # el pórtico: dos columnas, el frontón escalonado, su techo y el mástil
+    beam, shoulder, apex = h['portico']
+    side = h['pillar']
+    for a0 in (s0, s1 - side):
+        slab(face.strip(a0, a0 + side, porch - side, porch), -4, beam, PLAIN, WHITE)
+    step = 0.45
+    profile = [(s0, beam), (s1, beam), (s1, shoulder), (s1 - step, shoulder), (mid, apex), (s0 + step, shoulder), (s0, shoulder)]
+    _extrude(pieces, face, profile, porch - side, porch, PLAIN, apex, WHITE)
+    slab(face.strip(s0, s1, left, porch - side), beam, beam + 0.25, PLAIN)
+    slab(face.strip(mid - 0.07, mid + 0.07, porch - side / 2 - 0.07, porch - side / 2 + 0.07), apex - 0.3, h['mast'],
+         PLAIN, WHITE, far=False)
+
+def crown(height):
+    """How far the engine draws a crown, on each side: about half as wide as the tree is tall (web/src/engine/trees.ts)."""
+    return np.minimum(height / 2, 6.4)
+
+def crowded(area, radius, points, heights):
+    """Which trees have a crown that reaches within radius metres of an area."""
+    return shapely.distance(area, shapely.points(points)) - crown(heights) < radius
+
+def _clear_trees(out, area, radius):
+    """Take out of the tree tiles every tree whose crown reaches within radius metres of an area: the model and the strip
+    ahead of its front, so that none goes through it or hides it."""
+    x0, n0, x1, n1 = area.bounds
+    margin = radius + 7
+    for tx, ty in {(math.floor(x / TILE), math.floor(n / TILE))
+                   for x in (x0 - margin, x1 + margin) for n in (n0 - margin, n1 + margin)}:
         path = f'{out}/t/{tx}_{ty}.bin'
         if not os.path.exists(path + '.gz'): continue
         head, secs = pitches.read_tile(path)
         if 't' not in secs: continue
         t = secs['t']
-        at = np.column_stack([t[:, 0] / 16 + tx * TILE + TILE / 2, -t[:, 2] / 16 + ty * TILE + TILE / 2]) - centre
-        away = np.linalg.norm(at - np.outer(np.clip(at @ front, 0, ahead), front), axis=1)
-        keep = away - np.minimum(t[:, 3] / 20, 6.4) >= radius
+        at = np.column_stack([t[:, 0] / 16 + tx * TILE + TILE / 2, -t[:, 2] / 16 + ty * TILE + TILE / 2])
+        keep = ~crowded(area, radius, at, t[:, 3] / 10)
         if keep.all(): continue
         secs['t'] = t[keep]
         codec.write(path, head, secs)
@@ -883,7 +1154,7 @@ def records(shape, spec, base):
     if shape['kind'] != 'salon':
         a, b = shape['face']
         inward = np.array((b[1] - a[1], a[0] - b[0])) / np.linalg.norm(b - a)
-        top = h['parapet'] if shape['kind'] == 'municipalidad' else h['ridge']
+        top = h[{'municipalidad': 'parapet', 'regional': 'gableApex'}.get(shape['kind'], 'ridge')]
         tower = [(_square(shape, h, h['towerSide'] + 1), h['towerTop'])] if shape['kind'] == 'banco' else []
         return [(g, top) for g in _slices(shape['whole'], a, inward)] + tower
     start, end = shape['facade']
@@ -908,7 +1179,7 @@ def _strip(secs, old, size, tx, ty, margin):
 
 def build(out, spec, shape, old):
     """Replace the old buildings, on every level of detail, with the model."""
-    paint = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK, 'glorieta': GAZEBO}[shape['kind']]
+    paint = PAINTS[shape['kind']]
     centre = shape['whole'].representative_point()
     tx, ty = math.floor(centre.x / TILE), math.floor(centre.y / TILE)
     for g in old:
@@ -955,7 +1226,7 @@ def build(out, spec, shape, old):
             added = [[*box(g), round(base * 4), round((base + top) * 4), len(head['names']) - 1] for g, top in records(shape, spec, base)]
             secs['info'] = np.concatenate([info[keep], np.array(added)]).astype('i2').reshape(-1)
         codec.write(path, head, secs)
-    if 'clear' in shape: _clear_trees(out, shape['centre'], shape['bearing'], *shape['clear'])
+    if 'clear' in shape: _clear_trees(out, *shape['clear'])
 
 def draw(geo_dir, out):
     specs = load()
@@ -967,7 +1238,7 @@ def draw(geo_dir, out):
     check(front, spec, obstacles(geo_dir, out, spec, front, rows, ways))
     models = [(spec, front, [*detections, back])]
     # se ubican todos antes de escribir nada
-    for kind in ('capilla', 'municipalidad', 'banco', 'glorieta'):
+    for kind in ('capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo'):
         block = locate(specs[kind], rows, named)
         models.append((specs[kind], plan(kind, specs[kind], block, ways if kind == 'glorieta' else streets), [block]))
     for spec, shape, old in models:

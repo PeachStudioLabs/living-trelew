@@ -1,6 +1,6 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -11,8 +11,8 @@
 | 5 | Capilla Tabernacl y Municipalidad con forma propia | mergeado (PR #7) |
 | 6 | Colores de techo en el motor (empieza midiendo; más de 5 líneas, se para) | mergeado (PR #8) |
 | 7 | Banco de la Nación con forma propia | mergeado (PR #9) |
-| 8 | Glorieta de la Plaza Independencia | en PR |
-| 9 | Museo Municipal de Artes Visuales y Museo Regional | pendiente |
+| 8 | Glorieta de la Plaza Independencia | mergeado (PR #10) |
+| 9 | Museo Municipal de Artes Visuales, Museo Regional, Dirección de Turismo y árboles de su predio | en PR |
 | 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | pendiente |
 | 10 | Techos turquesas (depende del 6) | pendiente |
 | 11 | Barrios con nombre | pendiente |
@@ -20,13 +20,13 @@
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 9 (Museo Municipal de Artes Visuales y Museo Regional) cuando se mergee el PR del tramo 8.
+**Siguiente paso:** tramo 15 (catedral María Auxiliadora) cuando se mergee el PR del tramo 9.
 
-**Ramas:** el tramo 8 va en `nuevo/glorieta`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
+**Ramas:** el tramo 9 va en `nuevo/museos`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
 
 **Ubicaciones decididas por la persona responsable (2026-12-23):** Banco, OpenStreetMap 821951845; museos, 823661331 y 187760864; glorieta, en el centro de la plaza, con la posición calculada sobre los senderos de OpenStreetMap (way 823661326 y vecinos). El detalle está en la spec ("Ubicación de los edificios de los tramos 7 a 9").
 
-**Capturas:** los tramos 2 a 10 y el 15 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 8 están aprobadas.
+**Capturas:** los tramos 2 a 10 y el 15 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 8 están aprobadas. Las del 9 se aprobaron el 2026-12-26 (tercera tanda).
 
 **Tramo 2, decisiones de la persona responsable:** el 2026-12-22 no aprobó cerrarlo sin código, y se rehízo con el alcance nuevo. El 2026-12-23 aprobó las capturas y confirmó que la construcción de 40 m² en la esquina de la cancha noroeste existe: se queda. **Corregido el mismo día, con las capturas del tramo 3: no existe y se quita.**
 
@@ -38,13 +38,268 @@
 
 **Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración. El 15 (catedral) se hace entre el 9 y el 10: lleva ese número para no renumerar los demás.
 
-**Vuelta de checks:** 3 (tramo 8, ok). Las del tramo 7 están en su sección; la búsqueda de claves se repite antes del commit.
+**Vuelta de checks:** 3 (tramo 9, ok). Las del tramo 8 están en su sección; la búsqueda de claves se repite antes del commit.
 
-**Vuelta de revisión:** 3 (tramo 8, aprobado). El tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 3 (tramo 9, cerrada). El tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 9 de la etapa 1, vuelta 3 (2026-12-26)
+Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los dos de la vuelta 2; Seguridad, UX y UI habían aprobado en la 1. Bloqueantes descartados en las tres vueltas: ninguno.
+
+**Ruta:** `PR`, 10 archivos (en el límite), sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 9). Agregar los 10 archivos por nombre: `revisiones/` no entra.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR)
+- No se abrió el navegador en la revisión. En 375, 768 y 1280 px: tocar Artes Visuales, Turismo y el Regional; ver nombre, altura y que la ficha se lea entera y se cierre. Girar alrededor, con los árboles nuevos. Consola sin errores.
+- "About" en los tres anchos, con texto al 200 % y solo con teclado.
+- Con tarjeta gráfica: que la puerta de Turismo se distinga de la pared; las manchas oscuras bajo las galerías; el blanco del Regional y el marco de sus ventanas; que postes, riostras, baranda, mástil y ventanas no parpadeen.
+- Parecido con las fotos (escenario 26). Turismo se modeló sin foto.
+- De noche, los tres edificios quedan casi negros y sin ventanas encendidas, a diferencia de los vecinos.
+- El árbol delante del cuerpo retirado de Artes Visuales tapa parte de esa galería (lo admite la spec).
+
+**A "Pendientes":** la lámina del pórtico del Regional. Las tres sugerencias de Código y las de UX y UI ya estaban anotadas.
+
+## Correcciones del tramo 9 de la etapa 1, vuelta 3 (2026-12-26)
+**Hecho** (puntos de la revisión de abajo; no cambia nada visible)
+- 1 y 2. `within` usa `outside` y cierra el contorno solo si llega abierto. Test nuevo, "within cuenta el margen igual con el contorno abierto o cerrado": con el `within` anterior falla con el contorno cerrado. Con el arreglo, las comprobaciones del mapa generado siguen en verde, sin tocar márgenes, `bake/`, modelos ni árboles.
+- 3. Quitados del título el "cuenta solo los que quedan", el comentario y las aserciones `<= 100` y `> 50`, con el dato `drawn` que ya nadie leía.
+
+**Revisores de la vuelta 3:** solo Código.
+
+**Archivos:** `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`. El tramo sigue en 10.
+
+**Verificación:** typecheck ok; trelew 198 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Sin bake ni capturas. Falta la búsqueda de claves (checks).
+
+**Propuesta de commit:** sin cambios (en la sección del tramo 9).
+
+**Revisiones manuales:** las mismas de antes.
+
+## Revisión del tramo 9 de la etapa 1, vuelta 2 (2026-12-26)
+Decisión: **vuelve al Builder**. Los dos bloqueantes de la vuelta 1 están resueltos. Hay dos nuevos en la misma función del test: uno de Código, comprobado, y uno del Approver. Ninguno descartado.
+
+**A corregir** (solo `cities/trelew/tests/reconocible.test.ts`)
+1. **Bloqueante** (Código). `:2047-2059`: `within` vuelve a escribir el punto en polígono y la distancia al contorno que ya hace `outside` (`:2533`). Dejar la cuenta solo en `outside` y que `within` la use.
+2. **Bloqueante** (Approver, visto al comprobar el 1; leído, no corrido). Con un contorno cerrado (primer punto igual al último), `within` divide 0 por 0 en la primera vuelta del bucle, la distancia queda en `NaN` y el margen no cuenta: solo da verdadero para los puntos de adentro. Los contornos del mapa generado vienen cerrados (`exterior.coords`), así que hay comprobaciones que no pueden fallar:
+   - `:2439`: no detecta un árbol fuera de la franja cuya copa entra en ella.
+   - `:2403` y `:2406`: `close` ya descarta todo lo que está fuera del contorno, y "dentro de su contorno" pasa siempre.
+
+   Al resolver el 1, cerrar el anillo solo si llega abierto (`:2095`, `:2135` y `:2295` lo pasan abierto): cerrar uno ya cerrado repite el `NaN` en `outside`. Sumar una comprobación corta con el mismo contorno abierto y cerrado, y un punto afuera, dentro del margen y pasado el margen; ver que falla con el `within` de ahora.
+3. Sugerencia (Código). `:314` y `:326-328`: quitar del título "y cuenta solo los que quedan", el comentario y las aserciones `<= 100` y `> 50`. Ya lo prueba el test de `:333`.
+
+**Parar y avisar si** al arreglarlo se pone rojo un test del mapa generado: no aflojar márgenes ni tocar `bake/`, los modelos o los árboles. Las capturas están aprobadas y nada visible puede cambiar: lo decide la persona responsable, con los números (qué edificio, cuántos árboles o vértices y por cuánto).
+
+**Sin bake ni capturas.** El tramo sigue en 10 archivos.
+
+**Revisores de la vuelta 3:** solo Código. Seguridad, UX y UI valen de la vuelta 1.
+
+**Ruta:** `PR`, 10 archivos, sin cambios en el motor.
+
+**Propuesta de commit:** vale como está (en la sección del tramo 9).
+
+**Revisiones manuales:** las de la sección del tramo 9 y las de la revisión de la vuelta 1, sin cambios. Bloqueantes descartados: ninguno.
+
+## Correcciones del tramo 9 de la etapa 1, vuelta 2 (2026-12-26)
+**Decisión de la persona responsable (2026-12-26):** aprobó la tercera tanda de capturas tal como está, con sus valores estimados (escenario 32), después de que se le propusiera subir las ventanas de Turismo y quitar la franja clara de Artes Visuales. No se hace ninguna de las dos y no se rehacen capturas: las dos quedan en "Pendientes". El césped va en un tramo aparte.
+
+**Hecho** (puntos de la revisión de abajo; no cambia nada visible)
+- 1. Test nuevo del escenario 38 con el tope al límite: faltan 5 y se quitan 2, así que planta 7 y quedan 100. Sin `need += lost` planta 5 y quedan 98: falla.
+- 2. Un solo ayudante, `drawnTrees()`, junto a `each()`, con la altura. Lo usan el predio, los museos y la glorieta.
+- 3. Puestas las dos comas en `coverage` de `registry/map.json`.
+- 4. No se hace (decisión de arriba).
+- 5. Test nuevo del escenario 39: cada vidrio del Regional, con su marco, entra entero en un tramo de pared, y ninguno de los anchos queda detrás de una columna. Se vio que falla con una ventana cruzando una esquina y con columnas más anchas.
+
+**Revisores de la vuelta 2:** solo Código (UI no vuelve a correr porque no cambia nada visible).
+
+**Archivos:** `tests/reconocible.test.ts` y `registry/map.json` (en `cities/trelew/`) y `ESTADO.md`. El tramo sigue en 10.
+
+**Verificación:** typecheck ok; trelew 197 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. No se repitió el bake: no cambia nada de `bake/`. Falta la búsqueda de claves (checks).
+
+**Propuesta de commit:** sin cambios (en la sección del tramo 9).
+
+**Revisiones manuales:** las de la sección del tramo 9 y las que suma la revisión de la vuelta 1.
+
+## Revisión del tramo 9 de la etapa 1, vuelta 1 (2026-12-26)
+Decisión: **vuelve al Builder**. Dos bloqueantes, los dos de Código y comprobados. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir** (rutas dentro de `cities/trelew/`)
+1. **Bloqueante** (Código). `tests/reconocible.test.ts:312-343`: el test dice que cuenta para el tope solo los árboles que quedan, pero en el predio inventado nunca se llega al tope de 100: fuera de la franja quedan unos 5.300 m² y a 8 m no entran tantos. Pasaría igual sin `need += lost` (`bake/green.py:173-175`). Sumar un caso donde el tope limite y la cuenta sea exacta; por ejemplo, muchos árboles ya existentes y juntos, dos de ellos en la franja, para que falten pocos. Ver que falla al quitar `need += lost`.
+2. **Bloqueante** (Código). `tests/reconocible.test.ts:361-365` y `:2405-2410`: la lectura de los árboles de los tiles `t` en metros locales está escrita dos veces. Dejar un solo ayudante junto a `each()` (`:2556`), que devuelva también la altura, y usarlo en los dos. La misma cuenta está en `:2002-2009` (tramo 8): usarlo también ahí, sin cambiar lo que comprueba.
+3. Sugerencia (Código, Seguridad, UX y UI). `registry/map.json:102`: en `coverage` faltan las comas después de "(Banco Nación in OpenStreetMap)" y de "(La Glorieta)".
+4. Sugerencia (UI). `bake/models.json`, `window` de `turismo`: el piso y la puerta subieron 0,23 m y las ventanas no, así que la baranda las tapa casi enteras y parecen ranuras. Subirlas lo mismo: `[1.1, 1.03, 2.23]`. Tienen que seguir por debajo del techo de la galería (2,4 m). Si algo no cierra, dejar el valor de antes y anotarlo.
+5. Sugerencia (Código). `tests/reconocible.test.ts:2238`, escenario 39: falta comprobar que ninguna ventana del Regional quede cortada por una esquina o por un poste del pórtico. Solo el test: el edificio está aprobado y no se toca.
+
+**Capturas** (UI; lista del tramo 9 en la spec). Rehacer las de Turismo de frente y de cerca, y las del predio donde se note el cambio. Sumar las que faltan en la tercera tanda: Artes Visuales y Turismo a media distancia, de tarde y de noche, y el predio a la altura de la calle, antes y después.
+
+**Bake y comparación:** solo pueden cambiar las ventanas de Turismo (`b`, `m` y los `l` de siempre). El Regional, Artes Visuales, los otros cinco modelos y todos los árboles tienen que salir iguales. Si cambia otra cosa, parar y avisar. No tocar nada fuera de estos puntos ni sumar archivos: el tramo está en el límite de 10.
+
+**Si la persona responsable pide cambios sobre la tercera tanda** antes de cerrar esta vuelta, entran aquí.
+
+**Revisores de la vuelta 2:** Código. Seguridad, UX y UI no vuelven a correr, mientras no cambien descargas, "About", la ficha ni nada visible (actualizado el 2026-12-26, al no tocarse las ventanas de Turismo).
+
+**Ruta:** `PR`, 10 archivos. Nada de la lista de riesgo que la spec no marque; sin cambios en el motor.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 9).
+
+**Revisiones manuales que se suman** a las de la sección del tramo 9, también para la descripción del PR:
+- Con tarjeta gráfica: si la puerta de Turismo se distingue de la pared; en las capturas casi no se separa (UI y UX). Si sigue apagada, aclararla o sumarle un marco claro.
+- Tocar Artes Visuales, Turismo y el Regional en 375, 768 y 1280 px: nombre, altura y que la ficha se lea entera y se cierre. Girar alrededor, con los árboles nuevos; consola sin errores (UX; no se abrió el navegador).
+- "About" con texto al 200 % y solo con teclado (UX).
+- De noche, los tres edificios quedan casi negros y sin ventanas encendidas, a diferencia de los vecinos (UX y UI).
+- Bloqueantes descartados: ninguno.
+
+## Segundo ajuste del tramo 9 de la etapa 1 (2026-12-26, rama `nuevo/museos`): hecho, sin el césped
+La persona responsable vio la segunda tanda de capturas y aprobó todas las propuestas. El detalle está en la spec ("El predio de Artes Visuales y la Dirección de Turismo", "Notas para construir" y escenarios 21, 26, 28, 38 y 39).
+
+**Decisiones**
+- Museo Regional: aprobado tal como está. No se toca.
+- Árboles: la opción A y la B juntas. Uno delante de cada edificio primero, y ninguno donde `models.py` quita después. Siguen los 8 m y el tope de 100 por hectárea.
+- Césped estimado en el suelo del predio, si entra. Si no, no frena el tramo.
+- Turismo: frente a Mitre y techo a cuatro aguas con hastial chico, confirmados (conocimiento local). Alturas, estimadas.
+- Una puerta simple color madera al centro, bajo la galería, en Artes Visuales (cuerpo principal) y en Turismo. Estimadas.
+
+**A hacer por el Builder** (rutas dentro de `cities/trelew/`), con los tests primero
+- [x] **1. Árboles** (`bake/green.py`). Descontar del lugar donde se sortea la misma zona que despeja `models.py`, sin bajar el tope de 31; plantar primero uno delante de cada edificio; completar. Contar solo los que quedan dibujados. Si no entran 31, dejar el máximo y anotar cuántos. Resuelve el test rojo del escenario 38, sin aflojarlo: la condición de "más de 4" pasa a 31 o al máximo comprobado.
+- [x] **2. Puertas** (`bake/models.py`, `bake/models.json`). Sin ventana, poste ni baranda delante. En Turismo, cantidad impar de tramos entre postes.
+- [x] **3. Piso de la galería de Turismo.** Buscar la causa y completarlo en todo el largo.
+- [ ] **4. Césped** (no entró, ver "Pendientes"; `bake/green.py`, una línea en `bake.sh` entre `canopy.py` y `world.sh`, y la marca en `bake/exceptions.json`). Material `grass`. Comprobar que no cambia ningún árbol y mirar si el terreno lo muerde. Si no entra, sacarlo entero y anotarlo en "Pendientes".
+- [x] **5. Textos** (`registry/map.json`, `city.json` y comentario de `bake.sh`). Frente y techo de Turismo, conocimiento local; puertas, estimadas; césped, con registro propio, y en "About" dentro del párrafo de los simulados.
+- [x] **6. Tests.** Ajustar 21 (césped del predio), 28 (texto de Turismo), 38 y 39. No aflojar los del Regional.
+- [x] **7. Bake y comparación.** Iguales: el Regional, los otros cinco modelos y los árboles a más de 10 m del predio. En los tiles `g`, comparar sin el byte `rnd`.
+- [x] **8. Tercera tanda de capturas** (lista en el tramo 9 de la spec) y actualizar la sección "Tramo 9, construido", con los números y la propuesta de commit.
+
+**Parar y avisar si:** no entra ningún árbol delante de uno de los dos edificios, el piso de Turismo tiene que subir más de 0,5 m, hace falta el archivo 11 (salvo por el césped, que se deja afuera) o cambia un modelo ya aprobado.
+
+**Archivos:** los mismos 10.
+
+## Cambios pedidos en el tramo 9 de la etapa 1 (2026-12-25, rama `nuevo/museos`): hechos
+La persona responsable vio las capturas, aprobó las propuestas y sumó dos pedidos: la Dirección de Turismo y más árboles en el predio. El detalle está en la spec ("Qué se verá de cada edificio", "El predio de Artes Visuales y la Dirección de Turismo" y escenarios 21, 26, 28, 38 y 39).
+
+**A hacer por el Builder** (rutas dentro de `cities/trelew/`), con los tests primero
+- [x] **1. Predio, primero porque es lo más incierto.** Sumar la excepción a `wooded` en `bake/exceptions.json` y armar el polígono en `bake/green.py` con los ways 1460947371, 156538369, 823628708 y 823628714. Comprobar que cierra, que contiene los dos edificios y cuántos árboles admite. Misma regla que las plazas. No tocar `bake/canopy.py`.
+- [x] **2. Franjas despejadas.** Artes Visuales: solo el ancho del hastial principal. Turismo: los 8 m centrales. Las dos, de 12 m de fondo. La del Regional no cambia. Tiene que quedar al menos un árbol entre cada uno de los dos edificios y Mitre.
+- [x] **3. Dirección de Turismo** (way 187764940) en `bake/models.py` y `bake/models.json`: estilo de Artes Visuales, más chica, techo a cuatro aguas con hastial hacia Mitre. Valores en la spec, todos `local knowledge` y estimados.
+- [x] **4. Ventanas propias.** Regional: anchas, bajas y en arco rebajado, y puerta en el pórtico. Artes Visuales: simples y rectangulares, bajo la galería. Ninguna pared de los tres edificios lleva las ventanas del motor.
+- [x] **5. Frentes de los museos:** el origen de `frontBearing` pasa a `local knowledge`; `estimated` sigue en `true`, por el ángulo.
+- [x] **6. Textos.** `registry/map.json` (`estimated-trees` y `modelled-buildings`) y "About": sumar Turismo y el predio, y dejar de decir que el frente de los museos es estimado. Los árboles del predio van en el párrafo de "About" que ya habla de los simulados. Actualizar el comentario de `bake.sh`.
+- [x] **7. Tests:** escenarios 38 y 39 nuevos; ajustar 21, 26, 27 y 28. Cambian a propósito los que esperan ventanas del motor en los museos y el texto del frente estimado.
+- [x] **8. Bake y comparación:** los otros cinco modelos, iguales; los árboles a más de 10 m del predio, iguales, salvo los que ya se quitaban junto al Regional.
+- [x] **9. Capturas nuevas** (lista en el tramo 9 de la spec), con los seis supuestos de la sección 9 de la spec para confirmar.
+- [x] **10. Actualizar** la sección de abajo, que describe la primera versión, y la propuesta de commit con los números finales.
+
+**Parar y avisar si:** el predio no cierra, no queda ningún árbol delante de uno de los dos edificios, hace falta el archivo 11 o cambia un modelo ya aprobado.
+
+**Archivos (10, en el límite):** los 7 de abajo más `bake/green.py`, `bake/exceptions.json` y la spec.
+
+## Tramo 9 de la etapa 1, construido (2026-12-26, rama `nuevo/museos`)
+
+### Segundo ajuste
+- **Árboles:** quedan dibujados 31 en el predio (antes, 20): 29 estimados, 1 de la fuente de copas y 1 de OpenStreetMap. Ningún estimado se quita después. Delante de Artes Visuales (cuerpo retirado y segundo hastial) hay 2 y delante de Turismo, 1. No se planta donde `models.py` quita, se planta primero uno delante de cada edificio y solo cuentan los que quedan. No hizo falta rehacer el relleno. El test del escenario 38 pide 31, sin aflojarlo.
+- **Puertas:** una color madera al centro del cuerpo principal de Artes Visuales (1,2 x 2,1 m) y otra en Turismo (1,1 x 2,1 m), estimadas, sin ventana, poste ni baranda delante. Turismo pasa de 6 a 7 tramos.
+- **Piso de Turismo:** la causa era el desnivel: hacia el extremo izquierdo el terreno sube 0,39 m sobre la altura tomada en el centro, y el piso estaba a 0,25 m. Sube a 0,48 m (0,23 m más). Artes Visuales sigue en 0,25 m.
+- **Césped: no entró.** Se probó con un bake: el terreno lo muerde a la vista (un 25 % de la superficie queda por debajo y un 8 % más de 6 cm, hasta 16 cm), con una mancha grande detrás de Turismo y cuñas delante de Artes Visuales. Se quitó entero: código, línea de la receta, marca, registro, "About" y tests.
+- **Textos:** registro y "About" dicen que el frente y el techo a cuatro aguas de Turismo son conocimiento local, y que alturas, medidas, aberturas y las dos puertas son estimadas.
+
+### Qué tiene el tramo
+- **Predio:** `bake/green.py` arma el polígono con los cuatro ways, retirado de cada calle media calzada más 2 m. Excepción en `bake/exceptions.json`, con los dos edificios que se despejan. Si faltan algunos de los ways o las líneas no cierran, el bake se detiene; un extracto sin ninguno se lee igual.
+- **Franjas:** Artes Visuales, el ancho del hastial principal; Turismo, 8 m al centro; Regional, todo el frente.
+- **Dirección de Turismo** (way 187764940, se busca por su nombre): techo a cuatro aguas con hastial hacia Mitre, galería, puerta y ventanas.
+- **Ventanas propias** en los tres, lisas, sin las del motor. Regional: en arco rebajado y puerta en el pórtico.
+
+**Verificación:** typecheck ok; trelew 195 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Mapa:** 7.872.890 bytes (antes del ajuste, 7.872.712). Contra los tiles de antes: el Regional y los cinco modelos ya mergeados salen iguales en `b`, `m` y `l`; `g` y `f`, iguales; a más de 10 m del predio no cambia ningún árbol, y fuera del predio los simulados y los de la fuente son los mismos. Cambian Artes Visuales (`b`), Turismo (`b` y `m`), los árboles del predio y algunos `l` (ver "Pendientes").
+
+**Archivos (10):** `bake.sh`, `bake/models.py`, `bake/models.json`, `bake/green.py`, `bake/exceptions.json`, `registry/map.json`, `city.json` y `tests/reconocible.test.ts` (todos en `cities/trelew/`), la spec y `ESTADO.md`.
+
+### Capturas (escenario 32): aprobadas el 2026-12-26
+La persona responsable aprobó la tercera tanda tal como está, con los valores estimados.
+
+Fuera del repo: el predio a media distancia, desde arriba, de tarde y de noche; Artes Visuales y Turismo de frente y de cerca, con la puerta. El Museo Regional quedó aprobado en la segunda tanda y sale igual.
+
+### Revisiones manuales pendientes
+- Parecido con las fotos (escenario 26). Con dibujo por software el blanco del Regional se ve gris y el marco gris de sus ventanas casi no se distingue de la pared.
+- Las paredes bajo las galerías se ven oscuras y con manchas de sombra, y la puerta, apagada: mirar con tarjeta gráfica. También que postes, riostras, baranda, mástil y ventanas no parpadeen.
+- En la vista de frente de Artes Visuales, el árbol delante del cuerpo retirado tapa parte de esa galería (es el que pide el escenario 38).
+- Tocar Artes Visuales y Turismo: no se repitió en esta tanda.
+- "About" y la ficha en 375, 768 y 1280 px: no se miraron (la ficha, solo en 1280 y en la primera y la segunda tanda).
+
+### Pendiente menor
+- Dentro del pórtico del Regional queda una lámina de 2 cm (viene de la primera versión). Quitarla dejaba sin pared el hastial izquierdo, así que no se cambió.
+
+### Propuesta de commit
+```
+Nuevo: museos y Dirección de Turismo con forma propia
+
+Por qué: eran bloques lisos; se reconocen por su galería, sus hastiales, sus chimeneas, sus puertas y sus ventanas. La Dirección de Turismo sigue el estilo de Artes Visuales, estimada sin foto. El predio que comparten suma árboles simulados, por conocimiento local.
+Zonas: cities/trelew/ (modelos, valores, árboles estimados, excepciones, registro, "About", comentario de la receta y tests), la spec y ESTADO.md. No se toca el motor.
+Cómo se probó: typecheck, tests y build de Trelew, Boston y Seattle; bake completo y comparación de tiles con la versión anterior; capturas.
+```
+
+## Checks del tramo 9 de la etapa 1, vuelta 3 (2026-12-26)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, después de las correcciones de la vuelta 3 de revisión. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 198 pasan y 1 saltado, el del escenario 29, como en las vueltas anteriores.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo, subcomando `auto`), sobre una copia de los 10 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que sí se detectó. Búsqueda de `password`, `pass`, `secret`, `token` y `api key` en las líneas agregadas de `cities/`: ninguna. Sin `.env` en el diff.
+- Cobertura: escenarios 2, 20, 21, 26, 27, 28, 38 y 39 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 10 archivos, en el límite (no lo pasa). Ninguno de la lista de riesgo que la spec no marque. Se mantiene `PR`.
+- Alcance: los 10 archivos están en la lista de commit del tramo 9 de la spec.
+- Propuesta de commit: `Nuevo: museos y Dirección de Turismo con forma propia`, 54 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`: 593 líneas agregadas y 12 quitadas. Las quitadas son la lista de specs y de ramas, comentarios y el bloque `close`, que pasa al ayudante `drawnTrees`. No se borra ningún test. Lo decide el revisor de Código.
+- Pruebas nuevas con `skipIf`: 21 bloques, que dependen de que exista Python o del mapa generado. Aquí corrieron.
+- CI: la matriz corre con Node 22 y 20.19; aquí se corrió con Node 22.24. No se corrió con 20.19.
+- `revisiones/` sigue sin seguimiento y no figura en `.gitignore`. No entra en el commit: agregar los 10 archivos por nombre.
+
+## Checks del tramo 9 de la etapa 1, vuelta 2 (2026-12-26)
+Resultado: **ok**. Fallos: 0. Avisos: 3.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 197 pasan y 1 saltado.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `CITY=seattle` y `CITY=boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo, subcomando `auto`), sobre una copia de los 10 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que sí se detectó. Búsqueda de `password`, `pass`, `secret`, `token` y `api key` en las líneas agregadas de `cities/`: ninguna. Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno.
+- Cobertura: escenarios 2, 20, 21, 26, 27, 28, 38 y 39 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 10 archivos, en el límite (no lo pasa). Ninguno de la lista de riesgo que la spec no marque. Se mantiene `PR`.
+- Propuesta de commit: `Nuevo: museos y Dirección de Turismo con forma propia`, 54 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`: 595 líneas agregadas y 12 quitadas. Las quitadas son la lista de specs y de ramas que el tramo amplía, comentarios, y el bloque `close` del tramo 8, que pasa al ayudante `drawnTrees`. No se borra ningún test. Lo decide el revisor de Código.
+- Pruebas nuevas con `skipIf`: 21 bloques agregados, que dependen de que exista Python o del mapa generado. Aquí corrieron.
+- `revisiones/` sigue sin seguimiento y no figura en `.gitignore`. No entra en el commit: agregar los 10 archivos por nombre.
+
+**Revisores que siguen:** Código. Seguridad, UX y UI no vuelven a correr (spec, sección 6, vuelta 2).
+
+## Checks del tramo 9 de la etapa 1, vuelta 1 (2026-12-26)
+Resultado: **ok**. Fallos: 0. Avisos: 4.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`. El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya en `main`. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: 195 pasan y 1 saltado, como en el tramo 8.
+- `CITY=seattle npm test` y `CITY=boston npm test` con `TILES_DIR` en carpeta vacía: seattle 54 pasan, 2 saltados; boston 64 pasan, 4 saltados.
+- `CITY=trelew`, `seattle` y `boston npm run build`: ok en las tres.
+- Claves con Betterleaks 2.0.3 (fuera del repo, subcomando `auto`), sobre una copia de los 10 archivos del diff y de `revisiones/`: sin hallazgos. Antes se comprobó con una clave sintética de prueba, que sí se detectó. Búsqueda de `password`, `pass`, `secret` y `token` en las líneas agregadas: ningún valor escrito a mano. Sin `.env` en el diff. Sin lecturas nuevas de variables de entorno. Sin cambios en el motor, ni en `package.json`, el lock o `.npmrc`.
+- Cobertura: escenarios 2, 20, 21, 26, 27, 28, 38 y 39 con test (título con su número). Escenario 32: revisión manual, no cuenta como faltante.
+- Ruta: 10 archivos, en el límite (no pasa de 10). Ninguno de la lista de riesgo que la spec no marque. Se mantiene `PR`.
+- Alcance: los 10 archivos están en la lista de commit del tramo 9 de la spec.
+- Propuesta de commit: `Nuevo: museos y Dirección de Turismo con forma propia`, 54 caracteres, tipo válido.
+
+Avisos:
+- Test existente modificado: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`. Contra `main`: 551 líneas agregadas y 4 quitadas. Las quitadas son listas y comentarios que este tramo amplía (la lista de specs, la de ramas, el comentario de cabecera y el de la glorieta). No se borra ningún test. Lo decide el revisor de Código.
+- Pruebas nuevas con `skipIf`: 19 bloques, que dependen de que exista Python o del mapa generado. Los del mapa generado corrieron en la corrida de trelew. Lo decide el revisor de Código.
+- Capturas: la tercera tanda (escenario 32) sigue pendiente de aprobación de la persona responsable. El tramo no se commitea hasta que la apruebe.
+- `revisiones/` sigue sin seguimiento y no figura en `.gitignore`. No entra en el commit: agregar los 10 archivos por nombre.
+
+**Revisores que siguen:** Código, Seguridad, UX y UI (spec, sección 6; el tramo 9 no tiene excepción).
 
 ## Tramo 8 de la etapa 1: glorieta de la Plaza Independencia (2026-12-24, rama `nuevo/glorieta`)
 Forma propia en `bake/models.py`. Reemplaza el bloque de OpenStreetMap 823661320 ("La Glorieta"). No se toca el motor y no hay dependencias, variables ni fuentes nuevas.
@@ -1547,6 +1802,12 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Césped del predio de Artes Visuales y Turismo (quedó fuera del tramo 9; va en un tramo aparte): el terreno lo muerde. Para que entre hay que apoyarlo sobre el suelo base en los tiles después de `world.sh`, como hace `bake/pitches.py` con las canchas; es otra vía que la de la spec y necesita un ajuste.
+- Sin tramo asignado (tramo 9): en el extremo derecho de la galería de Artes Visuales, visto de frente, el terreno queda hasta 11 cm sobre el piso (medido en los tiles). El ajuste pedía corregir solo el de Turismo.
+- Sin tramo asignado (UI, tramo 9): en Artes Visuales, de cerca, asoma una franja clara y fina entre la pared lateral izquierda y el borde del techo. Falta ver la causa. La persona responsable aprobó las capturas así (2026-12-26).
+- Sin tramo asignado (UI, tramo 9): la baranda de la galería de Turismo tapa casi enteras sus ventanas, que parecen ranuras, porque el piso y la puerta subieron 0,23 m y las ventanas no. Se propuso `window` `[1.1, 1.03, 2.23]` en `bake/models.json`; la persona responsable aprobó las capturas sin ese cambio (2026-12-26).
+- Sin tramo asignado (Código, tramo 9), `cities/trelew/bake/models.py`: un ayudante para la pared detrás de la galería (`:992`, `:1026` y `:1051`), otro para los planos del techo largo (`:1037` y `:1069`) y una sola forma de armar el rectángulo de la puerta (`:1009` y `:1090`). Tocan modelos aprobados: solo con bake y comparación de tiles.
+- Sin tramo asignado (tramo 9): dentro del pórtico del Museo Regional queda una lámina de 2 cm. Quitarla dejaba sin pared el hastial izquierdo, y el edificio está aprobado.
 - Tramos 7 a 10 y 15: al usar los colores de techo, mirar también de noche (el rojo y el borravino casi no se distinguen y el turquesa se ve azul).
 - Excluir `revisiones/` en `.git/info/exclude`, en cada copia de trabajo, para que un `git add .` no publique los informes (Seguridad, tramo 6).
 - Para repetir la comprobación de edificios del tramo 2: borrar antes `layers.osm.pkl` y las descargas de Overture en `.geo/trelew/`, porque la receta las reutiliza, y pasar `building.parquet` de longitud y latitud a metros locales, como hace `tools/bake/bake.py` (líneas 394-397). Sin esa conversión, los 1.248 edificios darían como faltantes.
@@ -1555,7 +1816,7 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Sin tramo asignado, descargas: sumar `--proto '=https'` al `curl` de `cities/trelew/bake.sh`, para que una redirección no baje a HTTP; y en `bake/canopy.py`, reintentar una descarga cortada, que hoy falla por sha256 con un mensaje que pide borrar un archivo que ya no está.
 - Sin tramo asignado (UI, tramo 5): el árbol simulado delante de la capilla tapa parte de la puerta en la vista de frente, y el edificio vecino muestra ventanas moteadas.
 - Sin tramo asignado: repetir el bake cambia los tiles lejanos (`l`) y `shore.bin`, sin cambios en la receta (visto en el tramo 7). Falta ver si es del motor.
-- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos). De paso (UX, tramo 7): explicar "the three parts of the block", usar para el banco el mismo nombre que la ficha y, en `text.buildingRest`, nombrarlo o no dar ejemplos. También (Código y UX, tramo 8): poner la glorieta entre las excepciones de "Each outline comes from OpenStreetMap", decir que el lado de su escalera es conocimiento local y que la frase general de la ficha sobre contorno y altura valga también para los modelos.
+- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos). De paso (UX, tramo 7): explicar "the three parts of the block", usar para el banco el mismo nombre que la ficha y, en `text.buildingRest`, nombrarlo o no dar ejemplos. También (Código y UX, tramo 8): poner la glorieta entre las excepciones de "Each outline comes from OpenStreetMap", decir que el lado de su escalera es conocimiento local y que la frase general de la ficha sobre contorno y altura valga también para los modelos. También (UX y UI, tramo 9): dejar una parte propia para los museos y Turismo, en frases más simples (sin "hipped"; "measurements" en lugar de "measures"), sumarlos a la ficha y nombrar el predio en la primera frase del párrafo de árboles simulados.
 - Sin tramo asignado: el salón muestra alturas distintas en la ficha según dónde se toque (12, 11 y 7 m), y el buscador no lo encuentra por su nombre. Lo de las alturas pasa también en el banco (12 m, y 24 m en la torre).
 - Sin tramo asignado (UI, tramo 7): en la ochava del banco, la ventana redonda y el vidrio sobre la puerta se ven facetados de cerca.
 - `cities/trelew/bake/models.py` (Código, tramo 7): `facade.along` en lugar de `at(1, 0) - at(0, 0)` se probó en el tramo 8 y cambia triángulos del techo del banco, ya aprobado. Queda como está (`:630` y `:672`), salvo que se vuelvan a aprobar capturas del banco.

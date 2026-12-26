@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6) y Banco de la Nación (tramo 7).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6), Banco de la Nación (tramo 7), glorieta (tramo 8) y los dos museos (tramo 9).
 // Los escenarios 1, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
@@ -237,6 +237,155 @@ print(json.dumps({'new': len(new), 'outside': len(new) - int(shapely.contains_xy
       const paved = new Set([3, 4, 16, 19, 23, 26, 28]);
       expect(drawnHits(JSON.parse(read(ESTIMATED)), (m) => paved.has(m)).ground).toBe(0);
     });
+  });
+});
+
+// Las cuatro líneas del predio, inventadas: Mitre al este, San Martín al sur, el Correo al norte y la escuela al oeste.
+function grounds(skip: number[] = [], school = -65.311) {
+  const way = (id: number, points: number[][], tags: string, closed: boolean) => ({ id, tags, closed, points: points.map(([lon, lat], i) => ({ n: (id % 1000) * 100 + i, lon, lat })) });
+  const ways = [
+    way(1460947371, [[-65.309, -43.252], [-65.309, -43.249]], '<tag k="highway" v="residential"/>', false),
+    way(156538369, [[-65.3115, -43.2512], [-65.3085, -43.2512]], '<tag k="highway" v="residential"/>', false),
+    way(823628708, [[-65.3102, -43.2502], [-65.3098, -43.2502], [-65.3098, -43.2499], [-65.3102, -43.2499]], '<tag k="building" v="yes"/>', true),
+    way(823628714, [[school, -43.2509], [school + 0.0005, -43.2509], [school + 0.0005, -43.2503], [school, -43.2503]], '<tag k="amenity" v="school"/>', true),
+  ].filter((w) => !skip.includes(w.id));
+  const nodes = [...ways].sort((a, b) => (a.id % 1000) - (b.id % 1000)).flatMap((w) => w.points.map((p) => `<node id="${p.n}" version="1" lat="${p.lat}" lon="${p.lon}"/>`)).join('');
+  const body = ways.sort((a, b) => a.id - b.id).map((w) => `<way id="${w.id}" version="1">${[...w.points, ...(w.closed ? [w.points[0]] : [])].map((p) => `<nd ref="${p.n}"/>`).join('')}${w.tags}</way>`).join('');
+  return `<?xml version="1.0"?><osm version="0.6">${nodes}${body}</osm>`;
+}
+
+describe('Escenario 38: árboles estimados en el predio de Artes Visuales y Turismo', () => {
+  it('exceptions.json lo lista como única excepción, con sus cuatro ways, motivo y confirmación', () => {
+    const { wooded } = JSON.parse(read(join(CITY_DIR, 'bake', 'exceptions.json')));
+    expect(wooded).toHaveLength(1);
+    expect(wooded[0].sides).toEqual({ north: 823628708, east: 1460947371, south: 156538369, west: 823628714 });
+    expect(wooded[0].reason).toBeTruthy();
+    expect(wooded[0].confirmed).toMatch(/2026-12-25, persona responsable/);
+  });
+
+  it.skipIf(!existsSync(PY))('se arma con las cuatro líneas, deja libres calzada y vereda, y si falta una o no cierra se detiene', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'osm-'));
+    try {
+      const sides = [1460947371, 156538369, 823628708, 823628714];
+      const cases = { whole: grounds(), none: grounds(sides), ...Object.fromEntries(sides.map((id) => [id, grounds([id])])), crossed: grounds([], -65.3085) }; // la escuela del otro lado de Mitre: las líneas se cruzan
+      for (const [name, xml] of Object.entries(cases)) writeFileSync(join(dir, `${name}.osm`), xml);
+      const out = python(`
+import json, shapely, green
+from geo import fwd
+def read(name):
+    try: return green.read(${JSON.stringify(dir)} + '/' + name + '.osm')[0]
+    except SystemExit as e: return str(e)
+(area_id, name, shape), = read('whole')
+x, n = fwd([-65.309, -65.3093], [-43.2512, -43.2509])
+print(json.dumps({'name': name, 'none': read('none'), 'bounds': shape.bounds, 'mitre': float(x[0]), 'street': float(n[0]),
+  'inside': shape.contains(shapely.Point(x[1], n[1])), 'fails': [read(str(k)) for k in ${JSON.stringify(sides)} + ['crossed']]}))
+`);
+      expect(out.name).toBe('Predio de Artes Visuales y Turismo');
+      expect(out.none).toEqual([]);
+      expect(out.inside).toBe(true);
+      // al menos 1,8 m de vereda más media calzada desde cada eje
+      for (const gap of [out.mitre - out.bounds[2], out.bounds[1] - out.street]) {
+        expect(gap).toBeGreaterThan(5);
+        expect(gap).toBeLessThan(7);
+      }
+      for (const why of out.fails) expect(why).toContain('Predio de Artes Visuales y Turismo');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('registry/map.json y "About" dicen que son simulados y que el predio es conocimiento local', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'estimated-trees');
+    const simulated: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.find((t: string) => /simulated/i.test(t));
+    for (const text of [r.limitations, simulated]) expect(text).toMatch(/grounds[^.]*Artes Visuales[^.]*Dirección de Turismo[^.]*local knowledge/i);
+  });
+
+  // Un predio inventado de 1 ha con una franja que después se despeja y, a cada lado, el frente de un edificio
+  const lot = `
+import json, shapely, green, models
+shape = shapely.box(0, 0, 100, 100)
+clear = [(shapely.box(30, 0, 70, 100), 0.3)]
+ahead = [shapely.box(0, 40, 40, 60), shapely.box(60, 40, 100, 60)]
+area = green.Plot(1, 'Predio', shape, clear, ahead)
+wooded = {'wooded': [{'name': 'Predio'}]}
+source, heights, mapped = [(50.0, 50.0), (5.0, 5.0)], [6, 6], [(50.0, 10.0)]
+`;
+
+  it.skipIf(!existsSync(PY))('no planta donde después se quita y pone primero uno delante de cada edificio', () => {
+    const out = python(`${lot}
+new = green.estimate([area], [], source, heights, mapped, wooded)
+pts = [(x, n) for x, n, _ in new]
+import numpy as np
+print(json.dumps({'removed': int(models.crowded(*clear[0], pts, np.array([h for _, _, h in new])).sum()),
+  'first': [bool(ahead[k].contains(shapely.Point(pts[k]))) for k in (0, 1)],
+  'near': min(shapely.distance(shapely.Point(a), shapely.Point(b)) for i, a in enumerate(pts) for j, b in enumerate(pts + source + mapped) if i != j),
+  'same': new == green.estimate([area], [], source, heights, mapped, wooded)}))
+`);
+    expect(out.removed).toBe(0);
+    expect(out.first).toEqual([true, true]);
+    expect(out.near).toBeGreaterThanOrEqual(8);
+    expect(out.same).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('con el tope al límite, repone justo los que se quitan de la franja', () => {
+    const out = python(`${lot}
+import numpy as np
+# 92 juntos fuera de la franja: con los 3 de antes son 95, y faltan 5 para el tope
+mapped += [(90 + 0.1 * (i % 10), 90 + 0.5 * (i // 10)) for i in range(92)]
+new = green.estimate([area], [], source, heights, mapped, wooded)
+tall = np.array(heights + [green.MAPPED_HEIGHT] * len(mapped))
+gone = int(models.crowded(*clear[0], source + mapped, tall).sum())
+print(json.dumps({'gone': gone, 'new': len(new), 'drawn': len(source + mapped) - gone + len(new)}))
+`);
+    expect(out).toEqual({ gone: 2, new: 7, drawn: 100 }); // los 5 que faltaban y los 2 quitados
+  });
+
+  describe.skipIf(!baked)('en el mapa generado', () => {
+    const facts = () => python(`
+import json, shapely, green, models
+G = ${JSON.stringify(join(ROOT, '.geo', 'trelew'))}
+areas, _ = green.read(G + '/osm/region.osm.pbf')
+area = next(a for a in areas if a[1].startswith('Predio'))
+plot = area[2]
+rows, ways = models.sources(G)
+named, streets = models.places(G)
+mitre = streets['Mitre']
+out = {'ring': list(plot.exterior.coords), 'inside': [], 'between': {}}
+for kind in ('artes', 'turismo'):
+    spec = models.load()[kind]
+    block = models.locate(spec, rows, named)
+    out['inside'].append(plot.contains(block))
+    plan = models.plan(kind, spec, block, streets)
+    # la franja que une el frente con su proyección sobre Mitre; en Artes Visuales, sin el ancho del hastial principal
+    face = plan['facade']
+    first = plan['fronts'][0][1] if kind == 'artes' else 0
+    wall = [face.at(first, 0), face.at(face.length, 0)]
+    foot = [mitre.interpolate(mitre.project(shapely.Point(p))) for p in wall]
+    lane = shapely.MultiPoint([*wall, *foot]).convex_hull.difference(block)
+    out['between'][kind] = list(max(shapely.get_parts(lane), key=lambda g: g.area).exterior.coords)
+out['estimated'] = [t for t in json.load(open(G + '/canopy/estimated.json')) if plot.contains(shapely.Point(t[:2]))]
+print(json.dumps(out))
+`);
+    let cached: ReturnType<typeof facts>;
+    const data = () => (cached ??= facts());
+
+    it('todos los estimados del predio quedan dibujados y llegan al tope', () => {
+      const out = data();
+      expect(out.inside).toEqual([true, true]);
+      const trees = drawnTrees();
+      const lost = out.estimated.filter(([x, n]: number[]) => !trees.some(([a, b]) => Math.hypot(a - x, b - n) < 0.1));
+      expect(lost).toEqual([]);
+      expect(trees.filter(([x, n]) => outside(x, n, out.ring) === 0)).toHaveLength(31); // 100 por hectárea plantable
+    });
+
+    it('queda al menos uno entre cada edificio y Mitre, y ningún estimado sobre calzada o vereda', () => {
+      const out = data();
+      const trees = drawnTrees();
+      for (const [kind, lane] of Object.entries(out.between) as [string, [number, number][]][]) expect(trees.filter(([x, n]) => outside(x, n, lane) === 0).length, kind).toBeGreaterThan(0);
+      // 27 vereda y 28 a 33 sendero, servicio y calles (tools/bake/bake.py)
+      expect(drawnHits(out.estimated, (m) => m >= 27 && m <= 34).ground).toBe(0);
+    });
+
   });
 });
 
@@ -1285,10 +1434,10 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
 
   it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
-    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta']);
+    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo']);
     expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
     type Value = { origin: string; estimated: boolean };
-    // el frente de la glorieta va fuera de "values", pero también es un valor estimado
+    // el frente de la glorieta y de los museos va fuera de "values", pero también es un valor estimado
     for (const spec of Object.values(specs) as { values: Record<string, Value>; frontBearing?: Value }[])
       for (const v of [...Object.values(spec.values), ...(spec.frontBearing ? [spec.frontBearing] : [])])
         expect([v.estimated, ['photo', 'local knowledge'].includes(v.origin)]).toEqual([true, true]);
@@ -1855,16 +2004,438 @@ print(json.dumps({'rivadavia': math.degrees(math.atan2(dx, dn)) % 360, 'bearing'
       const s = Math.max(0, Math.min(open, dx * Math.sin(bearing) + dn * Math.cos(bearing)));
       return Math.hypot(dx - s * Math.sin(bearing), dn - s * Math.cos(bearing));
     };
-    const close = [...each('t')].flatMap(({ tile, x: tx, y: ty }) => {
-      const out: [number, number][] = [];
-      for (let i = 0; tile.t && i < tile.t.length; i += 4) {
-        const d = away(tile.t[i] / 16 + tx * 1000 + 500 - x, -tile.t[i + 2] / 16 + ty * 1000 + 500 - n);
-        if (d < 40) out.push([d, tile.t[i + 3] / 10]);
-      }
-      return out;
-    });
+    const close = drawnTrees().map(([a, b, h]) => [away(a - x, b - n), h]).filter(([d]) => d < 40);
     expect(close.length).toBeGreaterThan(10);
     expect(close.filter(([d, h]) => d - Math.min(0.5 * h, 6.4) < 5.6)).toEqual([]);
+  });
+});
+
+// Los dos museos y la Dirección de Turismo, sobre contornos inventados. s: metros desde la izquierda mirando el frente; d: hacia afuera (0 en lo más saliente).
+const museumFixture = `
+import json, math, numpy as np, shapely, models
+specs = models.load()
+def frame(kind):
+    b = math.radians(specs[kind].get('frontBearing', {'value': 67})['value'])  # la de Turismo sale de su calle
+    F = np.array((math.sin(b), math.cos(b)))
+    return np.array((-F[1], F[0])), F
+SHAPES = {
+  'artes': [(0, 0), (12, 0), (12, -3.5), (20, -3.5), (20, 0), (27, 0), (27, -17), (20, -17), (20, -14), (12, -14), (12, -21), (0, -21)],
+  'regional': [(0, -3), (7.4, -3), (7.4, 0), (11, 0), (11, -2), (22.6, -2), (22.6, -10.5), (26.4, -10.5), (26.4, -15.5), (0, -15.5)],
+  'turismo': [(0, 0), (16.4, 0), (16.4, -15.9), (0, -15.9)]}
+O = np.array((300.0, 300.0))
+def footprint(kind):
+    R, F = frame(kind)
+    return shapely.Polygon([O + R * s + F * d for s, d in SHAPES[kind]])
+R, F = frame('turismo')
+STREETS = {'Mitre': shapely.LineString([O + F * 20 - R * 60, O + F * 20 + R * 60])}
+plans = {k: models.plan(k, specs[k], footprint(k), STREETS) for k in SHAPES}
+def local(kind, v):
+    R, F = frame(kind)
+    return np.column_stack([(v[:, :2] - O) @ R, (v[:, :2] - O) @ F, v[:, 2]])
+`;
+type Museum = { pieces: (Part & { top: number; engine: boolean })[]; h: Record<string, any> };
+const museum = (kind: 'artes' | 'regional' | 'turismo') => python(`${museumFixture}
+kind = '${kind}'
+out = [{'points': local(kind, v).tolist(), 'tris': t.tolist(), 'style': st, 'tint': tint, 'far': far, 'top': top, 'engine': vv is None} for v, t, st, tint, top, vv, far in models.parts(plans[kind], specs[kind], 0)]
+print(json.dumps({'pieces': out, 'h': {k: e['value'] for k, e in specs[kind]['values'].items()}}))
+`) as Museum;
+const size = (p: Part, k: number) => reach(p, k)[1] - reach(p, k)[0];
+const highest = (pieces: Part[]) => Math.max(...pieces.flatMap((p) => p.points.map((q) => q[2])));
+const within = (points: number[][], shape: number[][], margin: number) => {
+  // `outside` necesita el anillo cerrado; cerrar uno que ya lo está suma un lado de largo cero, que da NaN
+  const [first, last] = [shape[0], shape[shape.length - 1]];
+  const ring = (first[0] === last[0] && first[1] === last[1] ? shape : [...shape, first]) as [number, number][];
+  return points.every(([x, y]) => outside(x, y, ring) <= margin);
+};
+it('within cuenta el margen igual con el contorno abierto o cerrado', () => {
+  const open = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  for (const shape of [open, [...open, open[0]]]) {
+    expect(within([[5, 5]], shape, 0)).toBe(true);
+    expect(within([[-2, 5]], shape, 3)).toBe(true); // junto al lado que cierra el contorno
+    expect(within([[-2, 5]], shape, 1)).toBe(false);
+  }
+});
+// cuánto techo borravino hay sobre cada punto visto desde arriba: 1 es una sola cara, sin superpuestas
+const coverage = (pieces: Part[], x: number, y: number) =>
+  pieces.filter((p) => p.tint === 11).flatMap(faces).filter(([a, b, c]) => {
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (Math.abs(area) < 1e-6) return false;
+    const u = ((b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x)) / area;
+    const v = ((c[0] - x) * (a[1] - y) - (c[1] - y) * (a[0] - x)) / area;
+    return u > 0 && v > 0 && u + v < 1;
+  }).length;
+
+describe('Escenario 27: los museos se ubican por su nombre', () => {
+  it.skipIf(!existsSync(PY))('si el edificio no está o el contorno no tiene esos frentes, el bake se detiene y lo nombra', () => {
+    const out: string[] = python(`${museumFixture}
+def fails(f):
+    try: f()
+    except SystemExit as e: return str(e)
+    return ''
+box = shapely.box(0, 0, 20, 10)
+print(json.dumps([fails(lambda: models.locate(specs['artes'], {}, {})), fails(lambda: models.locate(specs['regional'], {}, {})),
+                  fails(lambda: models.plan('artes', specs['artes'], box, {})), fails(lambda: models.plan('regional', specs['regional'], box, {}))]))
+`);
+    expect(out[0]).toContain('Museo Municipal de Artes Visuales');
+    expect(out[1]).toContain('Museo Regional Pueblo de Luis');
+    for (const why of out.slice(2)) expect(why).toMatch(/Museo.*fronts/);
+  });
+});
+
+describe('Escenario 26: el Museo de Artes Visuales reemplaza a su bloque', () => {
+  const SHAPE = [[0, 0], [12, 0], [12, -3.5], [20, -3.5], [20, 0], [27, 0], [27, -17], [20, -17], [20, -14], [12, -14], [12, -21], [0, -21]];
+
+  it.skipIf(!existsSync(PY))('llega a 7 m en el hastial del frente, con techo borravino a dos aguas, sin salirse del contorno', () => {
+    const { pieces, h } = museum('artes');
+    expect(highest(pieces)).toBeCloseTo(h.ridge + 0.08, 2); // el borde blanco va 8 cm sobre el techo
+    const roof = pieces.filter((p) => p.tint === 11);
+    expect(highest(roof)).toBeCloseTo(h.ridge, 2);
+    expect(within(pieces.flatMap((p) => p.points), SHAPE, 0.35)).toBe(true);
+    // sin caras superpuestas: cada punto del edificio, bajo un solo techo
+    for (const [x, y] of [[6, -10], [6, -15], [16, -9], [23, -10], [12.5, -9.3], [19, -8]]) expect(coverage(roof.filter((p) => highest([p]) > 3.5), x, y), `${x} ${y}`).toBe(1);
+    // el hastial del frente, con borde blanco, está retirado la galería
+    const verge = pieces.filter((p) => p.tint === 9 && highest([p]) > h.ridge - 0.01 && reach(p, 1)[1] < 0);
+    expect(verge.length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...verge.map((p) => reach(p, 0)[1]))).toBeLessThan(12.5);
+  });
+
+  it.skipIf(!existsSync(PY))('la galería baja sigue cada frente, con postes blancos que se ven a media distancia, riostras y baranda', () => {
+    const { pieces, h } = museum('artes');
+    const [depth, eave, back] = h.gallery;
+    const posts = pieces.filter((p) => p.tint === 9 && size(p, 0) < 0.3 && size(p, 2) > 2 && reach(p, 2)[1] <= eave + 0.01);
+    expect(posts.length).toBeGreaterThanOrEqual(10);
+    for (const p of posts) {
+      expect(size(p, 0)).toBeGreaterThanOrEqual(0.17);
+      expect(p.far).toBe(true);
+      expect(reach(p, 2)[1]).toBeCloseTo(eave, 2); // llegan al techo, sin quedar colgando en el aire
+    }
+    // uno junto a cada frente: -0,15 donde sale y -3,65 en el entrante
+    expect([...new Set(posts.map((p) => Math.round(reach(p, 1)[1] * 100) / 100))].sort()).toEqual([-0.06, -3.56].sort());
+    const roofs = pieces.filter((p) => p.tint === 11 && highest([p]) <= back + 0.2);
+    expect(roofs).toHaveLength(3);
+    for (const r of roofs) expect(size(r, 1)).toBeCloseTo(depth, 1);
+    // casi plano: solo el material 0 queda borravino; a los demás el motor les pinta parches o los vuelve gris (buildings.ts)
+    for (const r of roofs) expect(r.style).toBe(0);
+    const braces = pieces.filter((p) => p.tint === 9 && size(p, 1) < 0.15 && size(p, 0) > 0.3 && size(p, 0) < 0.7 && size(p, 2) > 0.5 && highest([p]) <= eave + 0.01);
+    expect(braces.length).toBeGreaterThanOrEqual(posts.length);
+    const rails = pieces.filter((p) => p.tint === 9 && reach(p, 2)[0] >= 0.2 && reach(p, 2)[1] <= 0.25 + h.railing + 0.01);
+    expect(rails.length).toBeGreaterThan(20);
+    // las paredes, crema (sin tinte)
+    expect(pieces.some((p) => p.tint === 0 && p.style === 3)).toBe(true);
+  });
+});
+
+describe('Escenario 26: el Museo Regional reemplaza a su bloque', () => {
+  const SHAPE = [[0, -3], [7.4, -3], [7.4, 0], [11, 0], [11, -2], [22.6, -2], [22.6, -10.5], [26.4, -10.5], [26.4, -15.5], [0, -15.5]];
+
+  it.skipIf(!existsSync(PY))('paredes blancas, techo borravino largo, dos hastiales de 6,5 m y dos chimeneas anchas de 7 m', () => {
+    const { pieces, h } = museum('regional');
+    expect(within(pieces.flatMap((p) => p.points), SHAPE, 0.35)).toBe(true);
+    const roof = pieces.filter((p) => p.tint === 11);
+    expect(highest(roof)).toBeCloseTo(h.gableApex, 2);
+    for (const [x, y] of [[3, -6], [15, -6], [9.2, -8], [1, -14], [24, -13], [20, -4]]) expect(coverage(roof, x, y), `${x} ${y}`).toBe(1);
+    const chimneys = pieces.filter((p) => p.tint === 9 && Math.abs(highest([p]) - h.chimneyTop) < 0.01);
+    expect(chimneys).toHaveLength(2);
+    for (const c of chimneys) expect(size(c, 0)).toBeGreaterThanOrEqual(1.5);
+    const porch = 9.2;
+    expect((reach(chimneys[0], 0)[0] + reach(chimneys[1], 0)[1]) / 2).toBeCloseTo(porch, 1);
+    // los dos hastiales, uno a cada lado del pórtico
+    const verges = pieces.filter((p) => p.tint === 0 && p.style === 8 && Math.abs(highest([p]) - h.gableApex - 0.08) < 0.01);
+    expect(verges).toHaveLength(4);
+    expect(verges.filter((p) => reach(p, 0)[1] < porch + 0.5)).toHaveLength(2);
+    expect(pieces.some((p) => p.tint === 9 && p.style === 3)).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('el pórtico central queda abierto, con frontón escalonado y un mástil de 10 m', () => {
+    const { pieces, h } = museum('regional');
+    expect(highest(pieces)).toBeCloseTo(h.mast, 2);
+    const [beam, , apex] = h.portico;
+    const pediment = pieces.find((p) => p.tint === 9 && Math.abs(reach(p, 2)[0] - beam) < 0.01 && Math.abs(highest([p]) - apex) < 0.01)!;
+    expect(size(pediment, 0)).toBeCloseTo(3.6, 1);
+    const pillars = pieces.filter((p) => p.tint === 9 && size(p, 0) < 1 && reach(p, 2)[0] < 0 && Math.abs(highest([p]) - beam) < 0.01);
+    expect(pillars).toHaveLength(2);
+    // aire entre las columnas: nada más baja hasta el suelo delante de la pared
+    const ahead = pieces.filter((p) => !pillars.includes(p) && reach(p, 1)[1] > -2.6 && reach(p, 0)[0] > 7.3 && reach(p, 0)[1] < 11.1 && reach(p, 2)[0] < 2.5);
+    expect(ahead).toEqual([]);
+  });
+  it.skipIf(!existsSync(PY))('la pared llega hasta la punta de cada hastial aunque el contorno esté torcido unos centímetros', () => {
+    const peaks: number[] = python(`${museumFixture}
+R, F = frame('regional')
+skew = [(s, d - 0.12 if (s, d) == (22.6, -2) else d + 0.12 if (s, d) == (0, -3) else d) for s, d in SHAPES['regional']]
+crooked = models.plan('regional', specs['regional'], shapely.Polygon([O + R * s + F * d for s, d in skew]), {})
+walls = [local('regional', v) for v, t, st, tint, top, vv, far in models.parts(crooked, specs['regional'], 0) if st == models.STONE]
+top = specs['regional']['values']['gableApex']['value']
+print(json.dumps([sum(1 for v in walls for s, d, z in v if abs(s - peak) < 0.1 and d > -4 and abs(z - top) < 0.01) for peak in (2.9, 15.5)]))
+`);
+    for (const found of peaks) expect(found).toBeGreaterThan(0);
+  });
+});
+
+describe('Escenario 26: la franja despejada deja árboles delante', () => {
+  it.skipIf(!existsSync(PY))('en Artes Visuales tiene el ancho del hastial principal, en Turismo 8 m al centro y en el Regional todo el frente', () => {
+    const out = python(`${museumFixture}
+def open_at(kind, s):
+    R, F = frame(kind)
+    return plans[kind]['clear'][0].contains(shapely.Point(O + R * s + F * 11))
+print(json.dumps({k: [open_at(k, s) for s in spots] for k, spots in
+  (('artes', (0.5, 11.5, 13, 23)), ('turismo', (3.7, 4.7, 11.7, 12.7)), ('regional', (0.5, 26)))}))
+`);
+    expect(out).toEqual({ artes: [true, true, false, false], turismo: [false, true, true, false], regional: [true, true] });
+  });
+});
+
+describe('Escenario 39: ventanas propias en los museos y la Dirección de Turismo', () => {
+  const GLASS = 2;
+  // cada vidrio como [desde, hasta, d, abajo, arriba]
+  const panes = (pieces: Part[]) => pieces.filter((p) => p.tint === GLASS).map((p) => ({ s: reach(p, 0), d: reach(p, 1), z: reach(p, 2), p }));
+
+  it.skipIf(!existsSync(PY))('ninguna pared lleva las ventanas del motor', () => {
+    for (const kind of ['artes', 'regional', 'turismo'] as const) expect(museum(kind).pieces.filter((p) => p.engine), kind).toEqual([]);
+  });
+
+  it.skipIf(!existsSync(PY))('Artes Visuales y Turismo tienen ventanas rectangulares en cada tramo del frente, bajo la galería', () => {
+    for (const [kind, fronts] of [['artes', [[0, 12, 0], [12, 20, -3.5], [20, 27, 0]]], ['turismo', [[0, 16.4, 0]]]] as const) {
+      const { pieces, h } = museum(kind);
+      const [depth, low] = h.gallery;
+      const posts = pieces.filter((p) => p.tint === 9 && size(p, 2) > 1.5 && size(p, 0) < 0.3 && size(p, 1) < 0.3 && reach(p, 2)[1] <= low + 0.01);
+      for (const [s0, s1, d] of fronts) {
+        const front = panes(pieces).filter((w) => size(w.p, 1) < 0.8 && w.s[0] >= s0 && w.s[1] <= s1 && Math.abs(w.d[0] - (d - depth + 0.27)) < 0.1);
+        expect(front.length, `${kind} ${s0}`).toBeGreaterThanOrEqual(2);
+        for (const w of front) {
+          expect(w.p.points).toHaveLength(5); // cuatro esquinas y el centro del abanico
+          expect(w.z[1]).toBeLessThan(low);
+          // ningún poste delante
+          for (const post of posts.filter((q) => Math.abs(reach(q, 1)[0] - d) < 0.3)) expect(reach(post, 0)[1] < w.s[0] || reach(post, 0)[0] > w.s[1]).toBe(true);
+        }
+      }
+      // y en las demás paredes
+      expect(panes(pieces).filter((w) => size(w.p, 0) < 0.3).length, kind).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('Artes Visuales y Turismo tienen una puerta de madera al centro, sin ventana, poste ni baranda delante', () => {
+    for (const [kind, s0, s1, d] of [['artes', 0, 12, 0], ['turismo', 0, 16.4, 0]] as const) {
+      const { pieces, h } = museum(kind);
+      const [depth, , high] = h.gallery;
+      const [width, height] = h.door;
+      const doors = pieces.filter((p) => p.style === 2 && p.tint === 0);
+      expect(doors, kind).toHaveLength(1);
+      const [from, to] = reach(doors[0], 0);
+      expect((from + to) / 2, kind).toBeCloseTo((s0 + s1) / 2, 0);
+      expect(to - from).toBeCloseTo(width, 0);
+      expect(reach(doors[0], 1)[0]).toBeCloseTo(d - depth + 0.12, 1);
+      expect(reach(doors[0], 2)[0]).toBeCloseTo(h.floor, 2);
+      expect(reach(doors[0], 2)[1]).toBeCloseTo(h.floor + height, 2);
+      expect(reach(doors[0], 2)[1]).toBeLessThan(high);
+      // delante, a la altura de una persona: nada en el plano de los postes ni vidrios en la pared (el borde del alero va arriba)
+      const ahead = pieces.filter((p) => p !== doors[0] && reach(p, 1)[1] > d - depth + 0.05 && reach(p, 0)[1] > from && reach(p, 0)[0] < to
+        && reach(p, 2)[1] > h.floor + 0.05 && reach(p, 2)[0] < h.floor + 1.5);
+      expect(ahead.filter((p) => reach(p, 1)[0] < d + 0.1), kind).toEqual([]);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('las del Regional son más anchas que altas y en arco rebajado, y hay una puerta en el pórtico', () => {
+    const { pieces, h } = museum('regional');
+    const windows = panes(pieces).filter((w) => Math.abs(w.z[0] - h.window[0]) < 0.01); // las de la puerta arrancan más arriba
+    expect(windows.length).toBeGreaterThanOrEqual(8);
+    const [, spring, rise] = h.window;
+    for (const w of windows) {
+      const width = Math.max(size(w.p, 0), size(w.p, 1));
+      expect(width).toBeGreaterThan(w.z[1] - w.z[0]);
+      expect(w.z[1]).toBeCloseTo(spring + rise, 2);
+      expect(rise).toBeLessThan(width / 2);
+      expect(w.z[1]).toBeLessThan(h.eave);
+      expect(w.p.points.filter((q) => q[2] > spring + 0.05).length).toBeGreaterThanOrEqual(5); // el arco
+    }
+    // la puerta: entre las columnas (7,4 a 11), sobre la pared del fondo (d = -3), desde el suelo
+    const door = pieces.filter((p) => p.tint === 0 && p.style === 8 && reach(p, 2)[0] === 0 && reach(p, 0)[0] > 7.9 && reach(p, 0)[1] < 10.5);
+    expect(door).toHaveLength(1);
+    expect(reach(door[0], 1)[0]).toBeGreaterThan(-3); // delante de la pared del fondo
+    expect(reach(door[0], 1)[0]).toBeLessThan(-2.7);
+    expect(highest(door)).toBeLessThan(h.portico[0]);
+  });
+
+  it.skipIf(!existsSync(PY))('ninguna ventana del Regional queda cortada por una esquina ni detrás de un poste del pórtico', () => {
+    const out = python(`${museumFixture}
+spec = specs['regional']
+glass = [local('regional', v)[:, :2] for v, t, st, tint, *_ in models.parts(plans['regional'], spec, 0) if tint == models.GLASS]
+R, F = frame('regional')
+corners = np.array([((q - O) @ R, (q - O) @ F) for q in shapely.get_coordinates(plans['regional']['walls'].exterior)])
+def on_one_wall(ends):
+    # el vidrio y su marco caben enteros en un tramo de pared, apenas delante
+    for a, b in zip(corners, corners[1:]):
+        length = np.linalg.norm(b - a)
+        u = (b - a) / length
+        if all(models.FRAME <= (q - a) @ u <= length - models.FRAME and abs(u[0] * (q - a)[1] - u[1] * (q - a)[0]) < 0.45 for q in ends): return True
+    return False
+s0, s1 = SHAPES['regional'][2][0], SHAPES['regional'][3][0]
+side = spec['values']['pillar']['value']
+cut, hidden = [], []
+for p in glass:
+    ends = max(((a, b) for a in p for b in p), key=lambda e: np.linalg.norm(e[0] - e[1]))
+    lo, hi = sorted(q[0] for q in ends)
+    at = [round(float(lo), 2), round(float(hi), 2)]
+    if not on_one_wall(ends): cut.append(at)
+    # de frente: nada en el ancho de las columnas
+    if hi - lo > 0.3 and any(lo - models.FRAME < a + side and hi + models.FRAME > a for a in (s0, s1 - side)): hidden.append(at)
+print(json.dumps({'panes': len(glass), 'cut': cut, 'hidden': hidden}))
+`);
+    expect(out.panes).toBeGreaterThanOrEqual(10);
+    expect(out.cut).toEqual([]);
+    expect(out.hidden).toEqual([]);
+  });
+
+  it.skipIf(!existsSync(PY))('la Dirección de Turismo es más baja que Artes Visuales y su hastial mira al lado de Mitre', () => {
+    const { pieces, h } = museum('turismo');
+    const roof = pieces.filter((p) => p.tint === 11);
+    expect(highest(roof)).toBeCloseTo(h.ridge, 1);
+    expect(h.ridge).toBeLessThan(museum('artes').h.ridge);
+    expect(within(pieces.flatMap((p) => p.points), [[0, 0], [16.4, 0], [16.4, -15.9], [0, -15.9]], 0.35)).toBe(true);
+    // el borde blanco del hastial: 6 m de ancho, centrado, hasta 5 m, en la pared del frente
+    const verge = pieces.filter((p) => p.tint === 9 && size(p, 1) < 0.4 && Math.abs(highest([p]) - h.gableApex - 0.08) < 0.01);
+    expect(verge).toHaveLength(2);
+    expect(Math.min(...verge.map((p) => reach(p, 0)[0]))).toBeCloseTo(8.2 - h.gableWidth / 2, 1);
+    expect(Math.max(...verge.map((p) => reach(p, 0)[1]))).toBeCloseTo(8.2 + h.gableWidth / 2, 1);
+    for (const p of verge) expect(reach(p, 1)[0]).toBeCloseTo(-h.gallery[0] - 0.05, 1);
+    for (const [x, y] of [[3, -5], [8.2, -4], [8.2, -12], [14, -9]]) expect(coverage(roof.filter((p) => highest([p]) > 2.9), x, y), `${x} ${y}`).toBe(1);
+  });
+});
+
+describe('Escenario 27: la Dirección de Turismo se ubica por su nombre', () => {
+  it.skipIf(!existsSync(PY))('si no está o falta Mitre, el bake se detiene y la nombra', () => {
+    const out: string[] = python(`${museumFixture}
+def fails(f):
+    try: f()
+    except SystemExit as e: return str(e)
+    return ''
+print(json.dumps([fails(lambda: models.locate(specs['turismo'], {}, {})), fails(lambda: models.plan('turismo', specs['turismo'], footprint('turismo'), {}))]))
+`);
+    expect(out[0]).toContain('Dirección de Turismo');
+    expect(out[1]).toMatch(/Dirección de Turismo.*Mitre/);
+  });
+});
+
+describe('Escenario 26: los museos de noche', () => {
+  it.skipIf(!existsSync(PY))('su número de color no les enciende el brillo de local comercial', () => {
+    const paints: number[] = python(`import json, models; print(json.dumps([models.PAINTS['artes'], models.PAINTS['regional'], models.PAINTS['turismo']]))`);
+    // la misma cuenta que buildings.ts: r3 = fract(r * 17.7 + .41), y brilla si pasa de 0,45
+    for (const byte of paints) expect(((byte / 255) * 17.7 + 0.41) % 1).toBeLessThanOrEqual(0.45);
+  });
+});
+
+describe('Escenario 26: los museos sobre los tiles', () => {
+  it.skipIf(!existsSync(PY))('quitan su bloque, ponen el modelo con su nombre, despejan árboles sin tocar al vecino y repetir da lo mismo', () => {
+    const out = python(`${museumFixture}${tileHelpers}
+import shutil
+os.makedirs(OUT + '/t')
+beside = shapely.box(600, 300, 610, 310)
+record = lambda g, h, name: [*[round((v - 500) * 4) for v in g.bounds], 0, h * 4, name]
+old = [block(footprint('artes'), 6, models.byte(footprint('artes'))), block(beside, 5, 200)]
+tile(OUT + '/b/0_0.bin', old, 1000, ['', specs['artes']['name']], [record(footprint('artes'), 6, 1), record(beside, 5, 0)])
+tile(OUT + '/m/0_0.bin', old, 1000, None, None)
+tile(OUT + '/l/0_0.bin', old, 4000, None, None)
+R, F = frame('artes')
+# (s, d, altura): encima, delante, en el entrante, lejos al frente, al costado y detrás
+trees = [(6, -10, 8), (13, 8, 8.1), (16, -1, 8.2), (13, 22, 8.3), (-9, -10, 8.4), (13, -30, 8.5), (18, 8, 8.6)]
+t = np.array([[round((p[0] - 500) * 16), 0, round(-(p[1] - 500) * 16), round(h * 10)] for p, h in ((O + R * s + F * d, h) for s, d, h in trees)], 'i2')
+codec.write(OUT + '/t/0_0.bin', {}, {'t': t})
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+for d in (OUT, again): models.build(d, specs['artes'], plans['artes'], [footprint('artes')])
+q = pitches.read_tile(OUT + '/b/0_0.bin')[1]
+head, s = pitches.read_tile(OUT + '/b/0_0.bin')
+result = {'old': int((q['a'][:, 1] == models.byte(footprint('artes'))).sum()), 'neighbour': int((q['a'][:, 1] == 200).sum()),
+          'records': sorted({(head['names'][r[6]], (r[5] - r[4]) / 4) for r in s['info'].reshape(-1, 7).tolist()}),
+          'trees': sorted((pitches.read_tile(OUT + '/t/0_0.bin')[1]['t'][:, 3] / 10).tolist()),
+          'same': all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bmlt')}
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out.old).toBe(0);
+    expect(out.neighbour).toBe(8);
+    expect(out.records).toEqual([['', 5], ['Museo Municipal de Artes Visuales', 7]]);
+    expect(out.trees).toEqual([8.3, 8.4, 8.5, 8.6]);
+    expect(out.same).toBe(true);
+  });
+});
+
+describe('Escenario 28: los museos también se dicen estimados', () => {
+  it('registry/map.json y "About" los nombran, con el frente de los museos por conocimiento local y las ventanas estimadas', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    for (const name of ['Museo Municipal de Artes Visuales', 'Museo Regional Pueblo de Luis', 'Dirección de Turismo']) {
+      expect(r.coverage).toContain(name);
+      expect(about).toContain(name);
+    }
+    for (const text of [r.limitations, about]) {
+      expect(text).toMatch(/front of (each|the two) museums?[^.]*local knowledge/i);
+      expect(text).toMatch(/windows[^.]*second gable[^.]*estimated/i);
+      expect(text).toMatch(/Dirección de Turismo[^.]*outline and name[^.]*OpenStreetMap/i);
+      expect(text).toMatch(/front faces Mitre[^.]*roof is hipped[^.]*local knowledge[^.]*estimated without a photo/i);
+      expect(text).toMatch(/doors[^.]*Artes Visuales[^.]*Dirección de Turismo[^.]*estimated/i);
+    }
+  });
+});
+
+describe.skipIf(!baked)('Tramo 9 en el mapa generado', () => {
+  const G = join(ROOT, '.geo', 'trelew');
+  const facts = () => python(`
+import json, numpy as np, shapely, models
+rows, ways = models.sources(${JSON.stringify(G)})
+named, streets = models.places(${JSON.stringify(G)})
+out = {}
+for kind in ('artes', 'regional', 'turismo'):
+    spec = models.load()[kind]
+    old = models.locate(spec, rows, named)
+    plan = models.plan(kind, spec, old, streets)
+    out[kind] = {'name': spec['name'], 'ring': list(old.exterior.coords), 'paint': models.PAINTS[kind], 'old': models.byte(old),
+                 'top': spec['values']['mast' if kind == 'regional' else 'ridge']['value'], 'area': list(plan['clear'][0].exterior.coords)}
+print(json.dumps(out))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+  const KINDS = ['artes', 'regional', 'turismo'] as const;
+
+  it('Escenario 26: cada uno está una vez, sin el bloque, dentro de su contorno y con su altura', () => {
+    for (const kind of KINDS) {
+      const g = data()[kind];
+      const close = (v: { x: number; n: number }) => within([[v.x, v.n]], g.ring, 3);
+      const mine = [...vertices('b')].filter((v) => v.byte === g.paint && close(v));
+      expect(mine.length, kind).toBeGreaterThan(0);
+      expect(within(mine.map((v) => [v.x, v.n]), g.ring, 1.5), kind).toBe(true);
+      const zs = mine.map((v) => v.z);
+      expect(Math.abs(Math.max(...zs) - Math.min(...zs) - 4 - g.top), kind).toBeLessThanOrEqual(0.5);
+      for (const k of ['b', 'm'] as const) expect([...vertices(k)].filter((v) => v.byte === g.old && close(v)), kind).toEqual([]);
+      expect(mapRecords().filter((r) => r.name === g.name).length, kind).toBeGreaterThan(0);
+    }
+  });
+
+  it('Escenario 26: el piso de la galería de Turismo queda sobre el suelo en todo su largo', () => {
+    const out = python(`
+import json, numpy as np, shapely, models, pitches
+rows, ways = models.sources(${JSON.stringify(G)})
+named, streets = models.places(${JSON.stringify(G)})
+spec = models.load()['turismo']
+plan = models.plan('turismo', spec, models.locate(spec, rows, named), streets)
+face = plan['facade']
+x, n = face.at(0, 0)
+tx, ty = int(x // 1000), int(n // 1000)
+tris = pitches._triangles(pitches.read_tile(${JSON.stringify(tiles)} + f'/g/{tx}_{ty}.bin')[1], tx * 1000 + 500, ty * 1000 + 500)
+tree = shapely.STRtree(shapely.polygons(tris[:, :, :2]))
+def ground(p): return max(float(pitches._plane(tris[k], *p)) for k in tree.query(shapely.Point(p), predicate='intersects'))
+depth, floor = spec['values']['gallery']['value'][0], spec['values']['floor']['value']
+top = ground(plan['front']) + floor
+print(json.dumps({'floor': floor, 'gap': min(top - ground(face.at(s, -d)) for s in np.linspace(0, face.length, 80) for d in np.linspace(0, depth, 9))}))
+`);
+    expect(out.gap).toBeGreaterThan(0.05);
+    expect(out.floor - 0.25).toBeLessThanOrEqual(0.5);
+  });
+
+  it('Escenario 26: ningún árbol los atraviesa ni los tapa del todo de frente', () => {
+    const trees = drawnTrees();
+    for (const kind of KINDS) {
+      const { area } = data()[kind];
+      expect(trees.filter(([x, n, h]) => within([[x, n]], area, Math.min(0.5 * h, 6.4) + 0.25)), kind).toEqual([]);
+    }
   });
 });
 
@@ -1878,7 +2449,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
@@ -2012,6 +2583,16 @@ function* each(kind: 'b' | 'm' | 'l' | 'g' | 't') {
     const { s, head } = decoded(join(tiles, kind, f));
     yield { tile: s, names: (head as { names?: string[] }).names ?? [], x, y };
   }
+}
+
+// los árboles de los tiles, en metros locales: [x, n, altura]
+function drawnTrees() {
+  return [...each('t')].flatMap(({ tile, x, y }) => {
+    const found: [number, number, number][] = [];
+    for (let i = 0; tile.t && i < tile.t.length; i += 4)
+      found.push([tile.t[i] / 16 + x * 1000 + 500, -tile.t[i + 2] / 16 + y * 1000 + 500, tile.t[i + 3] / 10]);
+    return found;
+  });
 }
 
 // Cuántos de los puntos quedan dentro de un triángulo dibujado: de un techo, de ciertos materiales del suelo o del agua.

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Receta de Trelew: la mundial (tools/bake/world.sh) más árboles leídos de un mapa abierto de altura de copas,
-# árboles estimados en plazas y parques, correcciones de edificios, canchas y cementerio, líneas y arcos de canchas y cinco
-# piezas con forma propia (Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación y glorieta).
+# árboles estimados en plazas, parques y el predio de Artes Visuales y Turismo, correcciones de edificios, canchas y cementerio, líneas y arcos de canchas y ocho
+# piezas con forma propia (Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación, glorieta, dos museos y
+# Dirección de Turismo).
 # Se corre con `CITY=trelew npm run bake`. world.sh reutiliza los datos intermedios que ya existen: acá se
 # preparan, se corrigen, se completan los árboles y se le entrega el resto. Después se retocan sus tiles.
 set -e

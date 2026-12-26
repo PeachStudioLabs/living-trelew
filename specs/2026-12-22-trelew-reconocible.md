@@ -1,9 +1,24 @@
 # Etapa 1: que se reconozca Trelew
 
 Estado: aprobada
-Fecha: 2026-12-22, ajustada el 2026-12-23
+Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25 y el 2026-12-26
 
-**Aprobación:** toda la spec, con los cuatro ajustes del 2026-12-23. Los tramos 1 a 6 están mergeados.
+**Aprobación:** toda la spec, con los cuatro ajustes del 2026-12-23. Los del 2026-12-25 y el 2026-12-26 los decidió la persona responsable sobre las capturas. Los tramos 1 a 8 están mergeados.
+
+**Segundo ajuste del tramo 9 (2026-12-26), aprobado por la persona responsable al ver la segunda tanda de capturas**
+- Museo Regional: aprobado tal como está.
+- Árboles del predio: primero uno delante de cada edificio, después el resto, y ninguno donde la receta quita después.
+- Césped estimado en el suelo del predio, solo si entra sin tocar el motor y en los mismos 10 archivos.
+- Dirección de Turismo: frente a Mitre y techo a cuatro aguas con hastial chico, confirmados. Las alturas siguen estimadas.
+- Una puerta simple color madera en Artes Visuales y otra en Turismo, y el piso que falta en la galería de Turismo.
+- Cambian los escenarios 21, 26, 28, 38 y 39.
+
+**Ajuste del tramo 9 (2026-12-25), pedido por la persona responsable al ver las capturas**
+- Aprobado: ventanas propias en los dos museos, puerta en el pórtico del Regional, los dos frentes (pasan a conocimiento local) y el segundo hastial de Artes Visuales, estimado.
+- Se suma un edificio con forma propia: la Dirección de Turismo, en el estilo de Artes Visuales y mucho más chica.
+- Se suman árboles estimados en el predio que comparten esos dos edificios. Es la única excepción a "solo en plazas y parques".
+- Todo entra en el tramo 9, que queda en 10 archivos. Lo deducido se confirma en las capturas (sección 9).
+- Nuevos: escenarios 38 y 39. Cambian el 2, el 21, el 26 y el 28.
 
 **Ajuste de la catedral (2026-12-23), aprobado**
 - Un edificio más con forma propia: la catedral María Auxiliadora. Lo pidió la persona responsable; cómo hacerlo es una propuesta (preguntas A a D).
@@ -57,11 +72,12 @@ Está resuelto cuando, con el mapa generado de nuevo, la persona responsable rec
 |---|---|
 | Comparar el mapa con imágenes de referencia y listar faltantes | `ESTADO.md` |
 | Sumar árboles, y edificios o superficies que falten, desde fuentes abiertas | `bake.sh` y `bake/` (nuevos) |
-| Completar plazas y parques arbolados con árboles estimados, rotulados como tales | `bake/` |
+| Completar plazas y parques arbolados, y el predio de Artes Visuales y Turismo, con árboles estimados, rotulados como tales | `bake/` |
+| Césped estimado en el suelo de ese predio, si entra (ver "Césped del predio") | `bake.sh` y `bake/` |
 | Barrios con nombre y contorno | `areas.geojson` (nuevo) |
 | Quitar edificios falsos sobre canchas y arreglar el cementerio | `bake/` |
 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | `bake/` |
-| Forma propia de siete edificios: Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación, glorieta, dos museos y, como octavo, la catedral | `bake/` |
+| Forma propia de nueve edificios: Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación, glorieta, dos museos, Dirección de Turismo y catedral | `bake/` |
 | Techos rojos y turquesas | `web/src/engine/buildings.ts` y `bake/` |
 | Materiales de otros edificios conocidos | `bake.json`: `landmarks` |
 | Vistas guardadas de lugares y vista de apertura | `city.json`: `places`, `view` |
@@ -90,8 +106,10 @@ También cambian esta spec y `ESTADO.md`.
 - Copiar el contorno de una cancha de una captura, o dibujar canchas que no salgan de OpenStreetMap ni de una detección abierta confirmada (escenario 24).
 - Quitar edificios por regla automática, o revisar los 43 grandes sin confirmar.
 - El color casa por casa: el techo turquesa se aplica a un sector entero.
-- Reproducir cada árbol o edificio real: se completa hasta donde lleguen las fuentes abiertas. La única excepción son los árboles estimados de plazas y parques (escenario 21), que no pretenden estar en su lugar real.
-- Árboles estimados en veredas, patios, baldíos, canchas o cualquier lugar fuera de esos polígonos.
+- Reproducir cada árbol o edificio real: se completa hasta donde lleguen las fuentes abiertas. La única excepción son los árboles estimados (escenarios 21 y 38), que no pretenden estar en su lugar real.
+- Árboles estimados en veredas, patios, baldíos, canchas o cualquier lugar fuera de esos polígonos. **Excepción única, por conocimiento local:** el predio de Artes Visuales y la Dirección de Turismo (escenario 38). No habilita otros predios: cada uno necesitaría su propio ajuste de la spec.
+- Césped estimado fuera de ese predio, y canteros, senderos o cercos dentro de él.
+- Cambios en el Museo Regional, ya aprobado.
 - Corregir la altura o la forma de edificios sin forma propia. `landmarks` solo cambia el material.
 - Material para edificios sin nombre en OpenStreetMap ni en Overture, ni para puentes: el motor solo aplica `landmarks` a edificios y los busca por nombre (`tools/bake/bake.py`, líneas 421-426 y 542).
 - Editar OpenStreetMap. Es la alternativa para lo que no tenga fuente abierta, y va aparte (ver "Qué se puede completar").
@@ -113,6 +131,8 @@ La persona responsable aportó capturas de Google Maps. Sirven **solo para mirar
   - La glorieta: OpenStreetMap tiene su contorno (way 823661320), pero corrido del centro de los senderos. El modelo va en ese centro, con planta octogonal estimada; del contorno se usan el nombre y la superficie, como referencia del tamaño.
 - Alturas, posición de la torre, cantidad de columnas y colores se anotan en un archivo de `bake/`, cada uno con su origen (`photo` o `local knowledge`) y `"estimated": true`. No se llaman medidas.
 - La persona responsable confirma esos valores antes del commit.
+- **Dirección de Turismo:** no hay foto de fachada. De la vista satelital se toma solo qué tipo de techo parece tener (rojo, a cuatro aguas). El frente a Mitre y el tipo de techo los confirmó la persona responsable (conocimiento local). Alturas, medidas, puerta y ventanas son estimadas. Todo lleva origen `local knowledge`; del dato salen solo el contorno y el nombre.
+- **Césped del predio:** la foto del museo solo indica que al frente hay césped. Su límite no sale de ella.
 
 ### Qué admite el motor para dar forma a un edificio
 Leído en `tools/bake/bake.py`, `tools/bake/codec.py` y `web/src/engine/buildings.ts`.
@@ -148,8 +168,9 @@ Las alturas son estimaciones a ojo sobre las fotos. La persona responsable acept
 | **Municipalidad de Trelew** | Una planta alta de color crema, con techo plano; galería al frente con cuatro columnas claras; tres aberturas grandes en arco, con un marco simple color madera; escalinata central; balcón curvo saliente y parapeto claro | Piso 1 m, cornisa 6,5 m, parapeto 8 m, mástil 11 m; aberturas como piezas oscuras; escalera de pocos escalones; frente sobre la ochava (pregunta 3), que es estimada; parapeto liso | Vidrios en abanico y el resto de la carpintería, juntas del revoque, calados del parapeto, rejas, canteros, escudos, banderas, farol |
 | **Banco de la Nación** | Paredes blancas; techo rojo de varias aguas; frontones triangulares en la esquina y los costados; entrada en la ochava con dos columnas; torre blanca con balcón, campanario más angosto y techitos rojos | Alero 8 m, cumbrera 12 m, torre 24 m; posición de la torre; reloj como disco claro con borde oscuro, sin agujas; ventanas altas en arco simple | Molduras, capiteles, números del reloj, campanas, zócalo celeste, baranda calada |
 | **Glorieta** | Plataforma baja; postes claros con aire entre ellos; techo rojo ancho; cuerpo superior claro y aguja roja con mástil | Planta octogonal; plataforma 1 m, alero 5 m, aguja 10 m, mástil 12 m; baranda y escalera simples, con la escalera hacia el lado de Rivadavia (conocimiento local; el ángulo exacto es estimado); un frontón | Encaje de madera, cruces de la baranda, calados y ventanitas de la aguja, cartel, pintadas |
-| **Museo Municipal de Artes Visuales** | Paredes crema; techo borravino a dos aguas con hastial al frente; galería con techo bajo y postes blancos | Galería 3 m, cumbrera 7 m; baranda simple; ventanas del motor | Puntillas del alero, postigos, listones, faroles |
-| **Museo Regional** | Paredes blancas; techo borravino largo; dos hastiales y el pórtico central con frontón; dos chimeneas blancas anchas | Alero 3 m, hastiales 6,5 m, chimeneas 7 m; mástil; ventanas del motor | Chapa ondulada, guardas grises, escudo, bandera, terraza curva y su baranda |
+| **Museo Municipal de Artes Visuales** | Paredes crema; techo borravino a dos aguas con hastial al frente; galería con techo bajo y postes blancos; ventanas propias, simples y rectangulares, bajo la galería; una puerta simple color madera al centro del cuerpo principal, el del hastial de 7 m, bajo la galería | Galería 3 m, cumbrera 7 m; segundo hastial 6 m; baranda simple, abierta frente a la puerta; puerta de 1,2 x 2,1 m; cantidad y medida de las ventanas; en las demás paredes, ventanas iguales y espaciadas | Puntillas del alero, postigos, listones, faroles |
+| **Dirección de Turismo** | Como Artes Visuales, mucho más chica: paredes crema; techo borravino a cuatro aguas con un hastial chico al frente, hacia Mitre, de borde blanco; galería baja con postes blancos y piso en todo su largo; ventanas rectangulares; una puerta simple color madera al centro, bajo la galería | Medidas, salvo el contorno (16,4 x 15,9 m): alero 3 m, cumbrera 5,5 m, hastial 5 m de alto y 6 m de ancho, galería de 1,6 m de fondo y 2,7 m de alto, dentro del contorno; puerta de 1,1 x 2,1 m; baranda abierta frente a la puerta | Lo mismo que en Artes Visuales, y carteles |
+| **Museo Regional** | Paredes blancas; techo borravino largo; dos hastiales y el pórtico central con frontón; dos chimeneas blancas anchas; ventanas propias anchas, bajas y en arco rebajado; puerta en el pórtico | Alero 3 m, hastiales 6,5 m, chimeneas 7 m; mástil; cantidad y medida de las ventanas, también en las paredes que la foto no muestra; puerta simple | Chapa ondulada, guardas grises, escudo, bandera, terraza curva y su baranda |
 | **Catedral María Auxiliadora** | Paredes blancas; nave larga con techo rojo a dos aguas y hastial al frente, sobre San Martín, con borde marrón claro y cruz; ventana redonda con un par de ventanas en arco a cada lado; pórtico de tres vanos con tres puertas en arco; torre alta al este del frente, con ranura vertical oscura, cuerpo superior octogonal más angosto y cruz; un cuerpo más bajo a cada lado de la nave | Nave: alero 8 m, cumbrera 11 m, cruz 13 m. Torre: cuerpo 17 m, octógono 20 m, cruz 22 m. Cuerpo oeste: de 7 m junto a la nave a 5 m; cuerpo este 5 m. Pórtico 4 m. Lo que no se ve desde la calle queda liso | Reja, cartel, molduras, cornisa dentada, dibujo del vitral, persianas de la torre, columnitas bajo la ventana redonda |
 
 De lejos (más de unos 2 km, según el equipo) el motor usa versiones simplificadas: se conservan el volumen, la torre y el color, no las columnas ni las galerías.
@@ -189,13 +210,52 @@ Las dos detecciones solas dan 15 x 8,7 m y no llegan a la esquina. La persona re
 - Si al recalcular el contorno pisa algo o el frente difiere en más de 0,5 m, el Builder para y lo muestra. No lo ajusta a ojo. La alternativa es dibujar antes el salón en OpenStreetMap, con imágenes que ese proyecto autorice.
 
 ### Ubicación de los edificios de los tramos 7 a 9
-Decidido por la persona responsable el 2026-12-23.
+Decidido por la persona responsable el 2026-12-23; la Dirección de Turismo y los frentes de los museos, el 2026-12-25; el frente y el techo de Turismo, el 2026-12-26.
 
 | Edificio | Dato | Qué falta comprobar |
 |---|---|---|
 | Banco de la Nación | OpenStreetMap 821951845, 25 de Mayo 2; entrada en la esquina con Av. Fontana | El techo rojo parece no cubrir todo el contorno. El tramo 7 empieza por eso. Si es así, el límite se anota como estimado, y cómo se ve la parte sin techo rojo se propone y se aprueba sobre las capturas |
-| Museo Municipal de Artes Visuales y Museo Regional | OpenStreetMap 823661331 y 187760864 | El tramo 9 comprueba, por posición, cuál es cuál: el primero está junto a la plaza (-43.25340, -65.31020) y el segundo al noreste (-43.25009, -65.30712) |
+| Museo Municipal de Artes Visuales y Museo Regional | OpenStreetMap 823661331 y 187760864. Frentes confirmados por la persona responsable: Artes Visuales, hacia Mitre y la plaza; Regional, al sur-sureste, del lado opuesto a las vías | Comprobado en el tramo 9, por posición, cuál es cuál: el primero está junto a la plaza (-43.25340, -65.31020) y el segundo al noreste (-43.25009, -65.30712). El ángulo exacto de cada frente es estimado |
+| Dirección de Turismo | OpenStreetMap 187764940, "Dirección de Turismo", Mitre, 261 m² (16,4 x 15,9 m), al sur de Artes Visuales. Su frente da a Mitre, confirmado por la persona responsable: es el lado del contorno más cercano al way 1460947371 | Nada |
 | Glorieta | En el centro de la Plaza Independencia, confirmado por la persona responsable. La posición sale de OpenStreetMap (ODbL): el centro del arco circular que forman los senderos de la plaza (way 823661326 y vecinos 823661323, 823661324 y 823661325). Coincide, con menos de 1 m, con el centroide de la plaza (way 823661319). Su contorno también está en OpenStreetMap: way 823661320, "La Glorieta" (`building=yes`, `shelter_type=gazebo`), cinco lados, unos 90 m². Su centro está a unos 4,5 m del de los senderos y sobresale del círculo. Decidido por la persona responsable el 2026-12-24: la glorieta va en el centro de los senderos, no sobre ese contorno, del que se usan el nombre y la superficie, como referencia del tamaño | Comprobado en el tramo 8 con las coordenadas originales: radio 9,88 m, y centro a 0,48 m del centroide de la plaza. El tamaño sigue siendo estimado (pregunta E), con el círculo de los senderos como tope |
+
+### El predio de Artes Visuales y la Dirección de Turismo
+La persona responsable dice que el predio de los dos edificios tiene más árboles. OpenStreetMap no lo dibuja, ni como polígono ni como parque: se delimita con cuatro líneas que sí están.
+
+| Lado | De dónde sale |
+|---|---|
+| Este | eje de Mitre (way 1460947371), retirado hasta dejar libres la calzada y la vereda que dibuja el motor |
+| Sur | eje de San Martín (way 156538369), retirado igual |
+| Norte | fachada sur del Correo (way 823628708), prolongada |
+| Oeste | borde este de la escuela (way 823628714), prolongado |
+
+- Las líneas se prolongan hasta cortarse. Es un límite estimado, no catastral.
+- **Tamaño,** calculado en el tramo 9: unos 3.130 m² plantables, sin edificios. Con el tope de 100 por hectárea son 31 árboles, contando los de la fuente, los de OpenStreetMap y los estimados.
+- **Misma regla que las plazas** (escenario 21): 8 m entre árboles, 100 por hectárea, semilla fija. No se inventa otra densidad. Lo que cambia es que no se le pide el mínimo de 10 por hectárea, porque que está arbolado es conocimiento local.
+- **De la captura satelital no sale nada:** ni límites, ni posiciones, ni cantidad.
+
+**Árboles delante de los frentes.** La franja despejada de 12 m a todo el ancho dejaría el predio pelado justo delante. Para estos dos edificios se angosta:
+
+| Edificio | Franja sin copas, de 12 m de fondo | Dónde sí puede haber árboles |
+|---|---|---|
+| Artes Visuales | solo el ancho del hastial principal, el de 7 m de alto | delante del cuerpo retirado y del segundo hastial, y a los costados |
+| Dirección de Turismo | los 8 m centrales del frente, con el hastial entero | delante de las dos esquinas y a los costados |
+
+- Ninguna copa cae sobre los edificios. La franja del Regional no cambia.
+- El hastial principal de cada uno se ve entero de frente; el resto puede quedar tapado en parte.
+
+**Orden para plantar (2026-12-26).** En la segunda tanda se plantaban los 31 del tope, pero la receta quitaba después los que invadían un edificio o su franja: quedaban 20, y ninguno delante de Artes Visuales.
+1. **No se planta donde después se quita.** El lugar prohibido es el mismo que usa `models.py`: los dos edificios y sus franjas, más el alcance de la copa.
+2. **Primero, uno delante de cada edificio,** entre el frente y Mitre. En Artes Visuales, delante del cuerpo retirado o del segundo hastial; en Turismo, delante de una de sus esquinas.
+3. **Después se completa** hasta 31 dibujados. Los de la fuente o de OpenStreetMap que la receta quita no cuentan para llegar.
+4. **Si con 8 m no entran 31,** vale el máximo que entre y se informa cuántos son y por qué. No se baja la distancia ni se buscan otras semillas.
+
+**Césped del predio (2026-12-26).** Entra sin tocar el motor ni sumar archivos, según la lectura del código; no está probado.
+- **Vía:** un paso propio en `bake/green.py`, que `bake.sh` corre después de `canopy.py` y antes de `world.sh`. Suma a `layers.pkl` el polígono del predio, sin los edificios, con el material `grass` del motor. La marca que lo pide va en la entrada del predio en `exceptions.json`, con motivo y confirmación.
+- **Dónde no va:** edificios, calzadas ni veredas, porque el predio ya está retirado de las calles. Los senderos se dibujan encima.
+- **Es estimado:** que hay césped sale de una foto y del conocimiento local; hasta dónde llega es una suposición. Así se dice en el registro y en "About".
+- **De lejos no se ve:** en los tiles lejanos el motor no dibuja superficies de menos de 4.000 m².
+- **Si no entra** (hace falta tocar el motor o un archivo más, cambia un árbol, o el terreno lo muerde a la vista), queda afuera, se anota en "Pendientes" de `ESTADO.md` y el tramo sigue. En ese caso no se nombra en el registro ni en "About".
 
 ### Ubicación de la catedral (preguntas A a D, aprobadas)
 **Leído en datos abiertos** (medidas aproximadas, que el Builder recalcula)
@@ -293,7 +353,7 @@ Escenario 2: se suman árboles desde una fuente abierta
   Cuando se ejecuta CITY=trelew npm run bake
   Entonces el total de árboles supera los 5.076 de la prueba anterior
   Y ningún árbol agregado cae sobre un edificio, una calzada, la pista o el agua
-  Y los árboles de la fuente quedan a 4 m o más entre sí dentro de los polígonos del escenario 21, y a 6 m o más en el resto
+  Y los árboles de la fuente quedan a 4 m o más entre sí dentro de los polígonos del escenario 21 y del predio del 38, y a 6 m o más en el resto
   Y registry/map.json indica la fuente, su licencia y que las posiciones son estimadas
 ```
 ```
@@ -301,14 +361,33 @@ Escenario 21: árboles estimados en plazas y parques
   Dado los polígonos de OpenStreetMap leisure=park, leisure=garden, place=square, landuse=forest y natural=wood
   Y que en el polígono la fuente y OpenStreetMap ya suman 10 árboles o más por hectárea plantable
   Cuando la receta completa con árboles estimados
-  Entonces todos caen dentro de esos polígonos y a 8 m o más de cualquier otro árbol de la receta o de OpenStreetMap
-  Y ninguno cae sobre un edificio, calzada, sendero, vía, pista, agua, cancha, juegos, césped marcado o estacionamiento
-  Y solo se agregan hasta llegar a 100 árboles por hectárea plantable, contando los de la fuente y los de OpenStreetMap
+  Entonces todos caen dentro de esos polígonos, o del predio del escenario 38, y a 8 m o más de cualquier otro árbol de la receta o de OpenStreetMap
+  Y ninguno cae sobre un edificio, calzada, sendero, vía, pista, agua, cancha, juegos, césped marcado en OpenStreetMap o estacionamiento
+  Y el césped estimado del predio del escenario 38 no cuenta como césped marcado: ahí sí hay árboles
+  Y solo se agregan hasta llegar a 100 árboles por hectárea plantable, contando los de la fuente y los de OpenStreetMap; en el predio del 38 cuentan solo los que quedan dibujados
   Y repetir el bake da los mismos árboles, en las mismas posiciones
   Y se guardan y cuentan aparte de los de la fuente
   Y la Plaza Independencia queda con más árboles que antes del ajuste
   Y registry/map.json tiene un registro propio, de clase "simulated", que dice que su posición no sale de ningún dato
   Y "About" lo dice también, separado del texto sobre la fuente de copas
+```
+```
+Escenario 38: árboles estimados en el predio de Artes Visuales y Turismo
+  Dado el predio delimitado con los ways 1460947371, 156538369, 823628708 y 823628714
+  Y que figura en exceptions.json como única excepción, con motivo y confirmación
+  Cuando se genera el mapa
+  Entonces el predio contiene los contornos de los dos edificios y tiene más árboles dibujados que antes
+  Y los estimados siguen la regla del escenario 21: 8 m, tope de 100 por hectárea y mismas posiciones al repetir
+  Y ninguno cae sobre un edificio, una calzada, una vereda o un sendero de los que dibuja el mapa
+  Y ninguna copa llega sobre los dos edificios ni sobre la franja despejada de cada frente
+  Y ningún árbol estimado del predio se quita después: todos los plantados quedan dibujados
+  Y quedan dibujados 31 árboles en el predio, contando los de la fuente, OpenStreetMap y los estimados; si son menos, no queda ningún lugar libre a 8 m y ESTADO.md dice cuántos son
+  Y entre cada uno de los dos edificios y Mitre queda al menos un árbol; en Artes Visuales, delante del cuerpo retirado o del segundo hastial
+  Y si entra el césped, el suelo del predio es del material césped, y no hay césped estimado sobre edificios, calzadas ni veredas ni fuera del predio
+  Y sumar el césped no cambia ningún árbol
+  Y a más de 10 m del predio no cambia ningún árbol, salvo los que ya se quitaban junto al Museo Regional
+  Y registry/map.json y "About" dicen que esos árboles son simulados, que el predio es conocimiento local y, si entra, que el césped es estimado
+  Y si falta uno de los cuatro ways o las líneas no cierran un predio, el bake se detiene con un mensaje que lo nombra
 ```
 ```
 Escenario 3: la fuente no sirve
@@ -415,9 +494,25 @@ Escenario 26: el modelo reemplaza al bloque
   Y ningún vértice sale más de 1,5 m del contorno (aleros y escalera), salvo en la glorieta, que no se apoya en el suyo
   Y el centro de la glorieta queda a menos de 1 m del centroide de la plaza (way 823661319), y ninguna de sus piezas sale del círculo de los senderos
   Y ninguna copa de árbol queda sobre la glorieta ni sobre la franja de 45 m delante de su escalera
+  Y ninguna queda sobre los museos ni la Dirección de Turismo, ni sobre su franja de 12 m: a todo el ancho en el Regional y angosta en los otros dos (ver "El predio de Artes Visuales y la Dirección de Turismo")
+  Y el piso de la galería de la Dirección de Turismo se ve en todo su largo, sin tramos tapados por el suelo
+  Y el Museo Regional sale igual que en las capturas aprobadas el 2026-12-26
   Y al tocarlo sigue apareciendo su nombre
   Y ningún otro edificio del mapa cambia
   Y repetir el bake da el mismo resultado
+```
+```
+Escenario 39: ventanas y puertas propias en los museos y la Dirección de Turismo
+  Dado los modelos de los dos museos y de la Dirección de Turismo
+  Cuando se generan sus piezas
+  Entonces ninguna pared lleva las ventanas del motor
+  Y Artes Visuales y Turismo tienen ventanas rectangulares en cada tramo del frente, salvo el de la puerta, por debajo del techo de la galería
+  Y Artes Visuales tiene una sola puerta, color madera, al centro del cuerpo principal, y Turismo otra, al centro de su frente
+  Y esas dos puertas arrancan en el piso de la galería, quedan por debajo de su techo y no tienen un poste ni la baranda delante
+  Y las del Regional son más anchas que altas y terminan en arco rebajado: la flecha es menor que la mitad del ancho
+  Y el Regional tiene una puerta en la pared del fondo del pórtico, entre sus dos columnas
+  Y ninguna ventana queda cortada por una esquina, un poste del pórtico o el alero
+  Y la Dirección de Turismo es más baja que Artes Visuales y su hastial mira al lado de Mitre
 ```
 ```
 Escenario 27: el edificio no se encuentra
@@ -469,6 +564,10 @@ Escenario 28: lo estimado se dice estimado
   Entonces hay un registro propio de clase "simulated" que dice que alturas, formas y colores son estimados a partir de fotos y conocimiento local
   Y dice que el contorno es de OpenStreetMap, salvo el frente del Salón San David, su unión con el cuerpo de atrás y la ochava de la Municipalidad, que son estimados, y la glorieta, que no va sobre su contorno
   Y dice que la glorieta está en el centro de los senderos de OpenStreetMap y que su tamaño es estimado
+  Y dice que el lado del frente de cada museo es conocimiento local, y que sus ventanas y el segundo hastial de Artes Visuales son estimados
+  Y dice que de la Dirección de Turismo el contorno y el nombre salen de OpenStreetMap, que su frente a Mitre y su tipo de techo son conocimiento local, y que alturas, medidas y aberturas son estimadas sin foto
+  Y dice que las puertas de Artes Visuales y de Turismo son estimadas
+  Y, si entra el césped del predio, tiene un registro propio de clase "simulated"
   Y en el tramo 15 suma como estimada la separación de la catedral
   Y "About" lo dice en inglés y en palabras simples
   Y ningún archivo incluye las fotos, enlaces a ellas ni nombres de personas
@@ -631,7 +730,7 @@ Escenario 20: no se rompe nada ni se toca el motor
   Y no hay claves, datos personales, mapas generados, imágenes de referencia ni menciones privadas
 ```
 
-Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parecido del 26 y el 30 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30, 31, 33, 34, 36 y 37) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
+Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parecido del 26, el 30 y el 39 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30, 31, 33, 34 y 36 a 38) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
 
 ### Notas para construir
 - **Quitar edificios:** `building.parquet` se reutiliza entre bakes. La receta guarda aparte el original de Overture y rehace el recortado desde él. Va antes de `canopy.py`, que usa los edificios como obstáculos.
@@ -648,6 +747,21 @@ Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parec
 - **Receta propia:** hace las descargas, completa los datos intermedios y llama a `world.sh`. Parte siempre de los originales descargados, para que repetir el bake no duplique. Usa las dependencias de `tools/bake/requirements.txt`, sin sumar otras.
 - **Árboles estimados:** la superficie plantable es la del polígono sin los obstáculos del escenario 21. Los límites (10 y 100 por hectárea, 8 m) son una propuesta a criterio, no salen de un relevamiento. La altura es la mediana de los árboles de la fuente en ese polígono. La posición se calcula con una semilla fija.
 - **Espacios verdes ralos:** por debajo de 10 árboles por hectárea no se agrega ningún estimado: quedan con lo que den los datos. Si la persona responsable sabe que un lugar es más ralo o más arbolado de lo que resulta, se anota como excepción en un archivo de `bake/`, por su nombre en OpenStreetMap y con el motivo; un ralo no recibe estimados y un arbolado los recibe aunque no llegue al mínimo, con la mediana de altura de toda la ciudad si no tiene árboles propios.
+- **Predio de Artes Visuales y Turismo, en 10 archivos:** la excepción va en `exceptions.json`, en la lista `wooded` que ya existe, con los cuatro ways, motivo y confirmación. `green.read()` arma el polígono y lo devuelve con las demás áreas; `estimate()` ya admite un lugar de `wooded` sin el mínimo. Así no cambia `canopy.py`, que sería el archivo 11. Es una lectura del código, sin probar. Un extracto de prueba sin esos ways tiene que poder leerse sin que el bake se detenga.
+- **Efecto de tratarlo como área verde:** dentro del predio la fuente de copas pasa de 6 a 4 m entre árboles, como en las plazas, y puede sumar alguno detectado.
+- **Veredas del predio:** `obstacles()` cubre la calzada más 1 m, y el motor dibuja la vereda hasta 1,8 m más allá de la calzada. El retiro va en el polígono del predio, no en `blockers()`: ahí movería los árboles de las plazas ya aprobadas. Se comprueba contra lo dibujado.
+- **Orden de los árboles:** se plantan antes de `world.sh`, y `models.py` quita después los que invaden un edificio o su franja, como en la glorieta. En el predio, los estimados ya evitan ese lugar; se informa cuántos se plantan y cuántos quedan dibujados.
+- **Lugar prohibido en el predio:** sale de la misma cuenta que `models.py` (`plan()`, su `clear` y la regla de `_clear_trees`: medio alto de copa, hasta 6,4 m, más 0,3 m), sin copiar medidas, con unos centímetros de margen por el redondeo de los tiles. `green.py` puede importar `models` dentro de la función: `models` no depende de `green`. Se resta del lugar donde se sortea (`room`), no de la superficie plantable: si se sumara a `blockers()`, bajaría el tope de 31. Solo vale en el predio.
+- **Cómo pasa a `estimate()` sin tocar `canopy.py`:** `canopy.py` solo usa `a[2]` de cada área, así que `read()` puede sumar un cuarto elemento. Hay un test que desarma tres: se ajusta a propósito.
+- **Árboles que no cuentan para los 31:** los de la fuente y de OpenStreetMap que `_clear_trees` va a quitar. Si uno de OpenStreetMap no trae altura, el motor le da entre 7,5 y 14 m (`bake.py`, 465-469): se toma el peor caso. La cuenta final se comprueba sobre los tiles. Los que se quitan siguen contando para los 8 m.
+- **Llegar al máximo:** el sorteo deja huecos sin aprovechar. Si no llega a 31, se rehace el relleno del predio poniendo cada árbol en el punto libre más cercano a los ya puestos, con la misma semilla, y vale el que dé más. Que no queda lugar se comprueba con una grilla de 0,5 m.
+- **Césped y árboles:** el paso del césped va después de `canopy.py`, porque `blockers()` no deja plantar sobre `grass`. El material tiene que ser `grass` y no `park`: en `park` el motor dispersa árboles propios. `layers.pkl` se rehace en cada bake, así que repetir no duplica.
+- **Césped y tests:** el test del escenario 21 que busca árboles sobre césped dibujado (material 3) tiene que dejar afuera los del predio, y solo para ese material.
+- **Césped y comparación de tiles:** sumar una superficie corre la numeración interna de las que siguen, y cambia un byte (`rnd`) en tiles `g` de toda la ciudad. En estos materiales el motor no lo usa para dibujar (`ground.ts`). La comparación lo deja afuera; geometría, material y orden de lo demás tienen que salir iguales.
+- **Césped y terreno:** puede quedar mordido por el suelo base, como las canchas. No se toca `bake/pitches.py`, que sería el archivo 11.
+- **Puertas:** se usan `_panel` y el estilo madera (`WOOD`), como en los otros modelos. Hoy cada tramo entre postes lleva una ventana: el de la puerta no. En Turismo la cantidad de tramos es par y un poste cae justo en el centro: pasa a impar en los frentes con puerta.
+- **Piso de la galería de Turismo:** primero se busca la causa. Una posible es el desnivel: la altura se toma en el centro del frente y el suelo del extremo puede quedar por encima del piso. Si es eso, se sube el piso de Turismo lo mínimo necesario, con la puerta; si hacen falta más de 0,5 m, se para y se muestra.
+- **Techo de la Dirección de Turismo:** el pedido es que tenga el estilo de Artes Visuales, con hastial, y desde arriba parece a cuatro aguas. Se combinan: cuatro aguas y un hastial que sobresale al frente. Se reutilizan los faldones, el hastial, la galería y las ventanas de los otros modelos. Lleva número de color propio, del mismo crema y sin brillo de noche.
 - **Etiquetas de OpenStreetMap:** las capas del motor juntan parques con predios recreativos (`park`) y bosques con huertos (`wood`) (`osm_extract.py`, 12-19). Para no plantar en canchas ni huertos, la receta lee la etiqueta original del extracto.
 - **Relleno del motor:** además, el motor dibuja por su cuenta árboles dispersos en parques y bosques (`bake.py`, 575-609). No pasan por la receta, no se cuentan como estimados del escenario 21 y se informan aparte.
 - **Coordenadas:** en `places`, `x` es metros al este y `z` metros al **sur** del centro. `ESTADO.md` anota `y` hacia el norte: la Plaza Independencia es `x` 45, `z` 347. `az` es el rumbo hacia el que mira la cámara.
@@ -695,7 +809,10 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 - **Identificadores:** si una versión nueva de Overture cambia los de la lista, el bake se detiene y hay que revisarla. Vale también para las dos detecciones del Salón San David.
 - **Salón San David:** unos 170 m² del contorno no están en ninguna fuente abierta: se deducen prolongando líneas de datos abiertos. La forma puede no coincidir con la real en uno o más metros. Se registra como estimado y se corrige si alguien dibuja el edificio en OpenStreetMap.
 - **Catedral:** qué parte del bloque es la iglesia se deduce, y es la primera vez que se parte un edificio. El riesgo es que el resto del bloque cambie de aspecto: lo controla el escenario 37.
-- **Tramo 4 en el límite de 10 archivos:** si hace falta otro, se para y se divide.
+- **Dirección de Turismo:** se modela sin foto de fachada. Puede no parecerse: se corrige sobre las capturas.
+- **Predio con árboles:** el límite es estimado y la excepción abre la puerta a pedir otros. Se acota a este predio, y los árboles se rotulan como simulados. Es posible que con 8 m no entren los 31 fuera de las franjas: vale el máximo.
+- **Césped del predio:** la vía está leída, no probada. Si falla, queda afuera sin frenar el tramo.
+- **Tramos 4 y 9 en el límite de 10 archivos:** si hace falta otro, se para y se divide. En el 9, lo que se separaría son los árboles del predio.
 - **Terreno de las canchas:** la solución propuesta no está probada. Si no funciona, el tramo 3 se detiene (escenario 35).
 - **Falsos que quedan:** al no haber regla automática, puede haber otros edificios falsos en la ciudad. Se corrigen a medida que se confirman.
 - **Cobertura:** no está comprobado que las fuentes de copas distingan los árboles de vereda, ni qué barrios y edificios tienen nombre en los datos. Cada tramo empieza por consultarlo.
@@ -785,10 +902,14 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - Reemplaza el bloque de ese way, pero no se apoya en su contorno: va en el centro de los senderos.
 - Quita los árboles cuya copa cae sobre la glorieta o la tapa de frente (5 en el mapa actual).
 
-### Tramo 9: los dos museos
+### Tramo 9: los dos museos, la Dirección de Turismo y su predio
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/museos`.
-- **Escenarios:** 20, 26 a 28 y 32.
-- **Commit:** `bake/`, tests y `ESTADO.md`.
+- **Escenarios:** 2, 20, 21, 26 a 28, 32, 38 y 39.
+- **Commit (10 archivos, en el límite):** `bake.sh` (comentario de cabecera y, si entra el césped, la línea que corre `green.py`), `bake/models.py`, `bake/models.json`, `bake/green.py`, `bake/exceptions.json`, `registry/map.json`, `text.more` en `city.json`, `tests/reconocible.test.ts`, esta spec y `ESTADO.md`. Si hace falta otro, se para y se avisa.
+- Va todo junto porque los árboles del predio y las franjas despejadas dependen de los dos edificios, y se aprueban en las mismas capturas.
+- **Empieza por el predio:** se arma el polígono y se comprueba que cierra, que contiene los dos edificios y cuántos árboles admite. Si no cierra, o no queda ningún árbol entre un edificio y Mitre, se para y se muestra.
+- **Capturas de la tercera tanda:** Artes Visuales y Turismo de frente, de cerca (puerta y piso de la galería), a media distancia, de tarde y de noche; el predio desde arriba y a la altura de la calle, antes y después, con árboles y césped.
+- Los otros cinco modelos, el Museo Regional y los árboles fuera del predio tienen que salir iguales.
 
 ### Tramo 15: catedral María Auxiliadora (va después del 9 y antes del 10)
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/catedral`, desde `main` con el tramo 9 mergeado.
@@ -828,6 +949,25 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 
 ## 9. Preguntas abiertas
 Ninguna.
+
+**Decidido por la persona responsable para el tramo 9 (2026-12-25), al ver las capturas:**
+- **Museo Regional:** ventanas propias, anchas, bajas y en arco rebajado, y puerta en el pórtico.
+- **Museo de Artes Visuales:** ventanas propias, simples y rectangulares, bajo la galería. Se deja el segundo hastial, estimado.
+- **Frentes:** Artes Visuales, hacia Mitre y la plaza; Regional, al sur-sureste, del lado opuesto a las vías. Son conocimiento local.
+- **Dirección de Turismo:** mismo estilo que Artes Visuales, mucho más chica.
+- **Predio de esos dos edificios:** con más árboles.
+
+**Decidido por la persona responsable para el tramo 9 (2026-12-26), al ver la segunda tanda de capturas:**
+- **Museo Regional:** aprobado tal como está: forma, ventanas, puerta y valores estimados.
+- **Árboles del predio:** al menos uno delante de cada edificio y ninguno donde la receta quita después, con la misma distancia y el mismo tope. Solo quedan despejados el hastial principal de Artes Visuales y el centro de Turismo.
+- **Césped:** sí, estimado, si entra sin tocar el motor y dentro de los 10 archivos. Si no, queda pendiente.
+- **Dirección de Turismo:** el frente da a Mitre y el techo es a cuatro aguas con hastial chico. Las alturas siguen estimadas.
+- **Puertas:** una simple color madera al centro, bajo la galería, en Artes Visuales (cuerpo principal) y en Turismo. Estimadas.
+
+**Para confirmar en la tercera tanda de capturas** (no frena la construcción):
+1. El "cuerpo principal" de Artes Visuales es el del hastial de 7 m: ahí va la puerta.
+2. La forma, el tamaño y el color de las dos puertas.
+3. La cantidad de árboles que quedó y el aspecto del césped, si entró.
 
 **Del ajuste de la catedral y la glorieta, cerradas.** La persona responsable aprobó las cinco propuestas el 2026-12-23:
 

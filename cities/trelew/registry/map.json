@@ -30,7 +30,7 @@
   "docs": "https://wiki.openstreetmap.org/wiki/Key:leisure",
   "endpoint": "cities/trelew/bake/green.py",
   "dataType": "Points computed inside OpenStreetMap polygons of squares, gardens, parks and woods",
-  "coverage": "Only polygons that already show 10 or more trees per plantable hectare, or those marked in bake/exceptions.json",
+  "coverage": "Only polygons that already show 10 or more trees per plantable hectare, or those marked in bake/exceptions.json: today, the grounds shared by the Museo de Artes Visuales and the Dirección de Turismo, outlined from four OpenStreetMap lines",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not applicable",
@@ -43,7 +43,7 @@
    "at": "2026-12-22",
    "result": "Generated with a fixed seed: baking again gives the same positions."
   },
-  "limitations": "These trees are simulated: their position does not come from any data. They fill up to 100 trees per plantable hectare, at least 8 m from other trees; the minimum, the cap and the distance are our own choice, not a survey."
+  "limitations": "These trees are simulated: their position does not come from any data. They fill up to 100 trees per plantable hectare, at least 8 m from other trees; the minimum, the cap and the distance are our own choice, not a survey. That the grounds of the Museo de Artes Visuales and the Dirección de Turismo are wooded is local knowledge, and their limits are estimated: they are not property boundaries."
  },
  {
   "id": "detected-pitches",
@@ -99,7 +99,7 @@
   "docs": "https://wiki.openstreetmap.org/wiki/Key:building",
   "endpoint": "cities/trelew/bake/models.py",
   "dataType": "Simplified 3D model built from the values in bake/models.json",
-  "coverage": "The Salón San David, the Capilla Tabernacl, the Municipalidad de Trelew, the Banco de la Nación (Banco Nación in OpenStreetMap) and the bandstand of Plaza Independencia (La Glorieta)",
+  "coverage": "The Salón San David, the Capilla Tabernacl, the Municipalidad de Trelew, the Banco de la Nación (Banco Nación in OpenStreetMap), the bandstand of Plaza Independencia (La Glorieta), two museums (Museo Municipal de Artes Visuales and Museo Regional Pueblo de Luis) and the Dirección de Turismo",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not applicable",
@@ -112,6 +112,6 @@
    "at": "2026-12-23",
    "result": "Written on the near, middle and far building tiles and read back with the engine's decoder."
   },
-  "limitations": "Heights, shapes and colours are estimated from photos and local knowledge; they are not measurements. The front of the Salón San David and its join with the rear block are estimated: they extend the box around two building detections to the line of the rear block's facade, a modified version of the CC BY 4.0 data. The rest of its outline is from OpenStreetMap, and its name is local knowledge. The outlines and names of the Capilla Tabernacl and the Municipalidad de Trelew are from OpenStreetMap; the cut corner at the front of the Municipalidad is estimated, because OpenStreetMap draws that corner square. The outline, cut corner and name of the Banco de la Nación are from OpenStreetMap; the limits between the corner body, the small body and the low rear of the Banco de la Nación are estimated from local knowledge and are not measurements. La Glorieta takes its position from the paths of Plaza Independencia in OpenStreetMap: it stands at the centre of the circle they draw, not on the outline OpenStreetMap has for it; its size and the direction of its stairs are estimated, and the trees that would go through it or hide its front are left out."
+  "limitations": "Heights, shapes and colours are estimated from photos and local knowledge; they are not measurements. The front of the Salón San David and its join with the rear block are estimated: they extend the box around two building detections to the line of the rear block's facade, a modified version of the CC BY 4.0 data. The rest of its outline is from OpenStreetMap, and its name is local knowledge. The outlines and names of the Capilla Tabernacl and the Municipalidad de Trelew are from OpenStreetMap; the cut corner at the front of the Municipalidad is estimated, because OpenStreetMap draws that corner square. The outline, cut corner and name of the Banco de la Nación are from OpenStreetMap; the limits between the corner body, the small body and the low rear of the Banco de la Nación are estimated from local knowledge and are not measurements. La Glorieta takes its position from the paths of Plaza Independencia in OpenStreetMap: it stands at the centre of the circle they draw, not on the outline OpenStreetMap has for it; its size and the direction of its stairs are estimated, and the trees that would go through it or hide its front are left out. The outlines and names of the two museums are from OpenStreetMap. Which side is the front of each museum is local knowledge, although its exact angle is estimated. Their shape, sizes and colours, their windows, the second gable of the Museo de Artes Visuales and the door of the Museo Regional are estimated. Of the Dirección de Turismo only the outline and name come from OpenStreetMap; that its front faces Mitre street and that its roof is hipped is local knowledge, and its heights, measures and openings are estimated without a photo. The doors of the Museo de Artes Visuales and of the Dirección de Turismo are estimated. The trees that would go through these three buildings or hide their fronts are left out."
  }
 ]
