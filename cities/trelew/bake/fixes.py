@@ -2,7 +2,8 @@
 
 Run by cities/trelew/bake.sh before canopy.py: rewrites G/overture/building.parquet, always from the untouched copy in
 building.original.parquet. canopy.py then calls dress() on the OpenStreetMap layers. Nothing is removed by rule: only
-what exceptions.json lists, with its confirmation."""
+what exceptions.json lists, with its confirmation. dress() also drops the OpenStreetMap points that would give a barrio
+a second label."""
 import json, os, pickle, shutil, sys
 import duckdb, shapely
 from geo import to_local
@@ -13,6 +14,13 @@ GROUND = 'construction'  # material claro del motor para el suelo del cementerio
 def listed():
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exceptions.json'), encoding='utf8') as f:
         return json.load(f).get('falseBuildings', [])
+
+def _other_names():
+    """The names of the OpenStreetMap points that would label a barrio of areas.geojson under another name, or one that it
+    has taken in: each osmName there is a name or a list of them."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'areas.geojson'), encoding='utf8') as f:
+        found = [a['properties'].get('osmName', []) for a in json.load(f)['features']]
+    return {n for names in found for n in ([names] if isinstance(names, str) else names)}
 
 def _confirmed(entries):
     return [e for e in (listed() if entries is None else entries) if e.get('confirmed')]
@@ -59,7 +67,7 @@ def apply(geo_dir, entries=None):
     return len(gone), len(low)
 
 def dress(layers, geo_dir, entries=None):
-    """The layers with light ground in the cemeteries and a pitch where a false building was one."""
+    """The layers with light ground in the cemeteries, a pitch where a false building was one and one label per barrio."""
     ids = [e['id'] for e in _confirmed(entries) if e.get('pitch')]
     rows = dict(duckdb.connect().execute(f"select id, wkb from '{_original(geo_dir)}'").fetchall()) if ids else {}
     areas = [(g, GROUND if cls == 'cemetery' else cls, *rest) for g, cls, *rest in layers['area']]
@@ -71,7 +79,14 @@ def dress(layers, geo_dir, entries=None):
         if pitch.intersection(taken).area >= pitch.area / 2: continue
         areas.append((pitch.difference(drawn), 'pitch', '', 'soccer'))
         drawn = drawn.union(pitch)
-    return {**layers, 'area': areas}
+    # el motor rotula cada punto de barrio cuyo nombre no sea el de un contorno: con otro nombre saldrían dos etiquetas,
+    # y un barrio que quedó dentro de otro seguiría rotulado
+    other = _other_names()
+    # y algún barrio tiene dos puntos, uno de cada clase: queda el de "suburb"
+    suburbs = {p[3] for p in layers.get('place', []) if p[2] == 'suburb'}
+    places = [p for p in layers.get('place', [])
+              if not (p[2] in ('suburb', 'neighbourhood') and p[3] in other or p[2] == 'neighbourhood' and p[3] in suburbs)]
+    return {**layers, 'area': areas, 'place': places}
 
 if __name__ == '__main__':
     print('%d false buildings removed, %d in cemeteries drawn low' % apply(sys.argv[1]), flush=True)

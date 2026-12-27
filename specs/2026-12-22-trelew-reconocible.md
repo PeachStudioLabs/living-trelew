@@ -1,7 +1,14 @@
 # Etapa 1: que se reconozca Trelew
 
 Estado: aprobada
-Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25 y el 2026-12-26
+Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25, el 2026-12-26 y el 2026-12-27
+
+**Ajuste del tramo 11 (2026-12-27), aprobado por la persona responsable ese día, al ver el plano de los contornos**
+- La lista pasa de 12 a 36 barrios, con límites de OpenStreetMap. Otros cuatro quedan dentro de ellos y cinco, alejados, se dejan fuera para ahorrar peso.
+- Seis barrios se arman uniendo o cortando relaciones de OpenStreetMap, por conocimiento local de la persona responsable.
+- El plano que ella aportó no se copia ni se calca. Ver "Barrios: lista, límites y zona urbana".
+- La zona urbana crece: de 37.625 edificios a 47.570.
+- Cambian los escenarios 6 a 9 y el tramo 11. El resto de la spec sigue aprobado.
 
 **Aprobación:** toda la spec, con los cuatro ajustes del 2026-12-23. Los del 2026-12-25 y el 2026-12-26 los decidió la persona responsable sobre las capturas. Los tramos 1 a 8 están mergeados.
 
@@ -91,7 +98,7 @@ También cambian esta spec y `ESTADO.md`.
 
 **Lugares aprobados:** Plaza Independencia, Museo Paleontológico Egidio Feruglio, Museo Regional Pueblo de Luis, Teatro Español, Salón San David, Laguna Chiquichano, Aeropuerto, Capilla Moria, Puente Hendre, Shopping Portal Trelew y toda la ciudad. La vista de apertura apunta a la Plaza Independencia.
 
-**Barrios:** el Centro y los que tengan nombre en OpenStreetMap, hasta 12.
+**Barrios:** los 36 de "Barrios: lista, límites y zona urbana".
 
 **Crédito:** The Peach Studio, https://the-peach-studio.com. Se mantienen los de Living Boston, Living World y las fuentes.
 
@@ -133,6 +140,53 @@ La persona responsable aportó capturas de Google Maps. Sirven **solo para mirar
 - La persona responsable confirma esos valores antes del commit.
 - **Dirección de Turismo:** no hay foto de fachada. De la vista satelital se toma solo qué tipo de techo parece tener (rojo, a cuatro aguas). El frente a Mitre y el tipo de techo los confirmó la persona responsable (conocimiento local). Alturas, medidas, puerta y ventanas son estimadas. Todo lleva origen `local knowledge`; del dato salen solo el contorno y el nombre.
 - **Césped del predio:** la foto del museo solo indica que al frente hay césped. Su límite no sale de ella.
+
+### Barrios: lista, límites y zona urbana
+Ajuste del 2026-12-27, aprobado.
+
+**De dónde salen los límites.** La persona responsable aportó un plano de barrios de origen y licencia desconocidos. Vale la regla de la sección anterior, sin excepción:
+1. Todo trazo sale de OpenStreetMap: relaciones de límite enteras, unidas o cortadas por una calle que también está en OpenStreetMap.
+2. Del plano no se toma ninguna coordenada. No se guarda en el repositorio ni se usa como fuente.
+3. Qué relaciones se unen y por dónde se cortan es conocimiento local de la persona responsable, y así se registra.
+
+**Barrios armados con varias relaciones (6)**
+
+| Barrio | Contorno, solo con datos de OpenStreetMap |
+|---|---|
+| Centro (en OpenStreetMap, "Presidente Dr. Raúl Ricardo Alfonsín") | 4675878 menos la cuña al sur de Soberanía Nacional |
+| San David | Los Olmos (4673983) más esa cuña |
+| Sarmiento | 4673996 más la parte de 4673995 al norte de Centenario |
+| Santa Mónica | la parte de 4673995 al sur de Centenario, más San José (4675879) y Los Sauces (4673947) |
+| Juan Manuel de Rosas | 4673946 más el San David de OpenStreetMap (4673949) |
+| Villa Italia | 4673951 más 12 de Octubre (4673943) |
+
+- **Absorbidos:** Los Olmos, San José, Los Sauces y 12 de Octubre no tienen contorno, etiqueta ni lugar en la lista.
+- **Calles de corte, de OpenStreetMap y aprobadas:** Soberanía Nacional sigue la línea sur del Centro hasta la esquina con Padre Juan Muzzio; la cuña que pasa a San David mide 9,9 ha. Centenario cruza Santa Mónica de lado a lado; pasan 24,2 ha a Sarmiento.
+
+**Barrios con su relación entera (30)**
+
+| Zona | Barrio y relación |
+|---|---|
+| Con contorno ya construido | Alberdi 4675877, Democracia 4673975, Don Bosco 4673976, La Laguna 4673980, Oeste 4673987, Padre Juan Muzzio 4673988, Perón 4673991, Progreso 4673993, Unión 4673981 |
+| Norte y oeste | Amaya 4673972, Constitución 4673973, Corradi 4673974, INTA 4673978, Juan Moreira 4673979, Los Aromos 4673982, Malvinas Argentinas 4673984, Menfa 4673985, Norte 4673986, Primera Junta 4673992, San Martín 4673994, Tiro Federal 4673997 |
+| Este | Guayra 4673977, Planta de Gas 4673990, Santa Catalina 4673950, 22 de Agosto 5385512 (el mismo polígono está también como 361795309: se usa uno) |
+| Sur | Arturo Illia 4673944, Balcones del Valle 6386704, Belgrano 4673911, Etchepare 4673945, San Benito 4673948 |
+
+**Fuera de la lista, para ahorrar peso:** Las Margaritas, Los Paraísos, Los Mimbres, Los Pinos y Los Teros. Conservan la etiqueta que les da el motor, si la tienen, sin contorno.
+
+**Fuera de la lista, por los bordes:** Bryn Gwyn (18912094), Treorki (18912099) y Área Geográfica 32 (17745308), porque se salen de los bordes del mapa.
+
+**Zona urbana.** El motor solo trata como ciudad lo que cae dentro de un contorno (`bake.py`, 367-379, 413 y 475-482). Afuera no pone farolas estimadas, casi todas las casas chicas salen en "wood" y algunos edificios grandes sin altura miden 8 m en lugar de 9,8 m.
+
+| Contornos | Superficie | Edificios en zona urbana |
+|---|---|---|
+| Antes del tramo: círculo de 2,5 km | 1.960 ha | 37.625 |
+| Los 12 construidos | 681 ha | 20.249 |
+| **Los 36 de esta lista** | **2.129 ha** | **47.570** |
+
+- Está medido con los contornos finales, ya unidos y cortados.
+- 382 edificios que estaban en el círculo quedan fuera de los contornos y pierden ese aspecto.
+- Los que se suman ganan farolas y cambian de materiales: se miran en las capturas.
 
 ### Qué admite el motor para dar forma a un edificio
 Leído en `tools/bake/bake.py`, `tools/bake/codec.py` y `web/src/engine/buildings.ts`.
@@ -602,23 +656,29 @@ Escenario 6: barrios válidos
   Dado areas.geojson
   Cuando se lee el archivo
   Entonces es una FeatureCollection de Polygon o MultiPolygon en longitud y latitud
-  Y cada barrio aprobado aparece una vez, con "name" no vacío
+  Y están los 36 barrios de la lista, una vez cada uno, y ninguno más
+  Y cada barrio es un solo polígono, sin partes sueltas ni huecos internos
   Y todos los vértices caen dentro de "bounds" y los anillos están cerrados
 ```
 ```
 Escenario 7: el centro sigue siendo zona urbana y los barrios no se pisan
   Dado que areas.geojson reemplaza el círculo de 2,5 km que usa el motor si falta el archivo
   Cuando se prueban la Plaza Independencia y una grilla de puntos cada 100 m
-  Entonces la plaza cae dentro de un barrio
-  Y ningún punto cae en más de uno
+  Entonces la plaza cae dentro del Centro
+  Y ningún punto cae en más de un barrio
+  Y los seis barrios armados cubren la misma superficie que las relaciones de las que salen, con 0,1 ha de tolerancia
+  Y los edificios en zona urbana no bajan de los 37.625 del círculo, y ESTADO.md dice cuántos son y cuántos del círculo quedan fuera
 ```
 ```
 Escenario 8: límite de barrio sin fuente oficial
-  Dado un barrio cuyo contorno se dibujó de forma aproximada sobre calles de OpenStreetMap
+  Dado un barrio cuyo contorno sale de relaciones de OpenStreetMap, enteras, unidas o cortadas por una calle
   Cuando se revisa su ficha en areas.geojson
-  Entonces tiene "approximate": true y "source" con el origen
+  Entonces tiene "approximate": true y "source" con todas las relaciones usadas
+  Y si se unió o cortó, dice cómo, con la calle, y que lo confirmó el conocimiento local
+  Y cada vértice sale de una relación o de una calle de OpenStreetMap, con 1 m de tolerancia
+  Y ningún archivo incluye el plano de barrios, un enlace a él ni coordenadas tomadas de él
   Y la persona responsable lo revisó antes del commit
-  Y "About" dice que los contornos aproximados no son límites oficiales
+  Y registry/map.json y "About" dicen que los contornos son aproximados, que no son límites oficiales y que algunos se ajustaron por conocimiento local
 ```
 ```
 Escenario 9: los barrios se ven
@@ -626,6 +686,9 @@ Escenario 9: los barrios se ven
   Cuando se lee meta.json y se abre el mapa
   Entonces "hoods" tiene los mismos nombres que areas.geojson
   Y las etiquetas se leen con sus tildes, y ningún barrio sale con dos etiquetas
+  Y no aparecen Los Olmos, San José, Los Sauces ni 12 de Octubre, ni como etiqueta ni en la lista
+  Y la etiqueta San David aparece una sola vez, dentro de su contorno
+  Y en 375, 768 y 1280 px las etiquetas no se pisan, y la lista "Neighborhoods" se recorre entera sin desplazamiento horizontal
 ```
 
 ### Materiales
@@ -767,6 +830,8 @@ Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parec
 - **Coordenadas:** en `places`, `x` es metros al este y `z` metros al **sur** del centro. `ESTADO.md` anota `y` hacia el norte: la Plaza Independencia es `x` 45, `z` 347. `az` es el rumbo hacia el que mira la cámara.
 - **Nombres de lugares:** se comprueba en OpenStreetMap la grafía y la ubicación de todos. En especial Capilla Moria (puede figurar como "Moriah"), Puente Hendre y Shopping Portal Trelew (puede figurar como "Portal Trelew"). Si difieren, la persona responsable elige cómo se muestran.
 - **Barrios y alturas:** el motor trata cada barrio como zona urbana, y no se usa `dense` para limitarlo. Cambia el reparto de materiales, suma farolas estimadas y estima 9,8 m en lugar de 8 m para edificios de más de 260 m² sin altura ni tipo conocido. Fuera de los barrios, casi todas las casas chicas salen en "wood".
+- **Barrios unidos y etiquetas:** hoy `fixes.py` quita un solo nombre por barrio (`osmName`). Santa Mónica necesita quitar dos: se admite una lista, sin cambiar los que ya funcionan.
+- **Un polígono por barrio:** el motor dibuja solo la parte más grande de un contorno (`bake.py`, 668). Al unir relaciones no pueden quedar astillas ni partes sueltas.
 - **Techos:** con tinte 0, un edificio de menos de 500 m² en "wood", "brick" o "stone" puede salir con techo a dos aguas. Se mira en el navegador.
 - **Test existente:** `trelew.test.ts`, escenario 8, solo admite `bake.json`, `city.json` y `tests`. Cada tramo suma lo que agrega (`bake.sh`, `bake`, `registry`, `areas.geojson`); el resto del control no se relaja.
 
@@ -814,6 +879,9 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 - **Césped del predio:** la vía está leída, no probada. Si falla, queda afuera sin frenar el tramo.
 - **Tramos 4 y 9 en el límite de 10 archivos:** si hace falta otro, se para y se divide. En el 9, lo que se separaría son los árboles del predio.
 - **Terreno de las canchas:** la solución propuesta no está probada. Si no funciona, el tramo 3 se detiene (escenario 35).
+- **Barrios:** el plano aportado no tiene origen conocido. El riesgo es copiar su trazado sin querer: lo controla el escenario 8. Los contornos pueden no coincidir con los límites municipales, que no se consultaron.
+- **Etiquetas y lista de barrios:** con 36 nombres, las etiquetas pueden amontonarse y la lista queda larga en 375 px. Se mira en las capturas. El motor decide cuáles muestra: si no alcanza, se para y se consulta.
+- **Zona urbana más grande:** más farolas y otros materiales en unos 10.000 edificios. Se compara el peso de los tiles antes y después.
 - **Falsos que quedan:** al no haber regla automática, puede haber otros edificios falsos en la ciudad. Se corrigen a medida que se confirman.
 - **Cobertura:** no está comprobado que las fuentes de copas distingan los árboles de vereda, ni qué barrios y edificios tienen nombre en los datos. Cada tramo empieza por consultarlo.
 - **Mapa:** en una copia de trabajo sin mapa generado hay que repetir el bake. Si Geofabrik corta la conexión, hace falta otra vez un recorte de OpenStreetMap (ver `ESTADO.md`).
@@ -928,7 +996,11 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 ### Tramo 11: barrios con nombre
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/barrios-trelew`.
 - **Escenarios:** 6 a 9 y 20.
-- **Commit:** `areas.geojson`, `registry/map.json`, `text.more` en `city.json`, tests y `ESTADO.md`.
+- **Commit (8 archivos):** `areas.geojson`, `bake/fixes.py`, `registry/map.json`, `text.more` en `city.json`, los dos tests, esta spec y `ESTADO.md`. Si hacen falta más de 10, se para y se divide.
+- **Parte de lo construido con los 12**, que está en la rama sin commit. Nueve contornos sirven como están; cambian Centro y Santa Mónica, y Los Olmos pasa a San David.
+- **Contornos y cortes aprobados** por la persona responsable el 2026-12-27, sobre un plano hecho solo con OpenStreetMap. El Builder rehace `areas.geojson` con ellos y sigue con el bake.
+- **Textos:** el registro y "About" dejan de decir que solo tienen contorno los barrios cercanos a la plaza.
+- **Capturas antes del commit** (escenario 32): la lista de barrios, el mapa con los nombres de cerca y de lejos, el panel de barrios y las etiquetas en 375, 768 y 1280 px, y de noche, antes y después.
 
 ### Tramo 12: materiales de otros edificios conocidos
 - **Tipo:** `Mejora`. **Rama:** `mejora/materiales-edificios`.
@@ -949,6 +1021,13 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 
 ## 9. Preguntas abiertas
 Ninguna.
+
+**Decidido por la persona responsable para el tramo 11 (2026-12-27):**
+- **Sur de la ciudad:** confirmó por conocer la ciudad que Los Olmos, San José, Los Sauces y 12 de Octubre quedan dentro de otros barrios.
+- **Norte y La Laguna:** son importantes y van. También los demás barrios que no estaban en su plano, salvo Las Margaritas, Los Paraísos, Los Mimbres, Los Pinos y Los Teros, para ahorrar peso.
+- **Guayra, Santa Catalina y 22 de Agosto:** los tres por separado, como en OpenStreetMap.
+
+- **Contornos:** aprobados sobre el plano propio, con los cortes por Soberanía Nacional y por Centenario.
 
 **Decidido por la persona responsable para el tramo 9 (2026-12-25), al ver las capturas:**
 - **Museo Regional:** ventanas propias, anchas, bajas y en arco rebajado, y puerta en el pórtico.

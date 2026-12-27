@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { tilesCity, tilesDir } from '../../../server/src/core/load.ts';
 import { decodeTile } from '../../../web/src/engine/codec.ts';
 
-// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6), Banco de la Nación (tramo 7), glorieta (tramo 8), los dos museos (tramo 9), la catedral (tramo 15) y las casas con techo turquesa (tramo 10).
+// Etapa 1 (specs/2026-12-22-trelew-reconocible.md): árboles (tramo 1), edificios que sobran, canchas y cementerio (tramo 2), líneas y arcos de las canchas (tramo 3), Salón San David (tramo 4), Capilla Tabernacl y Municipalidad (tramo 5), colores de techo (tramo 6), Banco de la Nación (tramo 7), glorieta (tramo 8), los dos museos (tramo 9), la catedral (tramo 15), las casas con techo turquesa (tramo 10) y los barrios con nombre (tramo 11).
 // Los escenarios 1, 32 y 35 son de revisión manual (ver ESTADO.md).
 
 const CITY_DIR = join(import.meta.dirname, '..');
@@ -2819,11 +2819,20 @@ print(json.dumps([{'byte': models.byte(g), 'x': g.centroid.x, 'n': g.centroid.y,
     for (const [kind, reach] of [['b', 'near'], ['m', 'far'], ['l', 'far']] as const) {
       const painted = new Set<House>();
       let stray = 0, missed = 0;
+      // fuera de la caja de un contorno no se puede estar dentro de él: ahorra medir contra cada lado
+      const boxes = new Map(houses.map((h) => {
+        const xs = h[reach].map((p) => p[0]), ns = h[reach].map((p) => p[1]);
+        return [h, [Math.min(...xs), Math.max(...xs), Math.min(...ns), Math.max(...ns)]];
+      }));
+      const holds = (h: House, x: number, n: number) => {
+        const [west, east, south, north] = boxes.get(h)!;
+        return x >= west && x <= east && n >= south && n <= north && outside(x, n, h[reach]) === 0;
+      };
       for (const v of vertices(kind)) {
         const same = byByte.get(v.byte);
         const turquoise = v.tint === 12;
         if (!same && !turquoise) continue;
-        const house = same?.find((h) => outside(v.x, v.n, h[reach]) === 0);
+        const house = same?.find((h) => holds(h, v.x, v.n));
         if (turquoise && !house) stray++;
         if (turquoise && house) painted.add(house);
         if (!turquoise && house) missed++;
@@ -3029,3 +3038,187 @@ function drawnHits(points: [number, number, number][], material: (m: number) => 
   }
   return hits;
 }
+
+// Los 36 barrios de la spec, cada uno con las relaciones de OpenStreetMap de las que sale.
+const RELATIONS: Record<string, number[]> = {
+  Alberdi: [4675877], Amaya: [4673972], 'Arturo Illia': [4673944], 'Balcones del Valle': [6386704], Belgrano: [4673911],
+  Centro: [4675878], Constitución: [4673973], Corradi: [4673974], Democracia: [4673975], 'Don Bosco': [4673976],
+  Etchepare: [4673945], Guayra: [4673977], INTA: [4673978], 'Juan Manuel de Rosas': [4673946, 4673949], 'Juan Moreira': [4673979],
+  'La Laguna': [4673980], 'Los Aromos': [4673982], 'Malvinas Argentinas': [4673984], Menfa: [4673985], Norte: [4673986],
+  Oeste: [4673987], 'Padre Juan Muzzio': [4673988], Perón: [4673991], 'Planta de Gas': [4673990], 'Primera Junta': [4673992],
+  Progreso: [4673993], 'San Benito': [4673948], 'San David': [4673983, 4675878], 'San Martín': [4673994],
+  'Santa Catalina': [4673950], 'Santa Mónica': [4673995, 4675879, 4673947], Sarmiento: [4673996, 4673995], 'Tiro Federal': [4673997],
+  Unión: [4673981], '22 de Agosto': [5385512], 'Villa Italia': [4673951, 4673943],
+};
+const HOODS = Object.keys(RELATIONS).sort();
+// los que se unieron o cortaron, con la calle del corte
+const ADJUSTED: Record<string, RegExp> = {
+  Centro: /Soberanía Nacional/, 'San David': /Soberanía Nacional/, Sarmiento: /Centenario/, 'Santa Mónica': /Centenario/,
+  'Juan Manuel de Rosas': /4673949/, 'Villa Italia': /4673943/,
+};
+// lee areas.geojson y, del recorte de OpenStreetMap, las relaciones de los barrios y las calles; todo en metros
+const hoodGeometry = `
+import json, duckdb, numpy as np, osmium, shapely
+from geo import fwd, to_local
+features = json.load(open('${join(CITY_DIR, 'areas.geojson')}', encoding='utf8'))['features']
+hood = {f['properties']['name']: to_local(shapely.geometry.shape(f['geometry'])) for f in features}
+fab = osmium.geom.WKBFactory(); relation, streets = {}, []
+for o in osmium.FileProcessor('${EXTRACT}').with_locations().with_areas():
+    if o.is_area() and not o.from_way() and o.tags.get('boundary') == 'administrative':
+        relation[o.orig_id()] = to_local(shapely.from_wkb(bytes.fromhex(fab.create_multipolygon(o))))
+    elif o.is_way() and 'highway' in o.tags:
+        streets += [(p.location.lon, p.location.lat) for p in o.nodes]
+`;
+type Hood = { properties: { name: string; osmName?: string | string[]; approximate?: boolean; source?: string; adjustment?: string }; geometry: { type: string; coordinates: [number, number][][] } };
+const hoods = (): { type: string; features: Hood[] } => JSON.parse(read(join(CITY_DIR, 'areas.geojson')));
+
+describe('Escenario 6: barrios válidos', () => {
+  it('es una FeatureCollection de polígonos, con cada barrio una vez y dentro de "bounds"', () => {
+    const data = hoods();
+    const { bounds: b } = JSON.parse(read(join(CITY_DIR, 'city.json')));
+    expect(data.type).toBe('FeatureCollection');
+    expect(HOODS).toHaveLength(36);
+    expect(data.features.map((f) => f.properties.name).sort()).toEqual(HOODS);
+    for (const f of data.features) {
+      // un solo polígono sin huecos: el motor dibuja solo la parte más grande
+      expect(f.geometry.type, f.properties.name).toBe('Polygon');
+      expect(f.geometry.coordinates, f.properties.name).toHaveLength(1);
+      for (const ring of f.geometry.coordinates) {
+        expect(ring.length, f.properties.name).toBeGreaterThanOrEqual(4);
+        expect(ring[0], f.properties.name).toEqual(ring[ring.length - 1]);
+        expect(ring.filter(([x, y]) => !(x >= b.west && x <= b.east && y >= b.south && y <= b.north)), f.properties.name).toEqual([]);
+      }
+    }
+  });
+});
+
+describe('Escenario 7: el centro sigue siendo zona urbana y los barrios no se pisan', () => {
+  const at = (lon: number, lat: number) => hoods().features.filter((f) => outside(lon, lat, f.geometry.coordinates[0]) === 0).map((f) => f.properties.name);
+
+  it('la Plaza Independencia cae dentro del Centro', () => {
+    const { center } = JSON.parse(read(join(CITY_DIR, 'city.json')));
+    // la plaza está 45 m al este y 347 m al sur del centro del mapa
+    expect(at(center.lon + 45 / 81_100, center.lat - 347 / 111_100)).toEqual(['Centro']);
+  });
+
+  it('ningún punto de una grilla de 100 m cae en más de un barrio', () => {
+    const { features } = hoods();
+    const all = features.flatMap((f) => f.geometry.coordinates[0]);
+    const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+    let inside = 0;
+    const twice: string[] = [];
+    for (let lat = Math.min(...ys); lat <= Math.max(...ys); lat += 100 / 111_100) {
+      for (let lon = Math.min(...xs); lon <= Math.max(...xs); lon += 100 / 81_100) {
+        const found = features.filter((f) => outside(lon, lat, f.geometry.coordinates[0]) === 0);
+        if (found.length) inside++;
+        if (found.length > 1) twice.push(`${lon},${lat}: ${found.map((f) => f.properties.name).join(' y ')}`);
+      }
+    }
+    expect(inside).toBeGreaterThan(1900); // los 36 suman unas 2.100 ha
+    expect(twice).toEqual([]);
+  });
+
+  it.skipIf(!existsSync(PY) || !existsSync(EXTRACT))('los barrios armados cubren la misma superficie que sus relaciones, sin pisarse', () => {
+    const out = python(`${hoodGeometry}
+out = []
+for names in [('Centro', 'San David'), ('Sarmiento', 'Santa Mónica'), ('Juan Manuel de Rosas',), ('Villa Italia',)]:
+    ids = ${JSON.stringify(RELATIONS)}
+    built = shapely.union_all([hood[n] for n in names])
+    source = shapely.union_all([relation[i] for n in names for i in ids[n]])
+    out.append([built.symmetric_difference(source).area / 1e4, (sum(hood[n].area for n in names) - built.area) / 1e4])
+cuts = [relation[i].intersection(hood[n]).area / 1e4 for i, n in [(4675878, 'San David'), (4673995, 'Sarmiento')]]
+print(json.dumps([out, cuts]))
+`);
+    const [pairs, [toSanDavid, toSarmiento]] = out;
+    for (const [difference, overlap] of pairs) {
+      expect(difference).toBeLessThan(0.1);
+      expect(overlap).toBeLessThan(0.1);
+    }
+    // la unión de cada par daría igual sin los cortes: se mide lo que cambia de barrio
+    expect(Math.abs(toSanDavid - 9.9)).toBeLessThanOrEqual(0.1);
+    expect(Math.abs(toSarmiento - 24.2)).toBeLessThanOrEqual(0.1);
+  });
+
+  it.skipIf(!existsSync(PY) || !existsSync(EXTRACT))('en zona urbana no quedan menos edificios que los 37.625 del círculo anterior', () => {
+    const count = python(`${hoodGeometry}
+rows = duckdb.connect().execute("select wkb from '${join(ROOT, '.geo', 'trelew', 'overture', 'building.parquet')}'").fetchall()
+xy = shapely.get_coordinates(shapely.centroid(shapely.from_wkb([bytes(r[0]) for r in rows])))
+tree = shapely.STRtree(shapely.points(*fwd(xy[:, 0], xy[:, 1])))
+print(json.dumps(len(tree.query(shapely.union_all(list(hood.values())), predicate='contains'))))
+`);
+    expect(count).toBeGreaterThanOrEqual(37_625);
+  });
+});
+
+describe('Escenario 8: límite de barrio sin fuente oficial', () => {
+  it('cada barrio se marca como aproximado, con todas sus relaciones y, si se unió o cortó, cómo', () => {
+    for (const { properties: p } of hoods().features) {
+      expect(p.approximate, p.name).toBe(true);
+      const [kind, ...ids] = p.source!.replace('OpenStreetMap ', '').split(/[ ,]+/);
+      expect(kind, p.name).toMatch(/^relations?$/);
+      expect(ids.map(Number), p.name).toEqual(RELATIONS[p.name]);
+      if (p.name in ADJUSTED) {
+        expect(p.adjustment, p.name).toMatch(ADJUSTED[p.name]);
+        expect(p.adjustment, p.name).toContain('local knowledge');
+      } else expect(p.adjustment, p.name).toBeUndefined();
+    }
+    expect(read(join(CITY_DIR, 'areas.geojson'))).not.toMatch(/https?:/);
+  });
+
+  it.skipIf(!existsSync(PY) || !existsSync(EXTRACT))('cada vértice sale de una relación o de una calle de OpenStreetMap', () => {
+    expect(python(`${hoodGeometry}
+known = [c for g in relation.values() for c in shapely.get_coordinates(g)]
+x, n = fwd([p[0] for p in streets], [p[1] for p in streets])
+tree = shapely.STRtree(shapely.points(np.concatenate([np.array(known), np.column_stack([x, n])])))
+points = shapely.points(np.concatenate([shapely.get_coordinates(g) for g in hood.values()]))
+_, distance = tree.query_nearest(points, return_distance=True, all_matches=False)
+print(json.dumps(int((distance > 1).sum())))
+`)).toBe(0);
+  });
+
+  it('el registro y "About" dicen que los contornos aproximados no son límites oficiales', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'neighbourhoods');
+    expect(r.license).toContain('ODbL');
+    expect(r.limitations).toMatch(/approximate.*not official/i);
+    expect(r.limitations).toMatch(/local knowledge/);
+    expect(r.coverage).toMatch(/36/);
+    expect(r.limitations).toMatch(/Centro.*Presidente Dr\. Raúl Ricardo Alfonsín/);
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(about).toMatch(/neighbourhood outlines.*approximate.*not official (limits|boundaries).*local knowledge/i);
+    expect(about).not.toMatch(/closest to Plaza Independencia/);
+  });
+});
+
+describe('Escenario 9: los barrios se ven', () => {
+  it.skipIf(!existsSync(PY))('la receta quita los puntos que darían una segunda etiqueta o nombran un barrio absorbido', () => {
+    expect(inFixture(`
+names = ['Presidente Dr. Raúl Ricardo Alfonsín', 'Padre Juan', 'Los Olmos', 'San David', 'San José', 'Los Sauces', '12 de Octubre', 'Unión']
+layers['place'] = [(0, 0, 'suburb', n, '') for n in names] + [(0, 0, 'city', 'Trelew', '')]
+print(json.dumps([p[3] for p in fixes.dress(layers, G, [])['place']]))
+`)).toEqual(['Unión', 'Trelew']);
+  });
+
+  it.skipIf(!existsSync(PY))('un barrio con dos puntos en OpenStreetMap queda con uno solo, aunque no tenga contorno', () => {
+    expect(inFixture(`
+layers['place'] = [(0, 0, k, n, '') for k, n in [('neighbourhood', 'Villa Italia'), ('suburb', 'Villa Italia'), ('neighbourhood', 'Comercio')]]
+print(json.dumps([[p[2], p[3]] for p in fixes.dress(layers, G, [])['place']]))
+`)).toEqual([['suburb', 'Villa Italia'], ['neighbourhood', 'Comercio']]);
+  });
+
+  describe.skipIf(!baked)('en el mapa generado', () => {
+    const json = (name: string) => JSON.parse(read(join(tiles, name)));
+
+    it('"hoods" tiene los nombres de areas.geojson, con sus tildes', () => {
+      expect(json('meta.json').hoods.map((q: { n: string }) => q.n).sort()).toEqual(HOODS);
+    });
+
+    it('ningún barrio tiene además una etiqueta de punto con otro nombre, y los absorbidos no aparecen', () => {
+      const places: { n: string; k: string; x: number; y: number }[] = json('places.json').places;
+      const names = places.map((p) => p.n);
+      const others = hoods().features.flatMap((f) => f.properties.osmName ?? []).sort();
+      expect(others).toEqual(['12 de Octubre', 'Los Olmos', 'Los Sauces', 'Padre Juan', 'Presidente Dr. Raúl Ricardo Alfonsín', 'San David', 'San José']);
+      expect(names.filter((n) => others.includes(n))).toEqual([]);
+      expect(names.filter((n) => n === 'Villa Italia')).toHaveLength(1);
+    });
+  });
+});
