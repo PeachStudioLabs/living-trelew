@@ -1,6 +1,6 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y el del tramo 11 del 2026-12-27)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -14,13 +14,13 @@
 | 8 | Glorieta de la Plaza Independencia | mergeado (PR #10) |
 | 9 | Museo Municipal de Artes Visuales, Museo Regional, Dirección de Turismo y árboles de su predio | mergeado (PR #11) |
 | 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | mergeado (PR #12) |
-| 10 | Techos turquesas (depende del 6) | en PR |
-| 11 | Barrios con nombre | pendiente |
+| 10 | Techos turquesas (depende del 6) | mergeado (PR #13) |
+| 11 | Barrios con nombre | en PR |
 | 12 | Materiales de otros edificios conocidos (faltan fotos de fachada) | pendiente |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 
-**Siguiente paso:** tramo 11 (barrios con nombre) cuando se mergee el PR del tramo 10. Las capturas del tramo 10 (escenario 32), con los límites del sector y el tono (escenario 30), se aprobaron el 2026-12-26.
+**Siguiente paso:** tramo 12 cuando se mergee el PR del tramo 11. El 2026-12-27 la persona responsable aprobó las capturas, la lista y los contornos del tramo 11, y aceptó el contraste de las etiquetas de barrio de día como incumplimiento conocido.
 
 **Ramas:** el tramo 9 va en `nuevo/museos`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
 
@@ -40,11 +40,239 @@
 
 **Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 3 (tramo 10, aprobado; la 1 y la 2 volvieron al Builder). El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 2 (tramo 11, aprobado; la 1 volvió al Builder). El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 11 de la etapa 1, vuelta 2 (2026-12-27)
+Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los tres de la vuelta 1 y las dos sugerencias. Seguridad, UX y UI habían aprobado en la 1 y siguen valiendo: después de sus informes, del código solo cambió `tests/reconocible.test.ts`. Bloqueantes descartados en las dos vueltas: ninguno.
+
+**Ruta:** `PR`, 8 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 11). Agregar los 8 archivos por nombre: `revisiones/` no entra. Repetir antes la búsqueda de claves, porque `ESTADO.md` cambió después de los checks.
+
+**Antes del commit** (persona responsable)
+- Aprobar las capturas `t11-` (escenario 32) y, sobre el plano, la lista y los contornos (escenario 8).
+- Decidir sobre el contraste de las etiquetas de barrio de día: 2,8:1 a 4,1:1 y AA pide 4,5:1. El estilo es del motor. Se propone aceptarlo como incumplimiento conocido, como el de la ficha en el tramo 4; la alternativa es una spec para cambiar el motor.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR)
+- No se abrió el navegador en la revisión. En 375, 768 y 1280 px: elegir Centro, Santa Mónica y Balcones del Valle en "Places"; que vuele al barrio, dibuje el contorno y "Leave ..." lo quite.
+- Que la lista se recorra entera sin desplazamiento horizontal, en 768 px (no hay captura) y en un teléfono de poca altura.
+- "About" y la entrada del registro en los tres anchos, sin desplazamiento horizontal.
+- Buscar un barrio con y sin tilde.
+- Solo con teclado: `P`, Tab hasta un barrio, Enter, dónde queda el foco, Escape.
+- Con tarjeta gráfica y en un teléfono real: etiquetas al acercar, alejar y girar. Consola sin errores.
+- Si "Chacra N" y "Comercio" se confunden con barrios.
+- Incumplimientos conocidos, del motor: contraste de las etiquetas de día; línea del contorno, que casi no se ve de día; botón del barrio elegido, casi ilegible con el puntero encima; y falta de `aria-pressed` con pérdida del foco al elegir un barrio.
+- Los tests que comparan los contornos con OpenStreetMap no corren en el CI: necesitan los datos descargados.
+
+**A "Pendientes":** nada nuevo. Lo de los revisores se anotó en la vuelta 1.
+
+## Correcciones del tramo 11 de la etapa 1, vuelta 2 (2026-12-27)
+Hechos los cinco puntos de la revisión de la vuelta 1, todos en `cities/trelew/tests/reconocible.test.ts`.
+1. `inHood` y `polygonsOf` se quitaron: se usa `outside` sobre el único anillo de cada barrio. El escenario 6 sigue exigiendo un `Polygon` con un solo anillo.
+2. El script de Python recibe las relaciones de `RELATIONS`.
+3. Queda solo `EXTRACT`.
+4. El escenario 7 comprueba lo que cambia de barrio: 9,9 ha a San David y 24,2 ha a Sarmiento, con 0,1 ha de tolerancia. Pasa sin ajustar números ni contornos.
+5. Quitada la aserción repetida de "San David" y su comentario.
+
+**Verificación:** typecheck ok; trelew 225 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks). Sin bake ni capturas.
+
+**Archivos:** los mismos 8. Sin tests nuevos. La propuesta de commit no cambia (sección del tramo 11).
+
+## Revisión del tramo 11 de la etapa 1, vuelta 1 (2026-12-27)
+Decisión: **vuelve al Builder**. Tres bloqueantes, los tres de Código (lógica o datos repetidos en los tests) y comprobados. Seguridad, UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir** (todo en `cities/trelew/tests/reconocible.test.ts`)
+1. **Bloqueante** (Código). `:3077-3084`: `inHood` repite el punto en polígono de `outside` (`:2937`). Usar `outside(lon, lat, anillo) === 0` sobre el único anillo de cada barrio. La rama `MultiPolygon` de `polygonsOf` (`:3075`) sobra: simplificar también sus otros usos (`:3096` y `:3116`) y el tipo `Hood`. El escenario 6 tiene que seguir comprobando que cada barrio es un `Polygon` con un solo anillo.
+2. **Bloqueante** (Código). `:3135-3136`: el diccionario `ids` del script de Python repite a mano las relaciones de `RELATIONS` (`:3043`). Pasar `RELATIONS` con `JSON.stringify`. La relación repetida en un par no molesta: `union_all` la une una sola vez.
+3. **Bloqueante** (Código). `:3059`: `PBF` es la misma ruta que `EXTRACT` (`:2728`). Dejar solo `EXTRACT` y usarla en `:3067`, `:3131`, `:3148` y `:3174`.
+4. Sugerencia (Código). `:3131`: el test compara la unión de cada par, así que pasaría igual si los cortes no estuvieran. Comprobar también que la parte de 4675878 que pasa a San David mide 9,9 ha y la de 4673995 que pasa a Sarmiento, 24,2 ha, con 0,1 ha de tolerancia. Si no dan, parar y avisar: no ajustar el número ni el contorno.
+5. Sugerencia (Código). `:3228-3229`: quitar la última aserción ("San David" una vez en `hoods`) y su comentario. Ya la cubre la comparación con los 36 nombres.
+
+**Nada más cambia:** sin bake ni capturas, y sin tocar contornos, receta ni textos. Después, los checks de siempre.
+
+**Revisores de la vuelta 2:** solo Código. Seguridad, UX y UI valen de la vuelta 1, mientras no cambie nada fuera de los tests.
+
+**Ruta:** `PR`, 8 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección del tramo 11). Agregar los 8 archivos por nombre: `revisiones/` no entra.
+
+**A decidir por la persona responsable, antes del commit: contraste de las etiquetas de barrio (AA).** De día, UI midió sobre las capturas entre 2,8:1 y 4,1:1; AA pide 4,5:1. De noche cumple (14,4:1). UI no lo marcó bloqueante: el estilo es del motor, ya se veía en `main` y la spec deja sus componentes sin cambios. Aun así, no cumple AA y ahora son 36 etiquetas. Opciones:
+- aceptarlo como incumplimiento conocido, como el de la ficha en el tramo 4 (propuesta);
+- pedir una spec para cambiar el estilo en el motor.
+
+**Revisiones manuales que se suman** a las de la sección del tramo 11, también para la descripción del PR (no se abrió el navegador en la revisión)
+- En 375, 768 y 1280 px: elegir Centro, Santa Mónica y Balcones del Valle en "Places"; que vuele al barrio, dibuje el contorno y "Leave ..." lo quite. Que la lista se recorra entera, también en un teléfono de poca altura.
+- "About" y la entrada del registro en los tres anchos, sin desplazamiento horizontal.
+- Buscar un barrio con y sin tilde.
+- Solo con teclado: `P`, Tab hasta un barrio, Enter, dónde queda el foco, Escape.
+- Etiquetas al acercar, alejar y girar en un teléfono real. Consola sin errores.
+- En las capturas: si "Chacra N" y "Comercio" se confunden con barrios (ya en "Pendientes").
+- Bloqueantes descartados: ninguno.
+
+## Ajuste del tramo 11 de la etapa 1, aprobado (2026-12-27)
+**Lista:** 36 barrios, todos con límites de OpenStreetMap. El detalle, con identificadores, está en la spec ("Barrios: lista, límites y zona urbana").
+- **Fuera, para ahorrar peso (5):** Las Margaritas, Los Paraísos, Los Mimbres, Los Pinos y Los Teros.
+- **Con su relación entera (30):** entre ellos Norte y La Laguna. Nueve ya están construidos.
+- **Armados uniendo o cortando relaciones (6):** Centro, San David, Sarmiento, Santa Mónica, Juan Manuel de Rosas y Villa Italia.
+- **Quedan dentro de otros (4):** Los Olmos, San José, Los Sauces y 12 de Octubre. Lo confirmó la persona responsable por conocer la ciudad.
+- **Plano aportado por la persona responsable:** no se conoce su origen. No se copia, no se calca y no se sube.
+
+**Medido (2026-12-27):** 2.129 ha y 47.570 edificios en zona urbana con los 36 contornos finales, frente a los 37.625 del círculo y los 20.249 de los 12. Quedan fuera 382 del círculo.
+
+**Cortes aprobados:** Soberanía Nacional (9,9 ha pasan del Centro a San David) y Centenario (24,2 ha pasan de Santa Mónica a Sarmiento).
+
+**A mirar en las capturas:** etiquetas amontonadas y lista larga en 375 px.
+
+**Lo construido con los 12 se conserva** en la rama, sin commit. La sección siguiente lo describe: su lista, sus números y su propuesta de commit los rehace el Builder.
+
+## Tramo 11 de la etapa 1, construido (2026-12-27, rama `nuevo/barrios-trelew`)
+
+**Qué se ve:** 36 barrios con etiqueta, lista "Neighborhoods" en "Places" y en la búsqueda, y el contorno de cada uno al elegirlo. Reemplaza lo construido el 2026-12-26 con 12.
+
+**Contornos:** los 36 son aproximados (`"approximate": true`), no son límites oficiales y no se consultó ninguna fuente oficial. Todos los trazos son de OpenStreetMap (ODbL); 30 van enteros y 6 unidos o cortados por conocimiento local. Cada ficha de `areas.geojson` dice sus relaciones y, si cambió, cómo.
+
+| Barrio | Relación de OpenStreetMap | Contorno |
+|---|---|---|
+| 22 de Agosto | 5385512 | entera |
+| Alberdi | 4675877 | entera |
+| Amaya | 4673972 | entera |
+| Arturo Illia | 4673944 | entera |
+| Balcones del Valle | 6386704 | entera |
+| Belgrano | 4673911 | entera |
+| Centro | 4675878 | sin la cuña al sur de Soberanía Nacional |
+| Constitución | 4673973 | entera |
+| Corradi | 4673974 | entera |
+| Democracia | 4673975 | entera |
+| Don Bosco | 4673976 | entera |
+| Etchepare | 4673945 | entera |
+| Guayra | 4673977 | entera |
+| INTA | 4673978 | entera |
+| Juan Manuel de Rosas | 4673946, 4673949 | más el San David de OpenStreetMap |
+| Juan Moreira | 4673979 | entera |
+| La Laguna | 4673980 | entera |
+| Los Aromos | 4673982 | entera |
+| Malvinas Argentinas | 4673984 | entera |
+| Menfa | 4673985 | entera |
+| Norte | 4673986 | entera |
+| Oeste | 4673987 | entera |
+| Padre Juan Muzzio | 4673988 | entera |
+| Perón | 4673991 | entera |
+| Planta de Gas | 4673990 | entera |
+| Primera Junta | 4673992 | entera |
+| Progreso | 4673993 | entera |
+| San Benito | 4673948 | entera |
+| San David | 4673983, 4675878 | Los Olmos más la cuña del Centro (Soberanía Nacional) |
+| San Martín | 4673994 | entera |
+| Santa Catalina | 4673950 | entera |
+| Santa Mónica | 4673995, 4675879, 4673947 | parte al sur de Centenario, más San José y Los Sauces |
+| Sarmiento | 4673996, 4673995 | más la parte de 4673995 al norte de Centenario |
+| Tiro Federal | 4673997 | entera |
+| Unión | 4673981 | entera |
+| Villa Italia | 4673951, 4673943 | más 12 de Octubre |
+
+**Medidas contra la spec:** 2.129 ha y 47.570 edificios en zona urbana (antes, con el círculo: 1.960 ha y 37.625). Quedan fuera 382 edificios que estaban en el círculo y entran 10.327. La cuña mide 9,9 ha y pasan 24,2 ha a Sarmiento. Sin solapes de más de 50 m². Las farolas estimadas pasan de 6.500 a 8.378.
+
+**Peso de los tiles** (archivos que se sirven): de 7.812.074 a 7.832.246 bytes (+20.172, 0,26 %).
+
+**Etiquetas:** `bake/fixes.py` quita los puntos "Presidente Dr. Raúl Ricardo Alfonsín", "Padre Juan", "Los Olmos", "San José", "Los Sauces", "12 de Octubre", el "San David" de OpenStreetMap (que caía en Juan Manuel de Rosas) y el segundo "Villa Italia".
+
+**Verificación:** typecheck ok; trelew 225 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Falta la búsqueda de claves (checks).
+
+**Archivos (8):** `areas.geojson` (nuevo), `bake/fixes.py`, `registry/map.json`, `city.json`, `tests/reconocible.test.ts`, `tests/trelew.test.ts` (en `cities/trelew/`), la spec (ajuste aprobado) y `ESTADO.md`.
+
+**Tests:** escenarios 6 (uno), 7 (cuatro), 8 (tres) y 9 (cuatro, dos sobre el mapa generado). Cinco usan el Python de `.geo/` y el recorte o los edificios descargados: fuera de una máquina con el mapa generado se saltan.
+
+### Capturas: pendientes de aprobación
+En `shots/` (no se suben), con prefijo `t11-`: nombres (general, toda la ciudad, norte, sur, este, oeste), plano de contornos, lista en 1280 y 375 px, etiquetas en 768 y 375 px (y toda la ciudad en 375), contorno del Centro de noche, edificios (plaza; salón y banco), techos turquesas y noche antes y después (entera y Amaya). Las de día son con la luz fijada a las 13:00.
+
+### Revisiones manuales pendientes
+- Aprobar lista y contornos sobre el plano (escenario 8).
+- Con tarjeta gráfica y en un teléfono real: las capturas son con render por software.
+- La lista en 768 px, y "About" y la entrada del registro en los tres anchos.
+- La línea del contorno (1 px, clara) casi no se ve de día. Es del motor.
+
+### Propuesta de commit
+```
+Nuevo: 36 barrios de Trelew con nombre y contorno
+
+Por qué: para ubicarse por barrio y que las farolas y los materiales de ciudad lleguen a toda la zona edificada. Contornos de OpenStreetMap, seis unidos o cortados por conocimiento local; son aproximados, no oficiales.
+Zonas: cities/trelew/ (areas.geojson, bake/fixes.py, registry/, city.json, tests/), la spec y ESTADO.md. No se toca el motor.
+Cómo se probó: typecheck, tests y build de Trelew, Boston y Seattle; bake completo antes y después; capturas de día y de noche. El test del techo turquesa, que a veces pasaba el límite de 15 s, se aceleró sin cambiar lo que comprueba.
+```
+
+## Correcciones del tramo 11 de la etapa 1, vuelta 1 de checks (2026-12-27)
+Corregido el único fallo: el test del escenario 30 en el mapa generado superaba a veces los 15 s. Casi todo el tiempo (unos 7,2 de 8,2 s) se iba en medir cada vértice contra cada lado de las casas con su mismo byte de color. Ahora descarta antes, por la caja envolvente, las que no pueden contenerlo. Las aserciones, el límite y lo que recorre son los mismos. Sin bake ni capturas.
+
+**Tiempos:** solo, antes 8,2, 7,7 y 9,8 s; después 1,1, 1,0 y 1,0 s. Dentro de la suite completa (dos corridas): 0,94 y 0,89 s.
+
+**Sigue fallando cuando debe:** sobre una copia del mapa fuera del repo, con un vértice turquesa fuera del sector, un vértice de una casa sin pintar y una casa entera ausente. El test anterior y el nuevo fallan con el mismo mensaje en los tres casos.
+
+**Verificación:** typecheck ok; suite completa de Trelew dos veces, 225 pasan y 1 saltado en las dos. Seattle, Boston y los build no se repitieron: solo cambian ese test y `ESTADO.md`.
+
+## Checks del tramo 11 de la etapa 1, vuelta 1 (2026-12-27)
+Resultado: **fallido**. Fallos: 1. Avisos: 2.
+
+Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sobre el árbol de trabajo de `nuevo/barrios-trelew` (8 archivos). El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya tomada. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`. El mapa no se regeneró.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: **fallo**. Escenario 30 del tramo 10 (`cities/trelew/tests/reconocible.test.ts`, "Tramo 10 en el mapa generado"): "Test timed out in 15000ms" (15.028 ms). No es una aserción. Esa corrida: 224 pasan, 1 saltado. Una segunda corrida de la suite completa pasó: 225 pasan, 1 saltado. Es el mismo test que en la vuelta 3 del tramo 10 superó el límite en una corrida (16,0 s). No se tocó el límite ni el test. No se sabe si el tramo influye en el tiempo.
+- `TILES_DIR` vacío: seattle 54 pasan y 2 saltados; boston 64 pasan y 4 saltados.
+- `CITY=trelew`, `CITY=seattle` y `CITY=boston npm run build`: ok en las tres.
+- Claves: Betterleaks 2.0.3 instalado con npm fuera del repo (sin scripts de instalación; binario de `@betterleaks/cli-linux-x64`). Prueba sintética antes: detectada (salida 1). Después, copia fuera del repo de los 8 archivos del diff: sin hallazgos (salida 0). Búsqueda manual en las líneas agregadas de `password`, `pass`, `secret`, `token`, `clave` y `api key`: solo prosa y los tests que buscan esas palabras, sin valores escritos a mano. Sin `.env` en el diff. Sin rutas de `/tmp`, ni nombres de archivos subidos, ni el plano en `areas.geojson`. Las 36 fichas tienen `approximate` y `source`.
+- Tests existentes: `reconocible.test.ts` quita 1 línea de `main` (el comentario de cabecera con la lista de tramos). `trelew.test.ts` cambia 3 líneas (la prueba que lista los archivos de `cities/trelew/`, que ahora suma `areas.geojson`). La spec prevé ambos cambios. Lo decide el revisor de Código.
+- Cobertura: escenarios 6, 7, 8, 9 y 20 con describe y título con su número. Escenario 8, la revisión de la lista y los contornos: manual, no cuenta como faltante.
+- Tests nuevos con `skipIf`: 6 en `reconocible.test.ts` (escenarios 7 a 9). Cinco dependen del Python de `.geo/` y del recorte de OpenStreetMap, y el del mapa generado. Fuera de esa máquina se saltan y no corren en el CI. Aviso.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo que la spec no marque. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 8 archivos están en la lista de commit del tramo 11 de la spec.
+- Propuesta de commit: primera línea `Nuevo: 36 barrios de Trelew con nombre y contorno`, 49 caracteres, tipo válido.
+
+Fallo a resolver (vuelta 1): el timeout del escenario 30 del tramo 10. Para volver a correr la suite, decide la persona responsable: si lo trata como intermitente o si cambia el límite del test. Ni el Builder ni el check lo tocan sin decisión.
+
+Avisos:
+- Seis `skipIf` nuevos en `reconocible.test.ts` (ver arriba): fuera de la máquina con `.geo/` y el mapa generado, estos tests no corren.
+- Tres líneas quitadas de `trelew.test.ts` y una de `reconocible.test.ts`, previstas por la spec. Lo decide el revisor de Código.
+
+## Checks del tramo 11 de la etapa 1, vuelta 2 (2026-12-27)
+Resultado: **ok**. Fallos: 0. Avisos: 2.
+
+Corridos de nuevo, después de la corrección de la vuelta 1, con los comandos de la sección "Checks" de `CLAUDE.md`, sobre el árbol de trabajo de `nuevo/barrios-trelew` (8 archivos). El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya tomada. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`. El mapa no se regeneró.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: ok, 225 pasan y 1 saltado. El escenario 30 del tramo 10, que en la vuelta 1 superó el límite de 15 s, pasa.
+- `TILES_DIR` vacío: seattle 54 pasan y 2 saltados; boston 64 pasan y 4 saltados.
+- `CITY=trelew`, `CITY=seattle` y `CITY=boston npm run build`: ok en las tres.
+- Claves: Betterleaks 2.0.3 (fuera del repo, binario de `@betterleaks/cli-linux-x64`). Prueba sintética antes: detectada (salida 1). Después, copia fuera del repo del diff completo (8 archivos): sin hallazgos (salida 0). Búsqueda manual en las líneas agregadas de `password`, `pass`, `secret`, `token`, `clave` y `api key`: solo prosa y los tests que buscan esas palabras, sin valores escritos a mano. Sin `.env`. Sin rutas de `/tmp` ni nombres de archivos subidos en el diff.
+- Tests existentes: `reconocible.test.ts` quita 2 líneas de `main`: el comentario de cabecera (lista de tramos) y la línea `const house = same?.find(...)` del escenario 30 del tramo 10, que pasa a usar la nueva función `holds`. `trelew.test.ts` cambia 3 líneas (la prueba de archivos de `cities/trelew/`, que ahora suma `areas.geojson`, previsto en la spec). Lo decide el revisor de Código.
+- Cobertura: escenarios 6, 7, 8, 9 y 20 con describe y título con su número. Escenario 8, la revisión de la lista y los contornos: manual, no cuenta como faltante.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo que la spec no marque. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 8 archivos están en la lista de commit del tramo 11 de la spec.
+- Propuesta de commit: primera línea `Nuevo: 36 barrios de Trelew con nombre y contorno`, 49 caracteres, tipo válido.
+
+Avisos:
+- Seis `skipIf` nuevos en `reconocible.test.ts` (escenarios 7 a 9): fuera de la máquina con `.geo/` y el mapa generado, estos tests se saltan y no corren en el CI.
+- Las líneas quitadas de tests existentes (arriba), para Código.
+
+## Checks del tramo 11 de la etapa 1, vuelta 3 (2026-12-27, tras las correcciones de la vuelta 2 de revisión)
+Resultado: **ok**. Fallos: 0. Avisos: 3.
+
+Corridos de nuevo con los comandos de la sección "Checks" de `CLAUDE.md`, sobre el árbol de trabajo de `nuevo/barrios-trelew` (8 archivos y `revisiones/`). El repo no tiene `scripts/check.sh` ni `betterleaks` en `package.json`, por la decisión ya tomada. El tramo no cambia `package.json`, el lock ni `.npmrc`, así que no hizo falta `npm ci`. El mapa no se regeneró.
+- `npm run typecheck`: ok.
+- `CITY=trelew npm test`: ok, 225 pasan y 1 saltado.
+- `TILES_DIR` vacío: seattle 54 pasan y 2 saltados; boston 64 pasan y 4 saltados.
+- `CITY=trelew`, `CITY=seattle` y `CITY=boston npm run build`: ok en las tres.
+- Claves: Betterleaks 2.0.3 (fuera del repo). Prueba sintética antes: detectada (salida 1). Después, copia fuera del repo del diff completo (8 archivos) más `revisiones/` (5 archivos): sin hallazgos (salida 0). Búsqueda manual en las líneas agregadas y en `revisiones/` de password, pass, secret, token, clave y api key: solo prosa, sin valores escritos a mano. Sin correos, URLs ni IP en `revisiones/`. Sin `.env` en el diff. Sin rutas de `/tmp` ni nombres de archivos subidos en el diff.
+- Tests existentes: `reconocible.test.ts` quita 2 líneas de `main` (el comentario de cabecera con la lista de tramos, y la línea `const house = same?.find(...)` del escenario 30 del tramo 10, que pasa a `holds`). `trelew.test.ts` cambia 3 líneas (la prueba de archivos de `cities/trelew/`, que ahora suma `areas.geojson`, previsto en la spec). Lo decide el revisor de Código.
+- Cobertura: escenarios 6, 7, 8, 9 y 20 con describe y título con su número. Escenario 8, la revisión de la lista y los contornos: manual, no cuenta como faltante.
+- Ruta: 8 archivos, por debajo del límite de 10. Ninguno de la lista de riesgo que la spec no marque. Sin cambios en el motor. Se mantiene `PR`.
+- Alcance: los 8 archivos están en la lista de commit del tramo 11 de la spec.
+- Propuesta de commit: la primera línea `Nuevo: 36 barrios de Trelew con nombre y contorno` (49 caracteres, tipo válido) no cambia.
+
+Avisos:
+- Seis `skipIf` nuevos en `reconocible.test.ts` (escenarios 7 a 9): fuera de la máquina con `.geo/` y el mapa generado se saltan y no corren en el CI.
+- Las líneas quitadas de tests existentes (arriba), para Código.
+- `revisiones/` tiene 5 archivos sin seguimiento y no figura en `.gitignore`. No entran en el commit: agregar los 8 archivos del tramo por nombre.
 
 ## Correcciones del tramo 10 de la etapa 1, vuelta 3 (2026-12-26)
 Hecho el único punto de la revisión de la vuelta 2: el script del test del mapa generado importa solo `json, models, roofs`. Sin bake ni capturas.
@@ -2070,6 +2298,14 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Motor, sin tocar por ahora (UI, tramo 11): contraste de las etiquetas de barrio de día, 2,8:1 a 4,1:1 (AA pide 4,5:1); una salida posible es un halo más cerrado y opaco en `.lb.hood`. Lo decide la persona responsable (revisión del tramo 11, vuelta 1).
+- Motor, sin tocar por ahora (UI, tramo 11), `web/src/style.css:22`: con el puntero encima, el botón del barrio elegido queda casi ilegible (1,5:1 a 2,0:1).
+- Motor, sin tocar por ahora (UX, tramo 11), `web/src/ui/app.ts:214-215`: el barrio elegido no lleva `aria-pressed`, así que un lector de pantalla no sabe cuál está activo (WCAG 4.1.2), y al elegirlo se pierde el foco. Con 36 barrios pesa más: conviene una spec.
+- Motor, sin tocar por ahora (UX, tramo 11): el buscador distingue tildes ("peron" no encuentra "Perón", `web/src/ui/app.ts:184`) y, en móvil, el panel abierto tapa el barrio al que vuela. Leído en el código, sin probar.
+- Tramo 13 (UX y Seguridad, tramo 11): la vista "Centre" y el barrio "Centro" se confunden; una sola grafía entre "neighbourhood" (nuestros textos) y "Neighborhoods" (motor); y en `registry/map.json`, `dataType` de los barrios, aclarar que de los seis armados dos solo se unieron, sin corte.
+- Sin tramo asignado (Seguridad, tramo 11): atribución y licencia ODbL dentro de `areas.geojson`, si el motor lo admite. El test del escenario 8 no deja poner enlaces en ese archivo.
+- Motor, sin tocar por ahora (tramo 11): la línea del contorno de un barrio casi no se ve de día (`web/src/main.ts`, `hoodLine`).
+- Sin tramo asignado (tramo 11): OpenStreetMap tiene puntos "Chacra N" (la 151, dos veces), "Comercio", "Las Avenidas" y "Los Colonos" con etiqueta propia dentro de los barrios. Ya salían antes.
 - Césped del predio de Artes Visuales y Turismo (quedó fuera del tramo 9; va en un tramo aparte): el terreno lo muerde. Para que entre hay que apoyarlo sobre el suelo base en los tiles después de `world.sh`, como hace `bake/pitches.py` con las canchas; es otra vía que la de la spec y necesita un ajuste.
 - Sin tramo asignado (tramo 9): en el extremo derecho de la galería de Artes Visuales, visto de frente, el terreno queda hasta 11 cm sobre el piso (medido en los tiles). El ajuste pedía corregir solo el de Turismo.
 - Sin tramo asignado (UI, tramo 9): en Artes Visuales, de cerca, asoma una franja clara y fina entre la pared lateral izquierda y el borde del techo. Falta ver la causa. La persona responsable aprobó las capturas así (2026-12-26).
@@ -2096,7 +2332,7 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Tramo 13: al sumar la fuente de árboles a `text.credits` con enlace, sacar la URL larga de `text.more`. De paso, decir en palabras simples lo de "The map engine", nombrar también cementerios y campos de golf, y contar en `text.form` que hay árboles simulados.
 - `CLAUDE.md`, sección "Checks": aclarar que "no se agregan scripts" no alcanza a la receta propia de `cities/trelew/`, ya aprobada.
 - Motor, sin tocar por ahora: contraste bajo del texto `.quiet` (3,2:1 a 3,5:1, pide 4,5:1), línea de estado encima de "About" en móvil y versiones sin fijar en `tools/bake/requirements.txt`.
-- `cities/trelew/tests/trelew.test.ts`, escenario 8: el test admite hoy `bake`, `bake.json`, `bake.sh`, `city.json`, `registry` y `tests`, y busca claves en una lista de archivos; actualizarlo cuando se sumen archivos legítimos, como `areas.geojson`. Cada tramo de la etapa 1 suma lo que agrega.
+- `cities/trelew/tests/trelew.test.ts`, escenario 8: el test admite hoy `bake`, `bake.json`, `bake.sh`, `city.json`, `registry` y `tests`, y busca claves en una lista de archivos; actualizarlo cuando se sumen archivos legítimos (`areas.geojson` ya está, tramo 11). Cada tramo de la etapa 1 suma lo que agrega.
 - La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`).
 - Sin tarjeta gráfica, el motor ofrece un video de la ciudad y Trelew no tiene (`cities/trelew/static/media/`).
 - `airport.geoidM` sigue en 0. Entra en el tramo 13 de la etapa 1.
@@ -2111,7 +2347,6 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Motor, sin tocar por ahora (UX, tramo 10): la leyenda de "About" solo da autos, ventanas encendidas y faroles como ejemplos de "Simulated"; no ayuda a entender por qué unos techos figuran así.
 - Tramo 13 (UX, tramo 10), `cities/trelew/registry/map.json:123`: el enlace "Documentation" de "Turquoise roofs in one sector" lleva a la wiki de OpenStreetMap sobre calles y no explica los techos. Apuntarlo a algo que explique el sector o sus límites.
 - Sin tramo asignado (Código, tramo 10), `cities/trelew/bake/roofs.py:59`: si una casa del sector falta en un tile lejano (`l`), pasa sin aviso, también una de más de 320 m², que el motor sí puede guardar. Hoy no hay ninguna (la mayor tiene 311 m²).
-- Sin tramo asignado (tramo 10), `cities/trelew/tests/reconocible.test.ts`: el test del escenario 30 en el mapa generado tarda 10,5 s solo y el límite es 15 s (`vitest.config.ts`, del original); con la suite completa lo superó una vez (16,0 s) y al repetir pasó.
 
 ## Propuesta de commit (tramo 2)
 ```

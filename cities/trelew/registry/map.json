@@ -136,5 +136,28 @@
    "result": "Written on the near and middle building tiles and read back with the engine's decoder. The far tiles leave out houses this small."
   },
   "limitations": "That the houses there have turquoise roofs is local knowledge. The turquoise colour is applied to the whole sector, not house by house, so some roofs may be another colour. The limits of the sector are approximate, and the shade is estimated without a photo."
+ },
+ {
+  "id": "neighbourhoods",
+  "name": "Neighbourhood outlines and names",
+  "provider": "OpenStreetMap contributors",
+  "category": "map",
+  "docs": "https://wiki.openstreetmap.org/wiki/Tag:boundary%3Dadministrative",
+  "endpoint": "cities/trelew/areas.geojson",
+  "dataType": "GeoJSON polygons of 36 neighbourhoods, from OpenStreetMap boundary relations: 30 as they are and 6 joined or cut along OpenStreetMap streets",
+  "coverage": "36 neighbourhoods. Los Olmos, San José, Los Sauces and 12 de Octubre are inside others; Las Margaritas, Los Paraísos, Los Mimbres, Los Pinos and Los Teros are left without outline to save weight, and Bryn Gwyn, Treorki and Área Geográfica 32 reach past the map",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not applicable",
+  "updateFrequency": "a fixed copy, not refreshed by the bake",
+  "observedLatency": null,
+  "license": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/). © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-27",
+   "result": "Read from the OpenStreetMap extract; the source and the adjustment of each outline are written in the file."
+  },
+  "limitations": "The outlines are approximate: they are not official limits and no official source was checked. Which relations are joined and along which streets two of them are cut is local knowledge. Every line comes from OpenStreetMap. Centro is the name used here for the neighbourhood OpenStreetMap calls Presidente Dr. Raúl Ricardo Alfonsín. The map engine treats only these outlines as built-up town, which changes estimated street lamps, wall materials and some heights."
  }
 ]
