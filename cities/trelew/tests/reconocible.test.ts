@@ -604,6 +604,14 @@ codec.write(OUT + '/g/0_0.bin', {}, {'bp': base[0], 'ba': base[1], 'bi': base[2]
 json.dump({'tiles': {'g': [[0, 0]], 'b': []}}, open(OUT + '/meta.json', 'w'))
 `;
 // pitches.plan() da el trazado; acá se muestrean puntos cada 1 m dentro de la cancha y a lo largo de las líneas
+const highestGround = `
+def highest_ground(out, tx, ty, outline):
+    """El punto más alto del suelo dibujado bajo el contorno, medido cada metro."""
+    base = pitches._triangles(pitches.read_tile(f'{out}/g/{tx}_{ty}.bin')[1], tx * 1000 + 500, ty * 1000 + 500)
+    tree = shapely.STRtree(shapely.polygons(base[:, :, :2]))
+    ring = np.asarray(shapely.segmentize(outline.exterior, 1.0).coords)
+    return max(float(pitches._plane(base[tree.query(shapely.Point(q), predicate='intersects')[0]], *q)) for q in ring)
+`;
 const samples = `
 def every_metre(g):
     x0, n0, x1, n1 = g.bounds
@@ -1438,7 +1446,7 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
   it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
     expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo', 'catedral',
-      'huracan-sudoeste', 'huracan-noroeste', 'racing-central', 'racing-noroeste', 'racing-noreste', 'racing-sudeste', 'racing-sur', 'racing-oeste']);
+      'huracan-sudoeste', 'huracan-noroeste', 'racing-central', 'racing-noroeste', 'racing-noreste', 'racing-sudeste', 'racing-sur', 'racing-oeste', 'centro']);
     expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
     type Value = { origin: string; estimated: boolean };
     // el frente de la glorieta y de los museos va fuera de "values", pero también es un valor estimado
@@ -2859,7 +2867,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'nuevo/centro-astronomico', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
@@ -3242,7 +3250,15 @@ const STANDS: [string, number, number, boolean, number][] = [
 const standSpecs = () => Object.values(JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))) as Record<string, { name: string; kind?: string; way: number; pitchWay: number }>).filter((s) => s.kind === 'grada');
 
 // Gradas inventadas y giradas, con la cancha del lado V: a a lo largo y b hacia la cancha. La "central" tiene un saliente al frente.
-const standFixture = `${chapelFixture}
+// una pieza de un modelo, con sus puntos en los ejes del test y la normal de cada triángulo
+const packPiece = `
+def pack(points, tris, style, tint, top, v, far):
+    normals = np.cross(points[tris[:, 1]] - points[tris[:, 0]], points[tris[:, 2]] - points[tris[:, 0]])
+    length = np.maximum(np.linalg.norm(normals, axis=1), 1e-9)
+    return {'points': points.tolist(), 'tris': tris.tolist(), 'normals': (normals / length[:, None]).tolist(),
+      'style': style, 'tint': tint, 'top': top, 'v': v, 'far': far}
+`;
+const standFixture = `${chapelFixture}${packPiece}
 def turned(points): return shapely.Polygon([at(a, b) for a, b in points])
 pitch = box(-30, 30, 4, 60)
 outlines = {'huracan-noroeste': box(-20, 20, -10, 0), 'huracan-sudoeste': box(-12.5, 12.5, -15, 0),
@@ -3254,19 +3270,16 @@ def stand(key, base=0):
     for verts, tris, style, tint, top, v, far in models.parts(plan, spec, base):
         rel = verts[:, :2] - 300
         points = np.column_stack([rel @ U, rel @ V, verts[:, 2]])
-        normals = np.cross(points[tris[:, 1]] - points[tris[:, 0]], points[tris[:, 2]] - points[tris[:, 0]])
-        length = np.maximum(np.linalg.norm(normals, axis=1), 1e-9)
-        pieces.append({'points': points.tolist(), 'tris': tris.tolist(), 'normals': (normals / length[:, None]).tolist(),
-          'style': style, 'tint': tint, 'top': top, 'v': v, 'far': far})
+        pieces.append(pack(points, tris, style, tint, top, v, far))
     outside = max(float(shapely.distance(outlines[key], shapely.points(verts[:, :2])).max()) for verts, *_ in models.parts(plan, spec, base))
     return {'pieces': pieces, 'outside': outside}
 `;
-type StandPiece = { points: Pt[]; tris: number[][]; normals: Pt[]; style: number; tint: number; top: number; v: number; far: boolean };
-const standParts = (key: string): { pieces: StandPiece[]; outside: number } => python(`${standFixture}
+type ModelPiece = { points: Pt[]; tris: number[][]; normals: Pt[]; style: number; tint: number; top: number; v: number; far: boolean };
+const standParts = (key: string): { pieces: ModelPiece[]; outside: number } => python(`${standFixture}
 print(json.dumps(stand('${key}')))
 `);
-const top = (pieces: StandPiece[]) => Math.max(...pieces.flatMap((p) => p.points.map((q) => q[2])));
-const extent = (p: StandPiece, k: number) => [Math.min(...p.points.map((q) => q[k])), Math.max(...p.points.map((q) => q[k]))];
+const top = (pieces: ModelPiece[]) => Math.max(...pieces.flatMap((p) => p.points.map((q) => q[2])));
+const extent = (p: ModelPiece, k: number) => [Math.min(...p.points.map((q) => q[k])), Math.max(...p.points.map((q) => q[k]))];
 
 describe('Escenario 40: las gradas de los dos estadios', () => {
   it('models.json tiene las ocho gradas, cada una con su way y el de la cancha de su estadio', () => {
@@ -3445,7 +3458,7 @@ describe.skipIf(!baked)('Tramo 12 en el mapa generado', () => {
   const G = join(ROOT, '.geo', 'trelew');
   const facts = () => python(`
 import json, math, numpy as np, shapely, models, pitches
-${samples}
+${samples}${highestGround}
 specs = [s for s in models.load().values() if s.get('kind') == 'grada']
 rows, ways = models.sources(${JSON.stringify(G)})
 out = ${JSON.stringify(tiles)}
@@ -3461,11 +3474,7 @@ for s in specs:
     mine = on & (a[:, 1] == models.STAND)
     block = models._matcher(s, rows)(g, 'its outline')
     old = on & (a[:, 1] == models.byte(block))
-    gh, gs = pitches.read_tile(f'{out}/g/{tx}_{ty}.bin')
-    base = pitches._triangles(gs, tx * 1000 + 500, ty * 1000 + 500)
-    tree = shapely.STRtree(shapely.polygons(base[:, :, :2]))
-    ring = np.asarray(shapely.segmentize(block.exterior, 1.0).coords)
-    ground = max(float(pitches._plane(base[tree.query(shapely.Point(q), predicate='intersects')[0]], *q)) for q in ring)
+    ground = highest_ground(out, tx, ty, block)
     # ningún vértice del color de las gradas queda cerca de esta pero fuera de ella
     near = (a[:, 1] == models.STAND) & shapely.contains_xy(g.buffer(2.5), xy[:, 0], xy[:, 1])
     info = secs['info'].reshape(-1, 7)
@@ -3533,5 +3542,261 @@ print(json.dumps({'stands': stands, 'pitches': [every_metre(g.buffer(-0.2)) for 
     expect(new Set(painted.map((v) => v.along))).toEqual(new Set([180]));
     expect(goals).toHaveLength(2);
     expectGoalHeights(goals);
+  });
+});
+
+// Un edificio inventado, con el frente mirando 10° al oeste del norte: s a lo largo del frente, positivo a la derecha de
+// quien lo mira, y d hacia afuera.
+const astroFixture = `${chapelFixture}${packPiece}
+B = math.radians(-10)
+OUT_ = np.array((math.sin(B), math.cos(B))); RIGHT = np.array((-OUT_[1], OUT_[0]))
+spot = lambda s, d: np.array((300.0, 300.0)) + RIGHT * s + OUT_ * d
+house = shapely.Polygon([spot(*p) for p in ((-8, 15), (8, 15), (8, 10.5), (19, 7), (20, -9), (10, -15), (-14, -15), (-19, 1), (-14, 10), (-8, 10.5))])
+centre = np.asarray(house.centroid.coords[0])
+spec = specs['centro']
+def local(points):
+    rel = np.asarray(points)[:, :2] - centre
+    return np.column_stack([rel @ RIGHT, rel @ OUT_, np.asarray(points)[:, 2]])
+`;
+const astroParts = (): { pieces: ModelPiece[]; outside: number; bearing: number; middle: [number, number] } => python(`${astroFixture}
+plan = models.plan('centro', spec, house, None)
+found = models.parts(plan, spec, 0)
+out = plan['facade'].out
+print(json.dumps({'pieces': [pack(local(v), *piece) for v, *piece in found],
+  'outside': max(float(shapely.distance(house, shapely.points(v[:, :2])).max()) for v, *_ in found),
+  'bearing': math.degrees(math.atan2(out[0], out[1])), 'middle': local([(*spot(0, 0), 0)])[0][:2].tolist()}))
+`);
+
+describe('Escenario 42: el Centro Astronómico tiene forma propia', () => {
+  let cached: ReturnType<typeof astroParts>;
+  const model = () => (cached ??= astroParts());
+  const BROWNSTONE = 2, METAL = 5, GREY = 6, WHITE = 9, GLASS = 2;
+  const mid = (p: ModelPiece, k: number) => (extent(p, k)[0] + extent(p, k)[1]) / 2;
+
+  it('models.json lo ubica por su way, con todo estimado y sin el nombre completo de OpenStreetMap', () => {
+    const spec = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).centro;
+    expect(spec).toMatchObject({ name: 'Centro Astronómico', kind: 'centro', way: 524691617 });
+    for (const v of Object.values(spec.values) as { estimated: boolean; origin: string }[]) expect(v).toMatchObject({ estimated: true, origin: 'photo' });
+  });
+
+  it.skipIf(!existsSync(PY))('el ángulo del frente sale del contorno', () => {
+    expect(model().bearing).toBeCloseTo(-10, 1);
+  });
+
+  it.skipIf(!existsSync(PY))('la cúpula plateada, a la derecha y hacia el fondo, es lo más alto: 9 m de diámetro y 13 m', () => {
+    const { pieces } = model();
+    const highest = top(pieces);
+    expect(Math.abs(highest - 13)).toBeLessThanOrEqual(0.5);
+    const dome = pieces.filter((p) => extent(p, 2)[1] > 10);
+    const xs = dome.flatMap((p) => p.points.map((q) => q[0])), ys = dome.flatMap((p) => p.points.map((q) => q[1]));
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(9, 0);
+    expect((Math.max(...xs) + Math.min(...xs)) / 2).toBeGreaterThan(6); // a la derecha
+    expect((Math.max(...ys) + Math.min(...ys)) / 2).toBeLessThan(0); // hacia el fondo
+    // gris azulado, distinto de las paredes blancas y del techo gris claro
+    expect(dome.filter((p) => p.style === METAL && p.tint === 0 && p.far)).toHaveLength(1);
+  });
+
+  it.skipIf(!existsSync(PY))('el tambor bajo y claro va del lado opuesto, a 9 m', () => {
+    const drum = model().pieces.filter((p) => Math.abs(extent(p, 2)[1] - 9) < 0.01);
+    expect(drum.length).toBeGreaterThan(0);
+    for (const p of drum) {
+      expect(mid(p, 0)).toBeLessThan(-6);
+      expect(mid(p, 1)).toBeLessThan(0);
+      expect(p.far).toBe(true);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('frente blanco y curvo, con dos bandas de ventanas oscuras', () => {
+    const { pieces } = model();
+    // las bandas: piezas de vidrio del tramo central, en dos alturas, que se ven también de lejos
+    const bands = pieces.filter((p) => p.tint === GLASS && extent(p, 2)[0] > 3.6 && Math.abs(mid(p, 0)) < 8.2);
+    const levels = [...new Set(bands.map((p) => extent(p, 2).join('-')))];
+    expect(levels).toHaveLength(2);
+    for (const level of levels) {
+      const band = bands.filter((p) => extent(p, 2).join('-') === level);
+      expect(band.every((p) => p.far)).toBe(true);
+      // curva: en el medio sale más que en las puntas
+      const centre = Math.max(...band.filter((p) => Math.abs(mid(p, 0)) < 2.5).map((p) => extent(p, 1)[1]));
+      const ends = Math.max(...band.filter((p) => Math.abs(mid(p, 0)) > 6).map((p) => extent(p, 1)[1]));
+      expect(centre - ends).toBeGreaterThan(1.5);
+      expect(Math.min(...band.map((p) => extent(p, 0)[0]))).toBeLessThan(-7);
+      expect(Math.max(...band.map((p) => extent(p, 0)[1]))).toBeGreaterThan(7);
+    }
+    expect(pieces.some((p) => p.tint === WHITE && extent(p, 2)[1] === 8 && extent(p, 1)[1] > 14)).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('pilares de ladrillo rojizo a los dos lados', () => {
+    const brick = model().pieces.filter((p) => p.style === BROWNSTONE && p.tint === 0);
+    for (const side of [-1, 1]) {
+      const mine = brick.filter((p) => side * mid(p, 0) > 8);
+      expect(mine.length, `lado ${side}`).toBeGreaterThan(0);
+      expect(Math.max(...mine.map((p) => extent(p, 2)[1]))).toBeGreaterThanOrEqual(8);
+      expect(mine.every((p) => p.far)).toBe(true);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('entrada vidriada al centro, desde el suelo, bajo un alero', () => {
+    const { pieces } = model();
+    const door = pieces.filter((p) => p.tint === GLASS && extent(p, 2)[0] <= 0 && Math.abs(mid(p, 0)) < 3.6);
+    expect(door.length).toBeGreaterThan(0);
+    const front = Math.max(...door.map((p) => extent(p, 1)[1])), head = Math.max(...door.map((p) => extent(p, 2)[1]));
+    const canopy = pieces.filter((p) => extent(p, 2)[0] >= head && extent(p, 2)[1] < 4.2 && extent(p, 1)[1] > front + 0.8 && Math.abs(mid(p, 0)) < 3.6);
+    expect(canopy.length).toBeGreaterThan(0);
+  });
+
+  it.skipIf(!existsSync(PY))('techo gris claro a 8 m', () => {
+    const roof = model().pieces.filter((p) => p.style === GREY && p.tint === 0 && extent(p, 2)[0] === 8 && extent(p, 2)[1] === 8);
+    expect(roof).toHaveLength(1);
+    expect(extent(roof[0], 0)[1] - extent(roof[0], 0)[0]).toBeGreaterThan(30);
+  });
+
+  it.skipIf(!existsSync(PY))('ninguna pared lleva las ventanas del motor', () => {
+    for (const p of model().pieces) expectSmooth([p.style, p.tint, p.top, p.v]);
+  });
+
+  it.skipIf(!existsSync(PY))('ningún vértice sale más de 1,5 m del contorno', () => {
+    expect(model().outside).toBeLessThanOrEqual(1.5);
+  });
+
+  it.skipIf(!existsSync(PY))('si el way falta o no coincide con un solo edificio, el bake se detiene y lo nombra', () => {
+    const out = python(`${astroFixture}
+way = spec['way']
+out = []
+for rows, ways in (({'a': ('OpenStreetMap', house)}, {way: house}), ({'a': ('OpenStreetMap', house)}, {}), ({}, {way: house}),
+                   ({'a': ('OpenStreetMap', house), 'b': ('OpenStreetMap', house)}, {way: house})):
+    try: models.by_way(spec, rows, ways); out.append('ok')
+    except SystemExit as e: out.append(str(e))
+print(json.dumps(out))
+`);
+    expect(out[0]).toBe('ok');
+    for (const message of out.slice(1)) expect(message).toMatch(/Centro Astronómico/);
+  });
+
+  it.skipIf(!existsSync(PY))('sobre los tiles reemplaza a su bloque, conserva el nombre que ya tenía y repetir da lo mismo', () => {
+    const out = python(`${astroFixture}${tileHelpers}
+import shutil
+other = shapely.Polygon([spot(*p) for p in ((-12, -30), (12, -30), (12, -20), (-12, -20))])
+mine, neighbour = (*block(house, 8, models.byte(house))[:2], models.byte(house), 8), block(other, 6, 200)
+record = lambda g, h, name: [*[round((v - 500) * 4) for v in g.bounds], 0, h * 4, name]
+tile(OUT + '/b/0_0.bin', [mine, neighbour], 1000, ['', 'Nombre del mapa'], [record(house, 8, 1), record(other, 6, 0)])
+tile(OUT + '/m/0_0.bin', [mine, neighbour], 1000, None, None)
+tile(OUT + '/l/0_0.bin', [mine, neighbour], 4000, None, None)
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+plan = models.plan('centro', spec, house, None)
+for d in (OUT, again): models.build(d, spec, plan, [house])
+head, s = pitches.read_tile(OUT + '/b/0_0.bin')
+info = s['info'].reshape(-1, 7).tolist()
+named = [r for r in info if r[6]]
+result = {'old': int((s['a'][:, 1] == models.byte(house)).sum()), 'neighbour': int((s['a'][:, 1] == 200).sum()),
+  'names': sorted({head['names'][r[6]] for r in named}), 'others': len(info) - len(named), 'height': max(r[5] - r[4] for r in named) / 4,
+  'far': [int((pitches.read_tile(OUT + '/' + k + '/0_0.bin')[1]['a'][:, 1] == models.ASTRO).sum()) for k in 'ml'],
+  'same': all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bml')}
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out).toMatchObject({ old: 0, neighbour: 8, names: ['Nombre del mapa'], others: 1, height: 13, same: true });
+    for (const count of out.far) expect(count).toBeGreaterThan(0);
+  });
+});
+
+describe('Escenario 45: lo estimado del Centro Astronómico se dice estimado', () => {
+  it('registry/map.json y "About" dicen qué es estimado y qué sale de OpenStreetMap', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(r.coverage).toContain('Centro Astronómico');
+    for (const text of [r.limitations, about]) {
+      expect(text).toMatch(/Centro Astronómico is a simplified model[^.]*heights, shape and colours are estimated from photos and local knowledge/);
+      expect(text).toMatch(/outline and name[^.]*Centro Astronómico[^.]*OpenStreetMap|Centro Astronómico[^.]*outline and name[^.]*OpenStreetMap/);
+      expect(text).toMatch(/which side is its front is estimated/i);
+    }
+  });
+});
+
+describe.skipIf(!baked)('Tramo 16 en el mapa generado', () => {
+  const facts = () => python(`
+import json, math, numpy as np, shapely, osmium, models, pitches
+from geo import fwd
+${highestGround}
+G = ${JSON.stringify(join(ROOT, '.geo', 'trelew'))}; out = ${JSON.stringify(tiles)}
+spec = models.load()['centro']
+rows, ways = models.sources(G)
+g = ways[spec['way']]; block = models.by_way(spec, rows, ways)
+tags = {}
+class Tags(osmium.SimpleHandler):
+    def way(self, w):
+        if w.id == spec['way']: tags.update(dict(w.tags))
+Tags().apply_file(G + '/osm/region.osm.pbf')
+c = g.centroid; tx, ty = math.floor(c.x / 1000), math.floor(c.y / 1000)
+origin = np.array((tx * 1000 + 500, ty * 1000 + 500))
+head, s = pitches.read_tile(f'{out}/b/{tx}_{ty}.bin')
+p, a = s['p'], s['a']
+xy = np.column_stack([p[:, 0] / 16 + origin[0], -p[:, 2] / 16 + origin[1]])
+near = shapely.contains_xy(g.buffer(4), xy[:, 0], xy[:, 1])
+mine = near & (a[:, 1] == models.ASTRO)
+ground = highest_ground(out, tx, ty, block)
+info = s['info'].reshape(-1, 7)
+boxes = [(head['names'][r[6]], shapely.box(*(r[:4] / 4 + [*origin, *origin]))) for r in info]
+inside = [shapely.Point(x, n) for x in np.arange(g.bounds[0], g.bounds[2]) for n in np.arange(g.bounds[1], g.bounds[3]) if g.buffer(-2).contains(shapely.Point(x, n))]
+# hacia dónde queda la laguna: el agua dibujada a menos de 300 m
+water = []
+for ix in (tx - 1, tx, tx + 1):
+    for iy in (ty - 1, ty, ty + 1):
+        try: t = pitches.read_tile(f'{out}/g/{ix}_{iy}.bin')[1]
+        except FileNotFoundError: continue
+        if 'wp' not in t: continue
+        w = np.column_stack([t['wp'][:, 0] / 16 + ix * 1000 + 500, -t['wp'][:, 2] / 16 + iy * 1000 + 500]) - (c.x, c.y)
+        water += list(w[np.linalg.norm(w, axis=1) < 300])
+lake = np.mean(water, axis=0)
+front = models.plan('centro', spec, block, None)['facade'].out
+print(json.dumps({'old': int((near & (a[:, 1] == models.byte(block))).sum()), 'top': float(p[mine][:, 1].max() / 16 - ground),
+  'outside': float(shapely.distance(g, shapely.points(xy[mine])).max()), 'styles': sorted({int(v) for v in a[mine][:, 0]}),
+  'names': sorted({n for n, b in boxes if n and any(b.intersects(q) for q in inside)}), 'name': tags['name'],
+  'untouchable': sum(not any(b.intersects(q) for n, b in boxes if n == tags['name']) for q in inside),
+  'facing': float(front @ lake / np.linalg.norm(lake))}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+
+  it('Escenario 42: reemplaza a su bloque, dentro de su contorno y a 13 m', () => {
+    expect(data().old).toBe(0);
+    expect(Math.abs(data().top - 13)).toBeLessThanOrEqual(0.5);
+    expect(data().outside).toBeLessThanOrEqual(1.5);
+    expect(data().styles.length).toBeGreaterThan(2);
+  });
+
+  it('Escenario 42: sobre el contorno real, el vidrio y las pilastras de las dos alas quedan por fuera del muro', () => {
+    const wings = python(`
+import json, numpy as np, shapely, models
+spec = models.load()['centro']
+rows, ways = models.sources(${JSON.stringify(join(ROOT, '.geo', 'trelew'))})
+block = models.by_way(spec, rows, ways)
+plan = models.plan('centro', spec, block, None)
+face, half = plan['facade'], spec['values']['curve']['value'][0]
+centre = np.asarray(block.centroid.coords[0])
+wings = {side: {'glass': 0, 'brick': 0, 'buried': 0} for side in ('izquierda', 'derecha')}
+for v, t, style, tint, *_ in models.parts(plan, spec, 0):
+    kind = 'glass' if (style, tint) == (models.BRICK, models.GLASS) else 'brick' if (style, tint) == (models.BROWNSTONE, 0) else None
+    s, d = (v[:, :2] - centre) @ face.along, (v[:, :2] - centre) @ face.out
+    if not kind or abs(s.min() + s.max()) / 2 <= half: continue
+    wing = wings['derecha' if s.max() > 0 else 'izquierda']
+    wing[kind] += 1
+    # la cara de delante: el punto más saliente de cada extremo, y todo lo que hay entre los dos
+    a, b = (np.array((s[end].mean(), d[end].max())) for end in (np.isclose(s, s.min()), np.isclose(s, s.max())))
+    wing['buried'] += int(any(block.covers(shapely.Point(face.at(*(a + (b - a) * k)))) for k in np.linspace(0, 1, 21)))
+print(json.dumps(wings))
+`);
+    for (const wing of Object.values(wings)) expect(wing).toEqual({ glass: 2, brick: 2, buried: 0 });
+  });
+
+  it('Escenario 42: el frente queda del lado opuesto a la laguna', () => {
+    expect(data().facing).toBeLessThan(-0.6);
+  });
+
+  it('Escenario 42: al tocarlo aparece el nombre de OpenStreetMap, que no está escrito en el repositorio', () => {
+    expect(data().names).toEqual([data().name]);
+    expect(data().untouchable).toBe(0);
+    const honoured: string = data().name.match(/"(.+)"/)![1];
+    const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => f && !f.startsWith('revisiones/') && existsSync(join(ROOT, f)));
+    for (const word of [honoured, honoured.split(' ').at(-1)!]) expect(files.filter((f) => read(join(ROOT, f)).includes(word)), word).toEqual([]);
   });
 });

@@ -16,14 +16,14 @@
 | 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | mergeado (PR #12) |
 | 10 | Techos turquesas (depende del 6) | mergeado (PR #13) |
 | 11 | Barrios con nombre | mergeado |
-| 12 | Estadios de Huracán y de Racing: gradas blancas con detalles rojos | en PR |
-| 16 | Centro Astronómico con forma propia: va después del 12 | pendiente |
+| 12 | Estadios de Huracán y de Racing: gradas blancas con detalles rojos | mergeado (PR #15) |
+| 16 | Centro Astronómico con forma propia: va después del 12 | en PR |
 | 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | pendiente |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 | 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
 
-**Siguiente paso:** tramo 16 cuando se mergee el PR del tramo 12. El 2026-12-28 la persona responsable aprobó las capturas del tramo 12 (escenario 32) y el commit, sin pedir cambios.
+**Siguiente paso:** tramo 17 cuando se mergee el PR del tramo 16. El 2026-12-28 la persona responsable aprobó las capturas del tramo 16 (escenario 32) y el commit, sin pedir cambios.
 
 **A confirmar en las capturas del tramo 12:** el lugar de la franja roja en las gradas sin techo (interpretación nuestra), que la grada del noreste de Racing es blanca, que la grada blanca de Huracán mira a la cancha del estadio y que la otra cancha se vea verde y sin líneas.
 
@@ -49,11 +49,136 @@
 
 **Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 3 (tramo 12; la 1 y la 2 volvieron al Builder y cerró en la 3). El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 2 (tramo 16; la 1 volvió al Builder y cerró en la 2). El tramo 12 cerró en la 3. El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 16 de la etapa 1, vuelta 2 (2026-12-28)
+Decisión: **aprobado**, sin bloqueantes. UI confirmó resuelto el ala izquierda y Código, los tres suyos; también revisó las líneas quitadas de tests anteriores: pasaron a ayudantes comunes o son listas que se amplían. UX vale de la vuelta 1: los textos no cambiaron. Bloqueantes descartados en las dos vueltas: ninguno.
+
+**Ruta:** `PR`, 6 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 16 de la etapa 1, construido"). Agregar los 6 archivos por nombre: `revisiones/` no entra. Repetir antes la búsqueda de claves, porque `ESTADO.md` cambió después de los checks.
+
+**Antes del commit** (persona responsable): aprobar las capturas de `capturas-tramo-16/`. A confirmar en ellas:
+- el parecido con la foto (escenario 42) y lo estimado: curva, pilares, ventanas, cúpula y tambor;
+- que desde arriba y desde atrás los pilares se ven como cuatro barras grises con borde marrón sobre el techo, porque entran 4 m (UI). Acortarlos pide generar el mapa y rehacer las capturas;
+- que la cúpula se ve gris clara arriba y gris azulada abajo, con anillos y sin brillo metálico, y que de cerca, desde el sudeste, una cara sale en dos tonos;
+- que desde arriba el tambor casi se confunde con el techo;
+- que los costados y el fondo quedan lisos, y que las alas salen hasta 1,5 m del contorno;
+- que de noche queda sin ventanas encendidas;
+- que la ficha pasa de "Ground 19 m" a "Ground 22 m" (la esquina más alta, no la entrada) y dice 8 m de alto en el cuerpo y 13 m en la cúpula.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR; no se abrió el navegador en la revisión)
+- Tocar el centro, la cúpula, las dos alas y el tambor: siempre el mismo nombre. En un teléfono real, que se pueda tocar la cúpula a media distancia.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: nombre largo sin cortes, sin desplazamiento horizontal y ficha que se pueda cerrar.
+- "About" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores.
+- Los tests que necesitan `.geo/` o el mapa generado no corren en el CI. El paso `docker build` del CI no se corrió en local.
+
+**A "Pendientes":** los pilares sobre el techo y la cara partida de la cúpula (UI), y el lugar de `highestGround` (Código).
+
+## Correcciones del tramo 16 de la etapa 1, vuelta 2 (2026-12-28)
+Hechos los seis puntos de la revisión de la vuelta 1. No se toca el motor, ni `city.json` ni `registry/map.json`.
+1. El frente de cada ala sale de su lado del contorno (`bake/models.py`, `_wall`): cada una sigue a su muro, que no es paralelo al frente. En `models.json`, `wing` queda en 13,8 (sin el 9,8) y el avance de la pilastra junto a la curva pasa de 1,6 m sobre el frente común a 0,9 m sobre su muro, para no salir más de 1,5 m del contorno. Test nuevo sobre el contorno real (vidrio y pilastras por fuera del muro); con el modelo de la vuelta 1 falla en las dos alas (izquierda: 2 vidrios y 1 pilastra tapados; derecha: 2 vidrios en parte).
+2. Un solo tipo (`ModelPiece`) y ayudante (`extent`, `top`) para las piezas, y una sola función de Python que las arma.
+3. `highest_ground`, común a los tramos 12 y 16.
+4. `_normals` y `_take`, comunes a `_block` y `_Pieces.shell`, con sus límites de 0,7 y 0,3.
+5 y 6. `BROWNSTONE` y `disc`.
+
+**Verificación:** typecheck ok; trelew 253 pasan y 1 saltado, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres; `sh -n`, `compileall` y `node --check` ok. No hay linter. Mapa generado de nuevo: contra el de la vuelta 1 solo cambia el Centro Astronómico, y contra el de antes del tramo, solo su bloque y su ficha. Rehechas las 10 capturas "después" con el mismo encuadre; las "antes" no cambian. Mismos 6 archivos; la propuesta de commit no cambia.
+
+## Checks del tramo 16 de la etapa 1, vuelta 2 (2026-12-28, rama `nuevo/centro-astronomico`)
+Vuelta de checks: 2 (después de las correcciones de la vuelta 2 de revisión). Resultado: **checks ok, esperando revisores** (Código y UI). Sin `scripts/check.sh` (no existe en este repo): se corrieron los checks de CLAUDE.md, como pidió la persona responsable. Node 22.24.0; no cambian dependencias, así que no hizo falta `npm ci`.
+
+Corridos y en verde: typecheck; trelew 253 pasan y 1 saltado (el saltado es el escenario 29, de otro tramo, ya estaba en `main`); boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío); build ok en las tres ciudades; los pasos del CI `sh -n`, `compileall`, `node --check` y `docker compose config -q` ok; el título de la página de Trelew está y no quedan `%CITY_` en `dist/index.html`; Betterleaks 2.0.3 sin hallazgos en el diff contra `main`; sin contraseñas escritas a mano en las líneas agregadas; sin `.env` en el diff; sin enlaces a las imágenes de referencia en las líneas agregadas.
+
+**Avisos**
+1. `cities/trelew/tests/reconocible.test.ts` quita 17 líneas de tests que ya estaban en `main`. Son tests de tramos 12 y 15 que se reescribieron con los ayudantes comunes que pidió la revisión (la función `standFixture`, la cuenta de normales, el suelo más alto bajo el contorno) y dos listas que se extendieron (la rama `nuevo/centro-astronomico` en el escenario 20 y las claves de `models.json`). La spec no prevé quitar nada: lo decide el revisor de Código.
+2. Once tests nuevos del tramo usan `it.skipIf(!existsSync(PY))` y el bloque "Tramo 16 en el mapa generado" usa `describe.skipIf(!baked)`: no corren en el CI porque no hay `.geo/`. Aquí corrieron y pasaron. Son saltos condicionales, no `.only` ni `.skip` fijos.
+3. Escenario 32 (capturas) es revisión manual y no cuenta como faltante.
+4. El paso `docker build` del CI no se corrió: el daemon de Docker no está levantado en este equipo.
+5. Ruta: 6 archivos, sin cambios en dependencias, variables de entorno, migraciones, la home ni formularios; sin cambios en el motor.
+6. Alcance: todos los archivos son de `cities/trelew/` o `ESTADO.md`. `revisiones/` (sin seguimiento) queda fuera del commit: agregar los 6 archivos por nombre.
+7. Propuesta de commit: la primera línea, "Nuevo: Centro Astronómico con forma propia", tiene 43 caracteres y tipo válido.
+
+## Revisión del tramo 16 de la etapa 1, vuelta 1 (2026-12-28)
+Decisión: **vuelve al Builder**. Cuatro bloqueantes comprobados: uno de UI y tres de Código. UX aprobó. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (UI). `cities/trelew/bake/models.py:626-637` y `wing` en `cities/trelew/bake/models.json:305`: vista de frente, el ala izquierda no muestra ventanas, porque quedan dentro del muro, y la pilastra de su punta queda casi tapada. Las dos alas usan el mismo frente (9,8 m), pero el contorno no es simétrico: UI midió el muro izquierdo entre 10,20 y 10,35 m y el vidrio hasta 9,95. Se ve en `centro-de-frente-despues.png` y `centro-como-la-foto-despues.png`.
+   - Tomar el frente de cada ala de su contorno, sin que ningún vértice salga más de 1,5 m (escenario 42).
+   - Sumar un test, sobre el contorno real, de que el vidrio y las pilastras de las dos alas quedan por fuera del muro. Tiene que fallar sin el arreglo: probarlo y decirlo en el informe.
+2. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:3552` y `:3567`: `AstroPiece` repite `StandPiece` (`:3264`) sin `normals`, y `ext` es igual a `extent` (`:3269`). Dejar un solo tipo y un solo ayudante.
+3. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:3729-3733`: el suelo más alto bajo el contorno se calcula igual que en el tramo 12 (`:3464-3468`). Un ayudante común de Python para los dos, sin aflojar lo que comprueba el del tramo 12.
+4. **Bloqueante** (Código). `cities/trelew/bake/models.py:581-585`: `_block` repite el recorte de vértices de `take` y el cálculo de normales de `split`, los dos en `_Pieces.shell` (`:692-701`). Sacar lo repetido a un ayudante común. Los límites para separar caras son distintos (0,7 y 0,3) y se conservan: los modelos aprobados no pueden cambiar ningún triángulo.
+5. Sugerencia (Código). `cities/trelew/bake/models.py:633-634`: las pilastras de ladrillo usan `WOOD`. Un nombre propio para ese uso, por ejemplo `BROWNSTONE`, con el mismo valor.
+6. Sugerencia (Código). `cities/trelew/bake/models.py:640`: `round_` no dice qué devuelve; por ejemplo, `disc`.
+
+**Después:** generar el mapa de nuevo, comprobar otra vez que ningún otro edificio cambia y rehacer todas las capturas "después" con el mismo encuadre. Sin tocar textos (`city.json`, `registry/map.json`) ni el motor.
+
+**Revisores de la vuelta 2:** Código y UI. UX vale de la vuelta 1, mientras no cambien los textos ni la ficha.
+
+**Ruta:** `PR`, 6 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección siguiente). Agregar los archivos por nombre: `revisiones/` no entra.
+
+**Se suma a lo que confirma la persona responsable en las capturas** (UI y UX)
+- La cúpula se ve gris clara arriba y gris azulada abajo, con anillos y sin brillo metálico. En la banda baja, desde el sudeste, una cara sale partida en dos tonos.
+- Desde arriba, el tambor casi se confunde con el techo.
+- La ficha pasa de "Ground 19 m" a "Ground 22 m": es la cota de la esquina más alta, no la de la entrada.
+
+**Revisiones manuales pendientes**, también para la descripción del PR (no se abrió el navegador en la revisión)
+- Parecido con la foto (escenario 42).
+- Tocar el centro, la cúpula (13 m), las dos alas y el tambor: siempre el mismo nombre. En un teléfono real, que se pueda tocar la cúpula a media distancia.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: nombre largo sin cortes, sin desplazamiento horizontal y ficha que se pueda cerrar.
+- "About" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores.
+- Los tests que necesitan `.geo/` o el mapa generado no corren en el CI. El paso Docker del CI no se corrió en local.
+- Bloqueantes descartados: ninguno.
+
+## Tramo 16 de la etapa 1, construido (2026-12-28, rama `nuevo/centro-astronomico`)
+El Centro Astronómico (way 524691617) tiene forma propia: frente blanco y curvo al norte, del lado opuesto a la laguna, con dos bandas de ventanas; pilares rojizos; entrada vidriada bajo un alero; techo gris claro a 8 m; cúpula gris azulada de 9 m a 13 m, a la derecha visto de frente; tambor claro a 9 m del otro lado. El nombre de la ficha es el que el mapa ya leyó de OpenStreetMap: no está escrito en el repositorio. La cúpula de 9 m entra sin ajustar.
+
+**Escenarios:** 20, 42 y 45; el 32 (capturas) es revisión manual.
+
+**Archivos (6):** `bake/models.py`, `bake/models.json`, `registry/map.json`, `city.json` (`text.more`), `tests/reconocible.test.ts` y `ESTADO.md`. La spec no cambió. Sin cambios en el motor.
+
+**Tests agregados:** escenario 42 (13), 45 (1) y "Tramo 16 en el mapa generado" (3). **Ajustes a tests que ya estaban:** la rama nueva en la lista del escenario 20 y `centro` en la lista de claves de `models.json`.
+
+**Comprobado:** typecheck ok; trelew 252 pasan y 1 saltado (`npm test`, motor incluido), boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres; `sh -n`, `compileall` y `node --check` ok. No hay linter. Contra la copia de antes: ningún otro edificio cambia en `b`, `m` ni `l` (en otros seis tiles `l` cambia solo el orden de los triángulos) y `g`, `t` y `f` son iguales. El tile `b` 0_0 pasa de 85 a 95 kB y el `m`, de 51 a 52 kB.
+
+**A confirmar en las capturas** (`capturas-tramo-16/`, fuera del repo)
+- Radio de la curva, ancho de pilares y ventanas, y lugar y tamaño de la cúpula y del tambor: estimados.
+- La cúpula sale gris azulada (estilo vidriado del motor): no hay un material metálico.
+- Los costados y el fondo quedan lisos, sin ventanas ("lo que no muestra la foto queda simple").
+- Las alas con pilares salen hasta 1,5 m del contorno de OpenStreetMap, el máximo de la spec.
+- De noche queda oscuro, sin ventanas encendidas, como los demás modelos.
+- Se apoya en el punto más alto del terreno bajo su contorno (hay unos 3 m de desnivel).
+- Al tocar el centro del edificio la ficha dice 8 m de alto; sobre la cúpula, 13 m.
+
+**Propuesta de commit**
+```
+Nuevo: Centro Astronómico con forma propia
+
+Por qué: era un bloque con ventanas como cualquier otro y no se reconocía.
+Zonas: receta de Trelew (cities/trelew/bake), registro de fuentes, "About" y tests. Sin cambios en el motor.
+Cómo se probó: typecheck, tests y build de las tres ciudades; mapa regenerado y capturas antes y después.
+```
+
+## Checks del tramo 16 de la etapa 1 (2026-12-28, rama `nuevo/centro-astronomico`)
+Vuelta de checks: 1. Resultado: **checks ok, esperando revisores** (Código, UX y UI). Sin `scripts/check.sh`: se corrieron los checks de CLAUDE.md, como pidió la persona responsable.
+
+Corridos y en verde: typecheck; trelew 252 pasan y 1 saltado (el saltado es el escenario 29, de otro tramo, ya estaba en `main`); boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío); build ok en las tres ciudades; `sh -n`, `compileall`, `node --check` y `docker compose config -q` ok; Betterleaks 2.0.3 sin hallazgos en el diff contra `main`; sin contraseñas escritas a mano en las líneas agregadas; sin `.env` en el diff. No hizo falta `npm ci`: no cambian dependencias.
+
+**Avisos**
+1. `cities/trelew/tests/reconocible.test.ts` quita 2 líneas de tests que ya estaban en `main`. Son listas de nombres que se extendieron: la rama nueva (escenario 20) y las claves de `models.json` (`centro`). La spec nombra el 20 pero no la lista de claves: lo decide el revisor de Código.
+2. Los 11 tests con `it.skipIf(!existsSync(PY))` y el bloque "Tramo 16 en el mapa generado" (`describe.skipIf(!baked)`) no corren en el CI, porque no hay `.geo/`. Aquí corrieron y pasaron.
+3. Escenario 32 (capturas) es revisión manual y no cuenta como faltante. Las capturas van a `capturas-tramo-16/`, fuera del repo.
+4. El paso `docker build` del CI no se corrió: el daemon de Docker no está levantado en este equipo. CLAUDE.md no lo lista entre los checks, pero el CI sí lo corre.
+5. Ruta: 6 archivos, sin cambios en dependencias, variables de entorno, migraciones, la home ni formularios; sin cambios en el motor.
+6. Alcance: todos los archivos son de `cities/trelew/` o `ESTADO.md`. `revisiones/` (sin seguimiento) queda fuera del commit.
+7. Propuesta de commit: la primera línea, "Nuevo: Centro Astronómico con forma propia", tiene 43 caracteres y tipo válido.
 
 ## Revisión del tramo 12 de la etapa 1, vuelta 3 (2026-12-27)
 Decisión: **aprobado**, sin bloqueantes. Código confirmó resuelto el de la vuelta 2 y que las 22 líneas quitadas de tests anteriores pasaron a los ayudantes comunes, sin aflojar ninguna comprobación. UI vale de la vuelta 2 y UX de la 1: después de UI solo cambiaron los tests, y los textos no cambian desde antes de UX. Bloqueantes descartados en las tres vueltas: ninguno.
@@ -2459,6 +2584,11 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Sin tramo asignado (UI, tramo 16), `cities/trelew/bake/models.py:655-656`: los pilares del Centro Astronómico entran 4 m en el techo y desde arriba parecen barras. Acortar esa entrada solo si la persona responsable lo pide al ver las capturas.
+- Sin tramo asignado (UI, tramo 16), `cities/trelew/bake/models.py:677-680`: en la banda baja de la cúpula una cara sale en dos tonos. Falta ver si es la luz del motor.
+- Tramo 17 (Código, tramo 16), `cities/trelew/tests/reconocible.test.ts:606`: `highestGround` quedó entre el comentario sobre `pitches.plan()` y `samples`, que es lo que describe. Subirlo por encima.
+- Tramo 13 (Código y UX, tramo 16), `cities/trelew/city.json:50` y `cities/trelew/registry/map.json:115`: "Centro Astronómico" se repite en dos frases seguidas; propuesta, "Its outline and name come from OpenStreetMap". Hay que ajustar el test del escenario 45, que hoy exige el nombre repetido.
+- El comentario de `cities/trelew/bake.sh` enumera ocho piezas con forma propia: faltan la catedral, las gradas y el Centro Astronómico (visto en el tramo 16).
 - Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/models.json:221` y las otras cinco `stripe`: el ancho dice origen `local knowledge`, pero se ajustó sobre las capturas (0,9 m); lo que se sabe es que hay rojo. Ya figura como estimado.
 - Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/models.json:209`: `stripes` (cantidad) y `stripe` (ancho) se confunden; por ejemplo, `roofStripes` y `stripeWidth`.
 - Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/pitches.py:30`: `way_outlines` repite la lectura de ways de `models.sources`. Tocarlo afecta a modelos aprobados.

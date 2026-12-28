@@ -1,6 +1,7 @@
 """Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad, the Banco Nación, the Glorieta,
 the Museo de Artes Visuales, the Museo Regional and the Dirección de Turismo with shapes of their own, and part of a
-block with the Catedral María Auxiliadora. Also the grandstands of the Huracán and Racing stadiums.
+block with the Catedral María Auxiliadora. Also the grandstands of the Huracán and Racing stadiums, and the Centro
+Astronómico.
 
 Run by cities/trelew/bake.sh after world.sh: rewrites the building tiles (b, m and l), in the engine's own tile format.
 What it replaces and every estimated value are in models.json. Points are local metres (x east, n north, z up)."""
@@ -14,6 +15,7 @@ from geo import TILE, fwd
 # estilos de tools/bake/bake.py: ladrillo, piedra, galpón (su techo es gris claro) y estructura (lisa); tintes blanco y vidrio
 BRICK, STONE, GREY, PLAIN, WHITE, GLASS = 1, 3, 6, 8, 9, 2
 WOOD = 2  # el estilo «brownstone»: su marrón es lo más parecido a una puerta de madera
+BROWNSTONE = WOOD  # el mismo marrón, para el ladrillo rojizo
 # «wood»: el único claro sin manchas en los remates planos ni luz propia de noche. El 10 es el techo rojo del motor
 WALL, RED, MAROON = 0, 10, 11
 # byte de color de cada pieza: elige el color dentro de la gama del motor. Uno por modelo, para distinguirlos
@@ -27,9 +29,11 @@ REGION = 141  # el museo regional: va en blanco
 TOURISM = 42  # la dirección de turismo: el mismo crema que artes visuales, también sin brillo de noche
 CHURCH = 37  # la catedral: va en blanco y, donde no lleva tinte, sale el marrón claro del borde de su hastial
 STAND = 58  # las gradas: van en blanco; donde el tinte solo pinta el techo, sus caras salen crema
+ASTRO = 216  # el centro astronómico: con este byte, techo gris claro, pilares del rojo más oscuro y cúpula gris azulada
+METAL = 5  # el estilo vidriado: sin ventanas, su gris azulado es lo más parecido a una cúpula plateada
 FRAME = 0.15  # metros de marco alrededor de cada vidrio de los museos y de turismo
 PAINTS = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK, 'glorieta': GAZEBO, 'artes': ARTS,
-          'regional': REGION, 'turismo': TOURISM, 'catedral': CHURCH, 'grada': STAND}
+          'regional': REGION, 'turismo': TOURISM, 'catedral': CHURCH, 'grada': STAND, 'centro': ASTRO}
 # alto de piso y de ventana de cada material, del sombreado del motor (web/src/engine/buildings.ts)
 FLOORS = {WALL: (2.9, 0.42), BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
 FAR = 4 * TILE
@@ -102,7 +106,7 @@ def sources(geo_dir):
     rows = duckdb.connect().execute(f"select id, ds, wkb from '{geo_dir}/overture/building.parquet'").fetchall()
     shapes = fixes._shapes([r[2] for r in rows])
     wanted, ways = {spec['backWay'], spec['towerWay'], gazebo['pathWay'], gazebo['plazaWay']}, {}
-    wanted |= {s[k] for s in specs.values() if s.get('kind') == 'grada' for k in ('way', 'pitchWay')}
+    wanted |= {s[k] for s in specs.values() for k in ('way', 'pitchWay') if k in s}
 
     class Ways(osmium.SimpleHandler):
         def node(self, n):
@@ -117,11 +121,15 @@ def sources(geo_dir):
     Ways().apply_file(os.path.join(geo_dir, 'osm', 'region.osm.pbf'), locations=True)
     return {r[0]: (r[1], g) for r, g in zip(rows, shapes)}, ways
 
-def stand(spec, rows, ways):
-    """The building of the map for a grandstand, found by its OpenStreetMap way; its pitch must be there too."""
-    for way in (spec['way'], spec['pitchWay']):
-        if way not in ways: _stop(spec, f'the way {way} is not in the OpenStreetMap extract')
+def by_way(spec, rows, ways):
+    """The only building of the map that covers the OpenStreetMap way of a model, or stop."""
+    if spec['way'] not in ways: _stop(spec, f'the way {spec["way"]} is not in the OpenStreetMap extract')
     return _matcher(spec, rows)(ways[spec['way']], f'the way {spec["way"]}')
+
+def stand(spec, rows, ways):
+    """The building of the map for a grandstand; its pitch must be in the extract too."""
+    if spec['pitchWay'] not in ways: _stop(spec, f'the way {spec["pitchWay"]} is not in the OpenStreetMap extract')
+    return by_way(spec, rows, ways)
 
 def find(spec, rows, ways):
     """The two detections, the rear block and the tower, each found by its identifier and only once."""
@@ -288,7 +296,8 @@ def plan(kind, spec, block, around):
     """Where the front of a model found by name goes, and the outline it is built on. around: what the model is placed by,
     its streets by name, for the Glorieta the ways of its square by identifier and, for a grandstand, its pitch."""
     by_kind = {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan, 'glorieta': _bandstand_plan,
-               'artes': _artes_plan, 'regional': _regional_plan, 'turismo': _tourism_plan, 'catedral': _cathedral_plan, 'grada': _stand_plan}
+               'artes': _artes_plan, 'regional': _regional_plan, 'turismo': _tourism_plan, 'catedral': _cathedral_plan, 'grada': _stand_plan,
+               'centro': _astro_plan}
     return by_kind[kind](spec, block, around)
 
 def _street(spec, streets, name):
@@ -553,6 +562,124 @@ def _stand(pieces, shape, h):
             z = float(height(spot)) - 0.15
             add(_prism([(*p, base) for p in square], [(*p, z) for p in square]), WALL, z - base, WHITE)
 
+def _astro_plan(spec, block, around):
+    """The Centro Astronómico: its front is the longest side of the outline that looks towards frontBearing, the side away
+    from the lake. s runs along it, to the right of who looks at it, and d out of it, both from the middle of the outline."""
+    bearing = math.radians(spec['frontBearing']['value'])
+    towards = np.array((math.sin(bearing), math.cos(bearing)))
+    sides = [(q - p, np.array((q[1] - p[1], p[0] - q[0])) / np.linalg.norm(q - p)) for p, q in _edges(block)]
+    facing = [(along, out) for along, out in sides if out @ towards > math.cos(math.pi / 4)]
+    if not facing: _stop(spec, 'no side of the outline looks towards the front')
+    out = max(facing, key=lambda side: np.linalg.norm(side[0]))[1]
+    centre = np.asarray(block.centroid.coords[0])
+    face = _front(centre, centre + np.array((-out[1], out[0])), centre - out)
+    peak = float(((np.asarray(block.exterior.coords) - centre) @ face.out).max())
+    half, outer = spec['values']['curve']['value'][0], spec['values']['wing']['value']
+    ring = [(float((p - centre) @ face.along), float((p - centre) @ face.out)) for p, _ in _edges(block)]
+    walls = {side: _wall(spec, ring, side * (half + outer) / 2) for side in (-1, 1)}
+    return {'kind': 'centro', 'whole': block, 'front': face.at(0, peak), 'facade': face, 'peak': peak, 'walls': walls}
+
+def _wall(spec, ring, s):
+    """The side of the outline furthest out at s, from its (s, d) points, as the line d(s)."""
+    lines = [(s0, d0, (d1 - d0) / (s1 - s0)) for (s0, d0), (s1, d1) in zip(ring, ring[1:] + ring[:1]) if min(s0, s1) <= s <= max(s0, s1) and s0 != s1]
+    if not lines: _stop(spec, 'the outline has no wall behind one of the wings')
+    s0, d0, slope = max(lines, key=lambda line: line[1] + line[2] * (s - line[0]))
+    return lambda at: d0 + slope * (at - s0)
+
+def _block(pieces, poly, z0, z1):
+    """White walls from z0 to z1 and a light grey flat roof."""
+    verts, tris = solid(poly, pieces.flat(z1), pieces.base + z0)
+    normals = _normals(verts, tris)
+    top = np.abs(normals[:, 2]) > 0.7 * np.linalg.norm(normals, axis=1)
+    for mask, style, tint in ((~top, WALL, WHITE), (top, GREY, 0)):
+        pieces.add(_take(verts, tris, mask), style, z1, tint)
+
+def _normals(verts, tris):
+    """The normal of each triangle, not made unit."""
+    return np.cross(verts[tris[:, 1]] - verts[tris[:, 0]], verts[tris[:, 2]] - verts[tris[:, 0]])
+
+def _take(verts, tris, mask):
+    """The mesh of the triangles under mask, with only their vertices."""
+    used, index = np.unique(tris[mask], return_inverse=True)
+    return verts[used], index.reshape(-1, 3)
+
+def _astro(pieces, shape, h):
+    """A curved white front with two bands of dark windows over a glazed entrance, a wing with brick pilasters at each
+    side, the silver dome to the right and a low drum on the other side. What the photo does not show stays plain."""
+    base, add, slab = pieces.base, pieces.add, pieces.slab
+    face, peak, roof = shape['facade'], shape['peak'], h['roof']
+    at = face.at
+
+    half, sag = h['curve']
+    radius = (half ** 2 + sag ** 2) / (2 * sag)
+    door, door_top = h['door']
+    reach, depth, under, over = h['canopy']
+    breaks = [-half, -reach, -door, -door / 2, 0, door / 2, door, reach, half]
+    def arc(s, out=0.0):
+        """A point of the curve at s, moved out metres along its radius."""
+        turn = math.asin(s / radius)
+        return at((radius + out) * math.sin(turn), peak - radius + (radius + out) * math.cos(turn))
+    curve = [arc(s) for s in breaks]
+    beyond = shapely.Polygon([*curve, at(half, peak + 50), at(-half, peak + 50)])
+    body = max(shapely.get_parts(shape['whole'].difference(beyond)), key=lambda g: g.area)
+    _block(pieces, body, -4, roof)
+
+    def along(limit, out0, out1, z0, z1, style, tint, far=True):
+        """A strip that follows the curve, from out0 to out1 metres out of it, between -limit and limit."""
+        for s0, s1 in zip(breaks[:-1], breaks[1:]):
+            if max(abs(s0), abs(s1)) > limit: continue
+            slab(shapely.Polygon([arc(s0, out0), arc(s1, out0), arc(s1, out1), arc(s0, out1)]), z0, z1, style, tint, far)
+    def post(s, out, side, z0, z1, far=False):
+        p = arc(s, out)
+        slab(shapely.box(*(p - side / 2), *(p + side / 2)), z0, z1, WALL, WHITE, far)
+
+    for z0, z1 in h['bands']:
+        along(half, -0.05, 0.15, z0, z1, BRICK, GLASS)
+        for s in breaks[1:-1]: post(s, 0.15, 0.18, z0, z1)
+    along(half, -0.05, *h['ledge'], WALL, WHITE)
+    along(door, -0.05, 0.15, 0, door_top, BRICK, GLASS)
+    for s in breaks[2:-2]: post(s, 0.15, 0.15, 0, door_top)
+    along(reach, -0.1, depth, under, over, WALL, WHITE)
+    for s in (-reach + 0.5, reach - 0.5): post(s, depth - 0.2, 0.3, -4, under)
+
+    outer = h['wing']
+    inner_wide, outer_wide, proud = h['pilasters']
+    for side in (-1, 1):
+        wall = shape['walls'][side]
+        def strip(s0, s1, d0, d1):
+            """From s0 to s1 on this side, and d0 to d1 metres out of its own wall, which is not square to the front."""
+            a, b = sorted((side * s0, side * s1))
+            return shapely.Polygon([at(a, wall(a) + d0), at(b, wall(b) + d0), at(b, wall(b) + d1), at(a, wall(a) + d1)])
+        slab(strip(half, outer - outer_wide, -4, 0.05), -4, roof + 0.15, WALL, WHITE)
+        # ladrillo: la pilastra junto a la curva, que avanza más, y la de la punta
+        slab(strip(half, half + inner_wide, -4, proud), -4, roof + 0.3, BROWNSTONE)
+        slab(strip(outer - outer_wide, outer, -4, 0.35), -4, roof + 0.3, BROWNSTONE)
+        s0, s1 = half + inner_wide + 0.3, outer - outer_wide - 0.3
+        for z0, z1 in h['wingWindows']:
+            slab(strip(s0, s1, 0, 0.2), z0, z1, BRICK, GLASS)
+            slab(strip((s0 + s1) / 2 - 0.08, (s0 + s1) / 2 + 0.08, 0, 0.3), z0, z1, WALL, WHITE, far=False)
+
+    def disc(s, d, r):
+        return shapely.Polygon([at(s + r * math.cos(t), d + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]])
+    s, d, r = h['drum']
+    _block(pieces, disc(s, d, r), roof - 0.1, h['drumTop'])
+
+    # la cúpula: media esfera sobre un zócalo bajo
+    s, d = h['domeAt']
+    r = h['domeDiameter'] / 2
+    spring = h['domeTop'] - r
+    _block(pieces, disc(s, d, r + 0.25), roof - 0.1, spring)
+    rings = [np.asarray(disc(s, d, r * math.cos(t)).exterior.coords)[:-1] for t in np.linspace(0, math.pi / 2, 6)[:-1]]
+    verts = [(*p, base + spring + r * math.sin(t)) for ring, t in zip(rings, np.linspace(0, math.pi / 2, 6)) for p in ring]
+    verts.append((*at(s, d), base + h['domeTop']))
+    n, tip = len(rings[0]), len(verts) - 1
+    tris = []
+    for k in range(len(rings)):
+        for i in range(n):
+            a, b = k * n + i, k * n + (i + 1) % n
+            tris += [(a, b, b + n), (a, b + n, a + n)] if k < len(rings) - 1 else [(a, b, tip)]
+    add((np.array(verts), np.array(tris)), METAL, h['domeTop'], v=h['domeTop'] + 1)
+
 def _smooth(style, tint, top):
     """A v that the engine leaves without windows (above top) and without the shade it draws under a sill, which does
     not depend on the height. 11,25 falls half way up a floor of brick."""
@@ -586,22 +713,19 @@ class _Pieces:
         floor = FLOORS[style][0]
         def split(mesh):
             verts, tris = mesh
-            normal = np.cross(verts[tris[:, 1]] - verts[tris[:, 0]], verts[tris[:, 2]] - verts[tris[:, 0]])
+            normal = _normals(verts, tris)
             steep = np.abs(normal[:, 2]) < 0.3 * np.linalg.norm(normal, axis=1)
             flat = normal[:, :2] / np.maximum(np.linalg.norm(normal[:, :2], axis=1), 1e-9)[:, None]
             return verts, tris, steep, steep & windowed(flat)
-        def take(verts, tris, mask):
-            used, index = np.unique(tris[mask], return_inverse=True)
-            return verts[used], index.reshape(-1, 3)
 
         verts, tris, steep, side = split(solid(poly, planes, self.low))
-        if (steep & ~side).any(): self.add(take(verts, tris, steep & ~side), style, eave)
-        self.add(take(verts, tris, ~steep), roof, ridge)
+        if (steep & ~side).any(): self.add(_take(verts, tris, steep & ~side), style, eave)
+        self.add(_take(verts, tris, ~steep), roof, ridge)
         lower = split(solid(poly, self.flat(floor), self.low))
-        if lower[3].any(): self.add(take(lower[0], lower[1], lower[3]), style, 4, windows=True)
+        if lower[3].any(): self.add(_take(lower[0], lower[1], lower[3]), style, 4, windows=True)
         upper = split(solid(poly, planes, self.base + floor))
         # v justo bajo el piso siguiente: ni ventanas ni sombra, y casi la misma luz que el borde de abajo
-        if upper[3].any(): self.add(take(upper[0], upper[1], upper[3]), style, round(0.95 * floor), v=0.95 * floor)
+        if upper[3].any(): self.add(_take(upper[0], upper[1], upper[3]), style, round(0.95 * floor), v=0.95 * floor)
 
     def arch(self, at, a, w, z0, spring, d0, d1, style, tint, pointed=False):
         turn = lambda c, r, a0, a1: [(c + r * math.cos(t), spring + r * math.sin(t)) for t in np.linspace(a0, a1, 5)]
@@ -640,7 +764,8 @@ def parts(shape, spec, base):
     # el salón queda como se aprobó
     pieces = _Pieces(base, shape['kind'] != 'salon')
     by_kind = {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank, 'glorieta': _bandstand,
-               'artes': _artes, 'regional': _regional, 'turismo': _tourism, 'catedral': _cathedral, 'grada': _stand}
+               'artes': _artes, 'regional': _regional, 'turismo': _tourism, 'catedral': _cathedral, 'grada': _stand,
+               'centro': _astro}
     by_kind[shape['kind']](pieces, shape, h)
     return pieces.found
 
@@ -1359,6 +1484,10 @@ def records(shape, spec, base):
         a0, a1 = shape['a']
         top = h.get('roofBack', h['height'])
         return [(g, top) for g in _slices(shape['whole'], shape['at'](0, 0), shape['along'], math.ceil((a1 - a0) / 6))]
+    if shape['kind'] == 'centro':
+        dome = shape['facade'].at(*h['domeAt'])
+        return [(g, h['roof']) for g in _slices(shape['whole'], shape['front'], -shape['facade'].out)] + [
+            (g, h['domeTop']) for g in _boxes(shapely.Point(dome).buffer(h['domeDiameter'] / 2))]
     if shape['kind'] == 'catedral':
         # el ala comparte bloque: cajas chicas, para que tocar el resto no dé su nombre
         return [(g, h['octagon']) for g in _boxes(shape['tower'])] + [
@@ -1431,7 +1560,7 @@ def build(out, spec, shape, old):
     hit = shapely.STRtree(shapely.polygons(base_tris[:, :, :2])).query(shapely.Point(front), predicate='intersects')
     if not len(hit): _stop(spec, 'there is no ground in front of it')
     base = float(pitches._plane(base_tris[hit[0]], *front))
-    if shape['kind'] == 'grada':  # tan larga como para tener desnivel: se asienta sobre su punto más alto
+    if shape['kind'] in ('grada', 'centro'):  # tan largos como para tener desnivel: se asientan sobre su punto más alto
         tree = shapely.STRtree(shapely.polygons(base_tris[:, :, :2]))
         ring = np.asarray(shapely.segmentize(shape['whole'].exterior, 1.0).coords)
         points, found = tree.query(shapely.points(ring), predicate='intersects')
@@ -1467,13 +1596,21 @@ def build(out, spec, shape, old):
             info = secs['info'].reshape(-1, 7)
             keep = np.ones(len(info), bool)
             floor = []  # suelo y alto de la ficha de cada bloque quitado
+            named = []  # y su nombre
             for g in old:
                 same = np.abs(info[:, :4].astype('i4') - box(g)).max(axis=1) <= 1
                 if same.sum() != 1: _stop(spec, f'a block to replace has {same.sum()} records in {path}, not one')
                 keep &= ~same
                 floor.append(info[same][0, 4:6].tolist())
-            head['names'] = [*head['names'], spec['name']]
-            added = [[*box(g), round(base * 4), round((base + top) * 4), len(head['names']) - 1] for g, top in records(shape, spec, base)]
+                named.append(int(info[same][0, 6]))
+            # el centro astronómico conserva el nombre que el mapa ya leyó de OpenStreetMap: no se copia acá
+            if shape['kind'] == 'centro':
+                if not head['names'][named[0]]: _stop(spec, f'the block has no name in {path}')
+                name = named[0]
+            else:
+                head['names'] = [*head['names'], spec['name']]
+                name = len(head['names']) - 1
+            added = [[*box(g), round(base * 4), round((base + top) * 4), name] for g, top in records(shape, spec, base)]
             if 'rest' in shape: added += [[*box(g), *floor[0], 0] for g in _boxes(shape['rest'])]  # sin nombre
             secs['info'] = np.concatenate([info[keep], np.array(added)]).astype('i2').reshape(-1)
         codec.write(path, head, secs)
@@ -1495,6 +1632,9 @@ def draw(geo_dir, out):
     for spec in (s for s in specs.values() if s.get('kind') == 'grada'):
         block = stand(spec, rows, ways)
         models.append((spec, plan('grada', spec, block, ways[spec['pitchWay']]), [block]))
+    spec = specs['centro']
+    block = by_way(spec, rows, ways)
+    models.append((spec, plan('centro', spec, block, None), [block]))
     for spec, shape, old in models:
         build(out, spec, shape, old)
     return ', '.join(f'{spec["name"]} ({shape["whole"].area:.0f} m2)' for spec, shape, _ in models)
