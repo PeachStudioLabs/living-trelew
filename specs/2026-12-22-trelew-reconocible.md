@@ -3,6 +3,16 @@
 Estado: aprobada
 Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25, el 2026-12-26 y el 2026-12-27
 
+**Ajuste de los tramos 12, 16, 17 y 18 (2026-12-27), aprobado por la persona responsable ese día**
+- Al aprobarlo sumó un dato: las gradas son blancas con detalles rojos, en los dos estadios.
+- Cuatro lugares más con forma propia, uno por sesión: los estadios de Huracán y de Racing (tramo 12), el Centro Astronómico (16) y el Centro de Encuentro Trelew Laguna (17).
+- El tramo 12 anterior, "materiales de otros edificios conocidos", pasa a ser el 18 y espera fotos de fachada. Los demás no se renumeran.
+- Orden: 12, 16, 17, 13 y 14. El 18, cuando haya fotos.
+- El tramo 17 suma al motor tres colores de pared (rosa, azul y verde), con la misma regla que los techos del tramo 6.
+- La detección a quitar junto a Racing ya se quitó en el tramo 2: no hay nada más que quitar (ver "Ubicación de los cuatro lugares nuevos").
+- Nuevos: escenarios 40 a 45. Cambian el 20 y el 32, solo para incluir estos tramos. Los tramos 1 a 11 y 15, ya mergeados, no cambian.
+- Lo decidido, y lo que falta confirmar en las capturas, está al principio de la sección 9.
+
 **Ajuste del tramo 11 (2026-12-27), aprobado por la persona responsable ese día, al ver el plano de los contornos**
 - La lista pasa de 12 a 36 barrios, con límites de OpenStreetMap. Otros cuatro quedan dentro de ellos y cinco, alejados, se dejan fuera para ahorrar peso.
 - Seis barrios se arman uniendo o cortando relaciones de OpenStreetMap, por conocimiento local de la persona responsable.
@@ -86,7 +96,9 @@ Está resuelto cuando, con el mapa generado de nuevo, la persona responsable rec
 | Líneas y arcos de tres canchas de fútbol, sin terreno que las tape | `bake/` |
 | Forma propia de nueve edificios: Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación, glorieta, dos museos, Dirección de Turismo y catedral | `bake/` |
 | Techos rojos y turquesas | `web/src/engine/buildings.ts` y `bake/` |
-| Materiales de otros edificios conocidos | `bake.json`: `landmarks` |
+| Forma propia de cuatro lugares más: gradas de Huracán y de Racing, Centro Astronómico y Centro de Encuentro | `bake/` |
+| Paredes rosa, azul y verde (tramo 17) | `web/src/engine/buildings.ts` y `bake/` |
+| Materiales de otros edificios conocidos (tramo 18) | `bake.json`: `landmarks` |
 | Vistas guardadas de lugares y vista de apertura | `city.json`: `places`, `view` |
 | Quién lo hace, créditos y aclaraciones sobre lo estimado | `city.json`: `by`, `text.credits`, `text.more` |
 | Altura del geoide en el aeropuerto | `city.json`: `airport.geoidM` |
@@ -103,7 +115,8 @@ También cambian esta spec y `ESTADO.md`.
 **Crédito:** The Peach Studio, https://the-peach-studio.com. Se mantienen los de Living Boston, Living World y las fuentes.
 
 **No incluye**
-- Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades. La única excepción es la del tramo 6.
+- Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades. Las únicas excepciones son las de los tramos 6 y 17.
+- En los cuatro lugares nuevos: tribunas interiores, asientos, vestuarios, torres de luz, cercos, autos, antenas, juegos, senderos y carteles. En el Centro de Encuentro, tampoco los galpones del este, la explanada del norte ni el anillo bajo color crema, que no está en ninguna fuente abierta.
 - Mandar el cambio del motor al proyecto original: si conviene, se decide aparte.
 - Líneas y arcos en las demás canchas de la ciudad.
 - Las construcciones que comparten contorno con la catedral, alrededor del patio: conservan su aspecto actual.
@@ -336,6 +349,63 @@ La persona responsable dice que el predio de los dos edificios tiene más árbol
 **La torre cabe dentro del ala.** El frente se reparte en unos 2,5 m de cuerpo oeste, 7 m de nave y 3 m de torre, en planta cuadrada. Es una propuesta a ojo que cierra en los 12,5 m del dato, no una medida: ninguna fuente dibuja la torre. No hace falta ampliar el contorno.
 
 **Lo que no cierra:** los datos ponen, pegado a la torre, un cuerpo que avanza 5,5 m hacia la calle. En la foto no se reconoce: ahí hay un árbol y se ve la reja. Si se deja, puede tapar parte de la torre al mirar desde el este (pregunta C).
+
+### Los cuatro lugares nuevos (ajuste del 2026-12-27, aprobado)
+
+**Qué se verá de cada edificio**
+
+Alturas y medidas son **estimadas a ojo** sobre las imágenes, en números redondos, salvo las que dicen "dato". Se confirman sobre las capturas de cada tramo.
+
+| Edificio | Se verá | Aproximado | No se verá |
+|---|---|---|---|
+| **Estadio de Huracán: grada del sudoeste** | Grada blanca escalonada bajo un techo a franjas rojas y blancas, que es su detalle rojo, apoyado en columnas, con el frente abierto hacia la cancha | Techo a 7 m atrás y 6 m adelante; grada hasta 3 m; cantidad y ancho de las franjas; el rojo es el del motor, más oscuro que el real | Asientos, cabinas, escudos, carteles |
+| **Estadio de Huracán: grada del noroeste** | Grada blanca, larga y baja, escalonada y sin techo, con una franja roja a lo largo del borde superior | Alto 3 m; lugar y ancho de la franja (interpretación nuestra); escalones iguales de punta a punta; mira a la cancha del estadio (a confirmar) | Cortes entre tramos, barandas |
+| **Estadio de Racing: grada central del sudoeste** | Grada blanca escalonada con techo a franjas rojas y blancas, que es su detalle rojo, más alta que las demás, abierta hacia la cancha | Techo a 8 m atrás y 7 m adelante; grada hasta 4 m; cantidad y ancho de las franjas | Lo mismo que en Huracán |
+| **Estadio de Racing: otras cinco gradas** | Blancas, escalonadas y sin techo, mirando a la cancha, con una franja roja a lo largo del borde superior | Alto 3 m; lugar y ancho de la franja (interpretación nuestra); la del noreste se ve gris desde arriba y va blanca, por conocimiento local; escalones más anchos y altos que los reales, para que se lean desde el aire | Escaleras de acceso, barandas, casetas |
+| **Centro Astronómico** | Dos plantas; frente blanco y curvo, con dos bandas de ventanas oscuras; pilares de ladrillo rojizo a los lados; entrada vidriada al centro, bajo un alero; techo gris claro; cúpula plateada a la derecha, visto de frente, hacia el fondo; tambor bajo y claro del lado opuesto | Techo 8 m; cúpula de 9 m de diámetro y 13 m de alto; tambor 9 m; radio de la curva; ancho de pilares y ventanas; lo que no muestra la foto queda simple | Antenas, chapas del techo, juntas, escalinata exterior, sombras de colores del parque |
+| **Centro de Encuentro Trelew Laguna** | Bloque azul de techo blanco al norte; cuerpo largo y curvo de techo oscuro abovedado que baja hacia la calle, con vidrio, y un tramo verde del lado oeste; cilindro rosa con base de piedra, ventanas chicas cuadradas y techo oscuro hundido detrás del borde; cilindro verde suelto, más chico; muro de piedra en la punta sur del cuerpo curvo | Bloque azul 9 m; cuerpo curvo 8 m de alto y 10 m de ancho; tramo verde 6 m; cilindro rosa 10 m de alto, con 2 m de piedra; cilindro verde 8 m de alto y 6 m de diámetro; los tres tonos | Letras del bloque azul, paneles del techo curvo uno por uno, estructura metálica, puerta roja, rejas |
+
+**Dónde va el rojo en las gradas.** Que son blancas con detalles rojos es conocimiento local de la persona responsable. No dijo dónde va el rojo: la franja en el borde superior de las seis gradas sin techo es una interpretación nuestra, a confirmar en las capturas. En las dos techadas, el rojo es el del techo. No se toca el motor: ver "Notas para construir los tramos 12, 16 y 17".
+
+**Ubicación de los cuatro lugares nuevos**
+
+Todo se ubica por identificador. Las imágenes solo sirven para reconocer qué es cada cosa: de ellas no sale ninguna posición ni contorno.
+
+| Lugar | Dato abierto | Situación |
+|---|---|---|
+| Huracán | OpenStreetMap: estadio 1360447663; cancha 1360447664; gradas 1360447665 (373 m², sudoeste) y 1360447666 (533 m², noroeste). La segunda figura solo como edificio; que es una grada es conocimiento local | resuelta |
+| Huracán, la otra cancha | OpenStreetMap 261740900, al noroeste. La grada blanca queda entre las dos canchas, a unos 3 a 5 m de esta y a unos 35 m de la del estadio | resuelta; hay que comprobar que nada la tape |
+| Racing | OpenStreetMap: estadio 1360445969; cancha 261755887; gradas 1360445970 (713 m², noroeste), 1360445971 (776, noreste), 1360445972 (516, sudeste), 1360445974 (672, central), 1360445973 (224) y 1360445975 (222) a sus lados | resuelta |
+| Racing, noroeste | OpenStreetMap 261755891, cancha al aire libre | **ya resuelta**, ver abajo |
+| Centro Astronómico | OpenStreetMap 524691617, con nombre, 877 m² | resuelta; frente, ver abajo |
+| Centro de Encuentro | No está en OpenStreetMap. Cinco detecciones de Google Open Buildings, distribuidas por Overture | contorno estimado, ver abajo |
+
+- **La detección junto a Racing es la "cancha del sudeste" del tramo 2.** Pasada a metros locales, cae en 3391, -3763, y la quitada, `5240c007-6cbe-4919-bc4b-7ee63415d05c`, figura en 3391, -3758; las superficies también coinciden (4.268 y 4.276 m²). Sigue en los datos originales de Overture, pero la receta ya la quita, y esa cancha ya tiene líneas y arcos (tramo 3). No se agrega nada a `exceptions.json`. El tramo 12 empieza comprobándolo sobre el mapa.
+- **Hacia dónde mira cada grada:** hacia la cancha de su estadio, anotada por identificador. No vale "la cancha más cercana": para la grada blanca de Huracán daría la otra.
+- **La otra cancha de Huracán** se dibuja con el material de cancha del motor, verde, aunque la real parezca de tierra. No lleva líneas ni arcos, como las demás de la ciudad.
+- **Nombres en la ficha:** "Estadio de Huracán" y "Estadio de Racing" en todas sus gradas, por conocimiento local. El Centro Astronómico conserva el nombre de OpenStreetMap, leído en cada bake y sin copiarlo al repositorio. "Centro de Encuentro Trelew Laguna" es conocimiento local.
+- **Frente del Centro Astronómico:** en la foto, la laguna queda detrás; el frente es el lado opuesto. El ángulo sale del contorno, con ese criterio, y se registra como estimado.
+
+**Contorno del Centro de Encuentro (estimado)**
+
+| Pieza | De dónde sale |
+|---|---|
+| Bloque azul | dato: la detección de 837 m² al norte, `478PQM4X+FC8F` |
+| Cilindro rosa | círculo con el centro y la superficie de la detección de 261 m², `478PQM4X+6HHV`: unos 18 m de diámetro |
+| Cilindro verde | centro de la detección de 52 m², `478PQM4X+7CMH`; diámetro a ojo, sin salirse del círculo de esa superficie |
+| Cuerpo curvo | **ninguna fuente lo dibuja entero.** Va de la esquina sudeste del bloque azul al vértice más al este de la detección del cilindro rosa, unos 59 m; el ancho (10 m) y la curva (unos 8 m hacia el oeste) son a ojo |
+| Tramo verde | entre el cuerpo curvo y el lado oeste, sobre las detecciones `478PQM4X+9G2H` y `478PQM4X+7GWM` |
+
+- Qué parte del edificio es cada detección es una **interpretación**, no un dato.
+- Es otra excepción a "el contorno sale siempre de OpenStreetMap". La alternativa es dibujar antes el edificio en OpenStreetMap, con imágenes que ese proyecto autorice.
+- Las cinco detecciones se reemplazan. El Builder busca su identificador de Overture, el que usa la receta: los códigos de esta tabla son los de Google.
+
+**Reglas de los colores de pared en el motor (tramo 17)**
+- Leído en `web/src/engine/buildings.ts`: hoy no hay forma de pintar una pared de rosa, azul o verde. Los tintes 13, 14 y 15 están libres. Una línea como la del tramo 6, que cambie solo la pared, debería alcanzar; está leído, no probado.
+- **Primero se mide.** Límite: un solo archivo y 5 líneas agregadas o cambiadas. La persona responsable ve el diff antes de darlo por hecho; si se pasa, se para y ella decide.
+- No nombra lugares ni cambia nada en Boston ni en Seattle.
+- Si no se hace, el edificio conserva su forma con paredes blancas.
+- Va en el mismo commit que el edificio, porque sin él los colores no se ven. Es una línea aislada: se puede quitar sin deshacer el resto.
 
 ### Zona del cementerio, las canchas y los techos turquesas
 **Leído en el código**
@@ -627,6 +697,81 @@ Escenario 28: lo estimado se dice estimado
   Y ningún archivo incluye las fotos, enlaces a ellas ni nombres de personas
 ```
 
+Del ajuste del 2026-12-27 (tramos 12, 16 y 17):
+```
+Escenario 40: las gradas de los dos estadios
+  Dado las dos gradas de Huracán y las seis de Racing, ubicadas por su way de OpenStreetMap
+  Cuando se genera el mapa
+  Entonces cada una reemplaza a su bloque y no queda ninguno superpuesto
+  Y sus escalones suben alejándose de la cancha de su estadio
+  Y solo la del sudoeste de Huracán y la central de Racing tienen techo, con franjas rojas y blancas alternadas y aire entre la grada y el techo
+  Y las ocho son blancas, y las seis sin techo llevan una sola franja roja, a lo largo de todo el borde superior
+  Y la franja se ve roja desde arriba y desde la cancha, de cerca y a media distancia
+  Y el rojo es el tinte 10 que ya tiene el motor, y ningún archivo del motor cambia
+  Y ningún vértice sale más de 1,5 m del contorno ni cae sobre una cancha
+  Y el punto más alto coincide con el valor anotado, con 0,5 m de tolerancia
+  Y al tocarlas aparece "Estadio de Huracán" o "Estadio de Racing"
+  Y ningún otro edificio cambia, y repetir el bake da el mismo resultado
+  Y si un way falta o no coincide con un solo edificio del mapa, el bake se detiene con un mensaje que nombra el estadio
+```
+```
+Escenario 41: las canchas de los estadios y sus vecinas se ven enteras
+  Dado las canchas 1360447664 y 261740900, de Huracán, y 261755887 y 261755891, de Racing
+  Cuando se genera el mapa
+  Entonces cada una tiene su superficie de cancha y ningún edificio, grada ni copa de árbol encima
+  Y el suelo base no la tapa: medido cada 1 m, queda por debajo de la cancha
+  Y la detección 5240c007-6cbe-4919-bc4b-7ee63415d05c no se dibuja, y la 261755891 conserva sus líneas y arcos
+  Y exceptions.json sigue con los mismos seis edificios falsos
+```
+```
+Escenario 42: el Centro Astronómico tiene forma propia
+  Dado el way 524691617 de OpenStreetMap
+  Cuando se genera el mapa
+  Entonces el modelo reemplaza a su bloque, sin nada superpuesto
+  Y tiene los rasgos de la columna "Se verá", con la cúpula como punto más alto, a 13 m con 0,5 m de tolerancia
+  Y el frente curvo y la entrada quedan del lado opuesto a la laguna, y la cúpula a la derecha visto de frente
+  Y ninguna pared lleva las ventanas del motor
+  Y ningún vértice sale más de 1,5 m del contorno
+  Y al tocarlo sigue apareciendo el nombre de OpenStreetMap, que no está escrito en ningún archivo del repositorio
+  Y ningún otro edificio cambia, y repetir el bake da el mismo resultado
+  Y si el way falta o no coincide con un solo edificio, el bake se detiene con un mensaje que nombra el Centro Astronómico
+```
+```
+Escenario 43: el Centro de Encuentro tiene forma propia
+  Dado las cinco detecciones de "Contorno del Centro de Encuentro", por su identificador de Overture
+  Cuando se genera el mapa
+  Entonces el modelo las reemplaza y no queda ninguna dibujada aparte
+  Y hay un bloque azul de techo blanco, un cuerpo curvo de techo oscuro, un tramo verde, un cilindro rosa y uno verde suelto
+  Y el cuerpo curvo toca el bloque azul y el cilindro rosa, sin hueco, y el cilindro verde no toca nada
+  Y las alturas coinciden con los valores anotados, con 0,5 m de tolerancia
+  Y el modelo no pisa calzadas, veredas ni otros edificios, y los galpones del este no cambian
+  Y al tocarlo aparece "Centro de Encuentro Trelew Laguna"
+  Y repetir el bake da el mismo resultado
+  Y si falta una detección, el bake se detiene con un mensaje que nombra el Centro de Encuentro
+```
+```
+Escenario 44: colores de pared, mínimos y sin efecto en otras ciudades
+  Dado los tres tintes de pared nuevos en web/src/engine/buildings.ts
+  Cuando se lee el diff del tramo 17 y se corren typecheck, tests y build de las tres ciudades
+  Entonces cambian 5 líneas de código o menos, y ningún otro archivo del motor
+  Y la persona responsable vio ese diff y lo aprobó antes del commit
+  Y los tintes nuevos cambian la pared y no el techo
+  Y los tintes que ya existían, incluidos los de techo, no cambian
+  Y el diff no nombra ninguna ciudad ni lugar, y ninguna otra ciudad usa los números nuevos
+  Y si el cambio pasa el límite, el Builder para y la persona responsable decide
+```
+```
+Escenario 45: lo estimado de los cuatro lugares se dice estimado
+  Dado los tramos 12, 16 y 17
+  Cuando se leen registry/map.json y "About"
+  Entonces dicen que alturas, formas y colores son estimados a partir de fotos y conocimiento local
+  Y que los contornos de las gradas y del Centro Astronómico salen de OpenStreetMap
+  Y que las gradas blancas con detalles rojos son conocimiento local, y el lugar de la franja roja es estimado
+  Y que el contorno del Centro de Encuentro es estimado, una versión modificada de datos de Google Open Buildings (CC BY 4.0) a través de Overture, y que su nombre es conocimiento local
+  Y "About" lo dice en inglés y en palabras simples
+  Y ningún archivo incluye las imágenes, sus rutas, enlaces a ellas ni nombres de personas
+```
+
 ### Colores de techo
 ```
 Escenario 29: tintes nuevos, mínimos y sin efecto en otras ciudades
@@ -768,9 +913,10 @@ Escenario 18: no se puede consultar el geoide
 ### Descripción y control general
 ```
 Escenario 32: capturas antes del commit
-  Dado un tramo del 2 al 10, o el 15, terminado y con los checks en verde
+  Dado un tramo del 2 al 10, o el 12, 15, 16 o 17, terminado y con los checks en verde
   Cuando se pide la aprobación
   Entonces la persona responsable recibe capturas propias de todo lo que cambió, de cerca y a media distancia, y del antes si ayuda a comparar
+  Y en los tramos 12, 16 y 17 el antes y el después van siempre, de cada edificio y desde el mismo ángulo
   Y no hay commit hasta que las aprueba
   Y las correcciones de altura, forma o color que pida se aplican y se vuelven a mostrar
   Y las capturas no se suben al repositorio
@@ -789,11 +935,25 @@ Escenario 20: no se rompe nada ni se toca el motor
   Cuando se corren typecheck, tests y build con trelew, seattle y boston
   Entonces todos pasan
   Y solo cambian archivos de cities/trelew, specs y ESTADO.md
-  Y en el tramo 6, además, web/src/engine/buildings.ts y ningún otro del motor
+  Y en los tramos 6 y 17, además, web/src/engine/buildings.ts y ningún otro del motor
   Y no hay claves, datos personales, mapas generados, imágenes de referencia ni menciones privadas
 ```
 
 Son de revisión manual los escenarios 1, 3, 12, 14, 15, 18, 32 y 35, y el parecido del 26, el 30 y el 39 con las fotos. Lo que necesita el mapa generado (2, 4, 9, 11, 21 a 26, 30, 31, 33, 34 y 36 a 38) va en tests que se saltan si no hay mapa de Trelew, como hace el motor, o en una comprobación anotada en `ESTADO.md`.
+
+Del ajuste de los tramos 12, 16 y 17: el parecido del 40, el 42 y el 43 con las imágenes, y la aprobación del diff del 44, son de revisión manual. El 40 a 43 se comprueban con el mapa generado, con la misma regla.
+
+### Notas para construir los tramos 12, 16 y 17
+- **Franja roja de las gradas:** el tinte 10 solo pinta las caras que el motor toma por techo, las que miran bastante hacia arriba (`buildings.ts`, líneas 32 y 35). Una pared, un frente de escalón o un respaldo vertical no pueden ir en rojo sin tocar el motor. Por eso la franja va en el borde superior, como una pieza angosta inclinada unos 45 grados hacia la cancha: cuenta como techo y se ve también de frente. Estilo 0 con tinte 10; el resto de la grada, estilo 0 con tinte 9. Está leído, no probado: si inclinada no se ve bien, va plana sobre el último escalón.
+- **La franja a media distancia:** tiene que ir también en el nivel `m`. Ancho de partida, 0,6 m; se ajusta sobre las capturas.
+- **Ubicar por way:** `bake/models.py` busca los edificios por nombre (`places`), y las gradas no tienen. La búsqueda por way ya existe para el salón (`sources` y `_matcher`): se amplía, sin cambiar los nueve modelos aprobados. Pide que Overture traiga ese edificio como de OpenStreetMap: se comprueba primero.
+- **Una entrada por grada** en `models.json`, con el way de la cancha a la que mira. `build()` toma una altura de suelo por modelo; así cada grada se apoya en su terreno.
+- **Materiales:** para lo blanco y plano sirve el estilo 0 con tinte 9. El estilo 8 oscurece las caras planas de arriba (`buildings.ts`, línea 70). Las franjas del techo son piezas separadas, con tintes 10 y 9.
+- **De lejos:** los niveles `m` y `l` solo llevan las piezas marcadas para eso. Tienen que conservar las franjas, la cúpula y los cilindros de color.
+- **Suelo sobre las canchas:** primero se mide. Solo si alguna queda tapada se aplica la técnica del tramo 3 en `bake/pitches.py`, sin agregarle líneas ni arcos. Si no alcanza, se para y se muestra.
+- **Recorte de OpenStreetMap:** si el que usa el mapa no trae estos ways, se para y se avisa. Cambiarlo puede mover otras partes de la ciudad.
+- **Varias detecciones, un modelo:** `build()` ya reemplaza varios bloques juntos, si están en el mismo tile de 1 km. Según las coordenadas, los cinco del Centro de Encuentro lo están.
+- **Tests del motor:** el escenario 20 admite `buildings.ts` solo en la rama del tramo 6, y el 29 busca los números 10 a 12. El tramo 17 suma su rama y los números nuevos, sin aflojar lo que ya controlan. Cada tramo suma su rama a la lista del 20.
 
 ### Notas para construir
 - **Quitar edificios:** `building.parquet` se reutiliza entre bakes. La receta guarda aparte el original de Overture y rehace el recortado desde él. Va antes de `canopy.py`, que usa los edificios como obstáculos.
@@ -867,7 +1027,12 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 
 **Ruta:** `PR`.
 
+**Tramos 12, 16 y 17:** se marca lo mismo, solo cambios visibles en la home. Ruta `PR` en los tres.
+
 **Riesgos conocidos**
+- **Centro de Encuentro:** su contorno se deduce de detecciones parciales y el cuerpo curvo se estima. La forma puede diferir en varios metros de la real.
+- **Segundo cambio en el motor:** otra línea propia en `buildings.ts`, que puede dar conflicto al traer mejoras del original. La limita el escenario 44.
+- **Estadios:** las gradas están vistas solo desde arriba. Alturas, columnas, escalones y el lugar del rojo se corrigen sobre las capturas.
 - **Motor:** es la primera vez que este fork cambia un archivo del original. Se limita a 5 líneas de `buildings.ts`, en un commit propio, para poder rehacerlo o quitarlo si hay conflicto.
 - **Formato de los tiles:** el paso propio (líneas, arcos, modelos y techos) depende de un formato interno. Un test comprueba que lo escrito se lee con el decodificador del motor.
 - **Parecido:** las formas se estiman de una o dos caras visibles en cada foto; las caras que no se ven quedan simples.
@@ -894,14 +1059,21 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 - **Seguridad:** sí: descargas externas en la receta propia, repositorio público, enlaces y licencias.
 - **UX y UI:** sí en todos los tramos, salvo el 6: los tintes nuevos no se ven hasta que un edificio los usa.
 
+**Tramos 12, 16 y 17**
+
+| Tramo | Código | Seguridad | UX | UI |
+|---|---|---|---|---|
+| 12 y 16 | sí | no: sin descargas ni fuentes nuevas; la búsqueda de claves y datos privados va en los checks | sí: ficha y "About" | sí |
+| 17 | sí | sí: toca el motor y usa datos de Google Open Buildings en un contorno nuevo | sí | sí |
+
 ## 7. Prueba en navegador
-`sí`. Capturas del mapa propio en `shots/` (no se suben). En los tramos 2 a 10 y 15 son obligatorias antes del commit (escenario 32): si no hay navegador, el tramo espera. En los demás queda anotada la revisión manual, que hace falta antes de dar la etapa por terminada.
+`sí`. Capturas del mapa propio en `shots/` (no se suben). En los tramos 2 a 10, 12 y 15 a 17 son obligatorias antes del commit (escenario 32): si no hay navegador, el tramo espera. En los demás queda anotada la revisión manual, que hace falta antes de dar la etapa por terminada.
 
 ## 8. Tramos
 
 Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `ESTADO.md` y, si cambia, esta spec.
 
-**Orden:** 1 a 9, 15 (catedral) y 10 a 14.
+**Orden:** 1 a 9, 15 (catedral), 10 y 11, ya mergeados. Después: 12, 16, 17, 13 y 14. El 18 entra cuando haya fotos de fachada y no frena a ninguno.
 
 ### Tramo 1: comparar y sumar árboles (mergeado)
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/arboles-trelew`.
@@ -1002,7 +1174,32 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - **Textos:** el registro y "About" dejan de decir que solo tienen contorno los barrios cercanos a la plaza.
 - **Capturas antes del commit** (escenario 32): la lista de barrios, el mapa con los nombres de cerca y de lejos, el panel de barrios y las etiquetas en 375, 768 y 1280 px, y de noche, antes y después.
 
-### Tramo 12: materiales de otros edificios conocidos
+### Tramo 12: estadios de Huracán y de Racing
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/estadios`.
+- **Escenarios:** 20, 32, 40, 41 y 45.
+- **Commit (7 archivos; 8 si hay que levantar una cancha):** `bake/models.py`, `bake/models.json`, `registry/map.json`, `text.more` en `city.json`, `tests/reconocible.test.ts`, esta spec y `ESTADO.md`; más `bake/pitches.py` solo si el suelo tapa alguna de las canchas.
+- **Primera línea propuesta:** `Nuevo: gradas de los estadios de Huracán y Racing`.
+- **Empieza comprobando:** que las ocho gradas están en los datos del mapa, que sobre las cuatro canchas no hay edificios y que la detección junto a Racing ya no se dibuja. Si algo no se cumple, se para y se muestra.
+- **Capturas, antes y después:** cada estadio desde arriba, a media distancia y de cerca; la otra cancha de Huracán; y cada estadio de noche.
+
+### Tramo 16: Centro Astronómico
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/centro-astronomico`, desde `main` con el 12 mergeado.
+- **Escenarios:** 20, 32, 42 y 45.
+- **Commit (7 archivos):** los mismos del 12, sin `bake/pitches.py`.
+- **Primera línea propuesta:** `Nuevo: Centro Astronómico con forma propia`.
+- **Empieza por el frente:** qué lado del contorno es y dónde entran la cúpula y el tambor. Si la cúpula de 9 m no entra, se ajusta el tamaño y se avisa en las capturas.
+- **Capturas, antes y después:** de frente, con un ángulo parecido al de la foto, desde arriba, a media distancia y de noche.
+
+### Tramo 17: Centro de Encuentro Trelew Laguna
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/centro-de-encuentro`, desde `main` con el 16 mergeado.
+- **Escenarios:** 20, 32 y 43 a 45.
+- **Commit (8 archivos):** los siete del 16 y `web/src/engine/buildings.ts`.
+- **Primera línea propuesta:** `Nuevo: Centro de Encuentro Trelew Laguna, con sus colores`.
+- **Empieza por el motor** (escenario 44): se mide el cambio y se muestra el diff. Después se arma el contorno y se comprueba que cierra. Si algo no se cumple, se para antes de modelar.
+- **Capturas, antes y después:** desde los dos ángulos de las fotos, desde arriba, a media distancia y de noche; y los tres tonos de cerca, para aprobarlos.
+
+### Tramo 18: materiales de otros edificios conocidos (antes, el 12; espera fotos)
+- **Edificios:** Shopping Portal Trelew, Museo Paleontológico Egidio Feruglio, Teatro Español y Capilla Moria.
 - **Tipo:** `Mejora`. **Rama:** `mejora/materiales-edificios`.
 - **Escenarios:** 10 a 12 y 20.
 - **Commit:** `bake.json`, tests y `ESTADO.md`.
@@ -1017,10 +1214,25 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - **Tipo:** `Contenido`. **Rama:** `contenido/descripcion-trelew`.
 - **Escenarios:** 19 y 20.
 - **Commit:** `description` en `city.json`, tests y `ESTADO.md`.
-- Empieza cuando la persona responsable está conforme con los anteriores, incluido el 15. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
+- Empieza cuando la persona responsable está conforme con los anteriores, incluidos el 15, el 16 y el 17. El 18 no lo frena. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
 
 ## 9. Preguntas abiertas
 Ninguna.
+
+**Propuestas del ajuste de los tramos 12, 16, 17 y 18, aprobado el 2026-12-27.** La persona responsable aprobó el conjunto sin responder punto por punto: valen así y se confirman en las capturas de cada tramo.
+1. **Contorno del Centro de Encuentro:** se estima con cinco detecciones de Google. El cuerpo curvo, que ninguna fuente dibuja, va a ojo entre el bloque azul y el cilindro rosa.
+2. **Grada blanca de Huracán:** mira a la cancha del estadio, no a la otra, aunque esté más cerca de esta.
+3. **La otra cancha de Huracán y las dos de los estadios:** se ven como cancha verde, sin líneas ni arcos. Sumarlos sería otro tramo.
+4. **Nombres en la ficha:** "Estadio de Huracán" y "Estadio de Racing".
+5. **Anillo bajo color crema del Centro de Encuentro:** queda fuera.
+6. **Franja roja en el borde superior de las gradas sin techo:** interpretación nuestra, posterior a la aprobación.
+
+**Decidido por la persona responsable para estos tramos (2026-12-27):**
+- **Gradas:** blancas con detalles rojos, en los dos estadios.
+- **Colores del Centro de Encuentro:** sí se suman al motor, con la regla del tramo 6: medir primero, mostrar el diff y parar si pasa de 5 líneas o de un archivo.
+- **Al noroeste de las gradas de Racing:** no hay nada construido.
+- **Al noroeste del estadio de Huracán:** hay otra cancha, que tiene que verse y no taparse.
+- **Capturas:** de cada edificio, antes y después, antes de aprobar cada commit.
 
 **Decidido por la persona responsable para el tramo 11 (2026-12-27):**
 - **Sur de la ciudad:** confirmó por conocer la ciudad que Los Olmos, San José, Los Sauces y 12 de Octubre quedan dentro de otros barrios.

@@ -1,6 +1,6 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y el del tramo 11 del 2026-12-27)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -15,18 +15,27 @@
 | 9 | Museo Municipal de Artes Visuales, Museo Regional, Dirección de Turismo y árboles de su predio | mergeado (PR #11) |
 | 15 | Catedral María Auxiliadora: va aquí, después del 9 y antes del 10 (ajuste aprobado el 2026-12-23) | mergeado (PR #12) |
 | 10 | Techos turquesas (depende del 6) | mergeado (PR #13) |
-| 11 | Barrios con nombre | en PR |
-| 12 | Materiales de otros edificios conocidos (faltan fotos de fachada) | pendiente |
+| 11 | Barrios con nombre | mergeado |
+| 12 | Estadios de Huracán y de Racing: gradas blancas con detalles rojos | en PR |
+| 16 | Centro Astronómico con forma propia: va después del 12 | pendiente |
+| 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | pendiente |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
+| 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
 
-**Siguiente paso:** tramo 12 cuando se mergee el PR del tramo 11. El 2026-12-27 la persona responsable aprobó las capturas, la lista y los contornos del tramo 11, y aceptó el contraste de las etiquetas de barrio de día como incumplimiento conocido.
+**Siguiente paso:** tramo 16 cuando se mergee el PR del tramo 12. El 2026-12-28 la persona responsable aprobó las capturas del tramo 12 (escenario 32) y el commit, sin pedir cambios.
+
+**A confirmar en las capturas del tramo 12:** el lugar de la franja roja en las gradas sin techo (interpretación nuestra), que la grada del noreste de Racing es blanca, que la grada blanca de Huracán mira a la cancha del estadio y que la otra cancha se vea verde y sin líneas.
+
+**Junto a Racing no hay nada nuevo que quitar:** por coordenadas y superficie, la detección al noroeste de sus gradas es la "cancha del sudeste" que se quitó en el tramo 2. El tramo 12 lo comprueba sobre el mapa.
+
+**Tramo 11, cerrado:** el 2026-12-27 la persona responsable aprobó las capturas, la lista y los contornos del tramo 11, y aceptó el contraste de las etiquetas de barrio de día como incumplimiento conocido.
 
 **Ramas:** el tramo 9 va en `nuevo/museos`; el código de la catedral, en `nuevo/catedral`, después del tramo 9.
 
 **Ubicaciones decididas por la persona responsable (2026-12-23):** Banco, OpenStreetMap 821951845; museos, 823661331 y 187760864; glorieta, en el centro de la plaza, con la posición calculada sobre los senderos de OpenStreetMap (way 823661326 y vecinos). El detalle está en la spec ("Ubicación de los edificios de los tramos 7 a 9").
 
-**Capturas:** los tramos 2 a 10 y el 15 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 8 están aprobadas. Las del 9 se aprobaron el 2026-12-26 (tercera tanda).
+**Capturas:** los tramos 2 a 10, 12 y 15 a 17 no se commitean hasta que la persona responsable apruebe capturas propias del resultado. No se suben al repo. Las de los tramos 2 a 8 están aprobadas. Las del 9 se aprobaron el 2026-12-26 (tercera tanda).
 
 **Tramo 2, decisiones de la persona responsable:** el 2026-12-22 no aprobó cerrarlo sin código, y se rehízo con el alcance nuevo. El 2026-12-23 aprobó las capturas y confirmó que la construcción de 40 m² en la esquina de la cancha noroeste existe: se queda. **Corregido el mismo día, con las capturas del tramo 3: no existe y se quita.**
 
@@ -36,15 +45,167 @@
 - Edificios con la mitad o más dentro del polígono: 71 en el Cementerio Municipal (78 en todos los cementerios), 15 en canchas y 48 en pistas, casi todos en el hipódromo. Muchos pueden ser reales: no se quita nada por regla automática, solo lo que confirme la persona responsable.
 - Sin revisar: 43 edificios de 1.500 m² o más que no vienen de OpenStreetMap (medidos antes de quitar los de las canchas). No se quita ninguno más en esta etapa sin confirmación.
 
-**Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración. El 15 (catedral) se hace entre el 9 y el 10: lleva ese número para no renumerar los demás.
+**Numeración:** la tabla y "Pendientes" usan la actual. En las secciones del tramo 1 de la etapa 1, el "tramo 5" (vistas, créditos y aeropuerto) es ahora el 13. Las secciones de la spec anterior tienen su propia numeración. El 15 (catedral) se hace entre el 9 y el 10: lleva ese número para no renumerar los demás. Por lo mismo, el 16 y el 17 van entre el 12 y el 13. El 12 anterior (materiales) es ahora el 18.
 
 **Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 2 (tramo 11, aprobado; la 1 volvió al Builder). El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 3 (tramo 12; la 1 y la 2 volvieron al Builder y cerró en la 3). El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 12 de la etapa 1, vuelta 3 (2026-12-27)
+Decisión: **aprobado**, sin bloqueantes. Código confirmó resuelto el de la vuelta 2 y que las 22 líneas quitadas de tests anteriores pasaron a los ayudantes comunes, sin aflojar ninguna comprobación. UI vale de la vuelta 2 y UX de la 1: después de UI solo cambiaron los tests, y los textos no cambian desde antes de UX. Bloqueantes descartados en las tres vueltas: ninguno.
+
+**Ruta:** `PR`, 8 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 12 de la etapa 1, construido"). Agregar los 8 archivos por nombre: `revisiones/` no entra. Repetir antes la búsqueda de claves, porque `ESTADO.md` cambió después de los checks.
+
+**Antes del commit** (persona responsable): aprobar las capturas de `capturas-tramo-12/`. A confirmar en ellas:
+- el lugar de la franja roja en las seis gradas sin techo (interpretación nuestra) y las cinco franjas de los dos techos;
+- que la grada del noreste de Racing es blanca y que la grada blanca de Huracán mira a la cancha del estadio;
+- que las canchas se vean bien, y la otra de Huracán, verde y sin líneas;
+- que los escalones bajo techo se ven gris azulado y casi negros desde la cancha (sombra del motor);
+- que el escalón de abajo de las gradas largas queda como un zócalo gris, más alto y desparejo, aunque la spec pide escalones iguales de punta a punta;
+- que el saliente de la grada central de Racing parece una losa suelta (sale del contorno de OpenStreetMap);
+- que de noche las gradas quedan oscuras y el rojo casi no se distingue (luz del motor);
+- que la franja roja no se ve desde atrás de la grada.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR)
+- No se abrió el navegador en la revisión. Tocar las seis gradas sin techo: nombre correcto, y que la cancha de al lado no dé el nombre de una grada. En un teléfono real, que se puedan tocar.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: sin texto cortado ni desplazamiento horizontal.
+- "About" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores.
+- Con tarjeta gráfica y en un teléfono real: sin línea clara en la cancha de Huracán y con la franja roja legible a media distancia.
+- Parecido de las ocho gradas (escenario 40).
+- Los tests que necesitan `.geo/` o el mapa generado no corren en el CI. El paso Docker del CI no se corrió en local.
+
+**A "Pendientes":** las tres sugerencias de Código y el zócalo de las gradas largas (UI).
+
+## Checks del tramo 12 de la etapa 1 (2026-12-27, rama `nuevo/estadios`)
+Resultado: **checks ok, esperando revisores** (vuelta 3 de revisión, solo Código). Sin scripts/check.sh: se corrieron los checks de CLAUDE.md, como pidió la persona responsable.
+
+Corridos y en verde: typecheck; trelew 236 pasan y 1 saltado; boston 64 pasan y 4 saltados, y seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío); build ok en las tres ciudades; Betterleaks 2.0.3 sin hallazgos en el diff; sin contraseñas escritas a mano en las líneas agregadas; sin `.env` en el diff; pasos del CI `sh -n`, `compileall` y `node --check` ok.
+
+**Avisos**
+1. `cities/trelew/tests/reconocible.test.ts` quita 22 líneas de tests que ya estaban en `main` (el bucle de `p.bars`, el recuento de `stray`/`painted`, y las listas de `specs` y de ramas). La spec no prevé quitar nada. Puede venir del ayudante de la vuelta 2: lo decide el revisor de Código.
+2. Los tests nuevos con `skipIf(!existsSync(PY))` y `describe.skipIf(!baked)` no corren en el CI, porque no hay `.geo/`. Aquí sí corrieron.
+3. Escenario 32 (capturas) es revisión manual y no cuenta como faltante.
+4. Ruta: 8 archivos, sin cambios en dependencias, env, migraciones, home ni formularios.
+5. `revisiones/` sin seguimiento, fuera del commit.
+6. El paso Docker del CI no se corrió (requiere Docker).
+
+## Correcciones del tramo 12 de la etapa 1, vuelta 3 (2026-12-27)
+Hechos los dos puntos de la revisión de la vuelta 2, solo en `cities/trelew/tests/reconocible.test.ts`. Sin bake ni capturas.
+1. Ayudantes comunes `lineVertices` (y `inBounds`) para los vértices de línea, y `expectGoalHeights` para la altura de los arcos. Los usan los tests de los tramos 3 y 12.
+2. El test del escenario 41 comprueba sobre el mapa que las siete líneas de la 261755891 están dibujadas (puntos cada metro), además de pintadas (180) y con sus dos arcos.
+
+**Fallan sin el arreglo (probado sobre una copia fuera del repo):** sin `line_p[:, 3] = ALONG` falla el escenario 31; con los tiles sin la posición a lo largo (en todas las canchas o solo en la 261755891) falla el del escenario 41; con una sola línea en la 261755891 falla también (y el 34). En los tiles el fallo se simuló cambiando la copia, sin bake.
+
+**Verificación:** typecheck ok; trelew 236 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Betterleaks sin hallazgos en los 8 archivos. La propuesta de commit no cambia (sección del tramo 12).
+
+## Revisión del tramo 12 de la etapa 1, vuelta 2 (2026-12-27)
+Decisión: **vuelve al Builder**. Un bloqueante, de Código y comprobado. Los dos de la vuelta 1 están resueltos. UI aprobó en esta vuelta y UX en la 1. Ninguno descartado.
+
+**A corregir** (todo en `cities/trelew/tests/reconocible.test.ts`)
+1. **Bloqueante** (Código). `:3530-3551`: el test nuevo de la 261755891 repite código del archivo.
+   - El recorrido de vértices de línea (`:3533-3540`) repite el de `:833-843` y el filtro de `lineAlong` (`:625`): material 33, ancho 1 y conversión a metros locales.
+   - La altura de los arcos (`:3544-3549`) repite la de `:822-829`.
+   - Dejar un ayudante común para cada cosa y usarlo en todos esos lugares.
+2. Sugerencia (Código), en el mismo arreglo. `:3541`: `lines` = 7 sale de `pitches.plan`, no del mapa, y con una sola línea pintada el test pasaría igual. Comprobar sobre el mapa que están las siete, o mirar la posición a lo largo (180) de las tres canchas en el recorrido de `:833` y reducir este test. El escenario 41 tiene que seguir comprobando que la 261755891 conserva líneas pintadas y arcos.
+
+**Cuidado:** los tests tienen que seguir fallando sin `line_p[:, 3] = ALONG`. Probarlo sobre una copia fuera del repo y decirlo en el informe.
+
+**Nada más cambia:** sin bake ni capturas, y sin tocar receta, modelos ni textos. Después, los checks de siempre.
+
+**Revisores de la vuelta 3:** solo Código. UI vale de la vuelta 2 y UX de la 1, mientras no cambie nada fuera de los tests.
+
+**Ruta:** `PR`, 8 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 12 de la etapa 1, construido"). Agregar los 8 archivos por nombre: `revisiones/` no entra.
+
+**Se suma a lo que confirma la persona responsable en las capturas** (UI), además de lo de la vuelta 1
+- De noche las gradas quedan oscuras y sin luces, y el rojo casi no se distingue. Es la luz del motor; la spec no pide el rojo de noche.
+- La franja roja mira a la cancha: desde atrás de la grada no se ve. Cumple el escenario 40.
+
+**Revisiones manuales:** siguen las de la vuelta 1 y las de la sección del tramo construido. Bloqueantes descartados: ninguno.
+
+## Correcciones del tramo 12 de la etapa 1, vuelta 2 (2026-12-27)
+Hechos los cinco puntos de la revisión de la vuelta 1. No se toca el motor.
+1. Repuesto `line_p[:, 3] = ALONG` en `bake/pitches.py`; mapa generado de nuevo. Las líneas de las tres canchas vuelven a verse blancas.
+2. Tests: la posición a lo largo (180) se comprueba sobre el tile inventado (escenario 31, sin mapa) y, en el escenario 41, un test nuevo mira que la 261755891 conserve sus 7 líneas, pintadas, y sus 2 arcos. Los dos fallaban sin el arreglo (daban 0).
+3. Capturas: sumadas la noche de cada estadio y las dos canchas junto a Victoriano Ayuso, antes y después. Rehechas todas las "después".
+4. Franja roja: 0,9 m en las seis gradas sin techo; se lee mejor. El test del escenario 40 esperaba 0,6 m escrito a mano y ahora espera 0,9: cambió el valor de diseño, no lo que comprueba. La spec dice 0,6 m "de partida, se ajusta sobre las capturas".
+5. `ring` se calcula una sola vez en `bake/models.py`.
+
+**Verificación:** typecheck ok; trelew 236 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Mismos 8 archivos. La propuesta de commit no cambia (sección del tramo 12).
+
+**Capturas, en `capturas-tramo-12/`:** 23 vistas, `-antes` y `-despues`. Nuevas: `huracan-estadio-de-noche`, `racing-estadio-de-noche` (luz a las 23:00) y `canchas-victoriano-ayuso-desde-arriba`. De noche las gradas quedan oscuras y sin luces (los bloques de antes tenían ventanas encendidas) y el rojo casi no se distingue: es la luz del motor, a confirmar.
+
+## Revisión del tramo 12 de la etapa 1, vuelta 1 (2026-12-27)
+Decisión: **vuelve al Builder**. Dos bloqueantes, los dos de Código y comprobados. UX y UI aprobaron sin bloqueantes. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (Código). `cities/trelew/bake/pitches.py:201`: después de `line_p, line_t = _drape(lines, ...)` falta `line_p[:, 3] = ALONG`, que estaba en `main`. Sin eso el motor no pinta de blanco las líneas (`web/src/engine/ground.ts:48`) y las tres canchas del tramo 3 las pierden. Se ve en `racing-estadio-desde-arriba`: blancas en `-antes`, gris oscuro en `-despues`. Reponer la línea y generar el mapa de nuevo.
+2. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:3514`: ningún test comprueba que las líneas se pinten, y por eso el punto 1 pasó en verde. `badHeights` solo mira altura y material, y el recuento de `:830` no mira la posición a lo largo. Agregar una aserción sobre ese valor (cuarta componente de `op`, 180) en los vértices de las líneas, y que el escenario 41 compruebe que la 261755891 conserva líneas y arcos. Tiene que fallar sin el arreglo del punto 1.
+3. **Falta de la spec** (la anotaron UX y UI fuera de su área). No hay capturas de noche de cada estadio, que pide el tramo 12 de la spec (escenario 32). Sumarlas, antes y después. Rehacer también las que cambian con los puntos 1 y 4, y agregar una de las dos canchas junto a Victoriano Ayuso, que usan las mismas líneas y no salen en ninguna.
+4. Sugerencia (UI). `cities/trelew/bake/models.json:221`, `:246`, `:257`, `:268`, `:279` y `:290`: con 0,6 m la franja roja casi se pierde desde arriba y a media distancia. Probar 0,9 m. Si queda peor o rompe el escenario 40, dejar 0,6 y decirlo.
+5. Sugerencia (Código). `cities/trelew/bake/models.py:1436-1437`: `shapely.segmentize(...)` se calcula dos veces. Calcular `ring` primero y usarlo en las dos líneas.
+
+**Revisores de la vuelta 2:** Código y UI (cambian la franja y las capturas, y faltaba revisar la noche). UX vale de la vuelta 1, mientras no cambien los textos.
+
+**Ruta:** `PR`, 8 archivos, sin cambios en el motor ni riesgos que la spec no marque.
+
+**Propuesta de commit:** revisada, vale como está (en la sección siguiente). Agregar los 8 archivos por nombre: `revisiones/` no entra.
+
+**Se suma a lo que confirma la persona responsable en las capturas** (UI)
+- Los escalones bajo techo se ven gris azulado y casi negros desde la cancha: es la sombra del motor.
+- El escalón de abajo de las gradas largas queda como un zócalo alto y desparejo.
+- El saliente de la grada central de Racing parece una losa suelta: sale del contorno de OpenStreetMap.
+
+**Revisiones manuales que se suman**, también para la descripción del PR (no se abrió el navegador en la revisión)
+- Tocar las seis gradas sin techo: nombre correcto, y que la cancha de al lado no dé el nombre de una grada. En un teléfono real, que se puedan tocar.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: sin texto cortado ni desplazamiento horizontal.
+- "About" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores.
+- Bloqueantes descartados: ninguno.
+
+## Tramo 12 de la etapa 1, construido (2026-12-27, rama `nuevo/estadios`)
+
+**Qué se ve:** las ocho gradas con forma propia, blancas y escalonadas, con nombre al tocarlas. La del sudoeste de Huracán y la central de Racing llevan techo a franjas rojas y blancas sobre columnas; las otras seis, una franja roja inclinada en el borde superior. Las canchas de los estadios y la vecina de Huracán se ven enteras.
+
+**Cómo:** una entrada por grada en `bake/models.json` (way de la grada y de la cancha a la que mira). Cada una se apoya en el punto más alto del suelo bajo su contorno. No se toca el motor.
+
+**Medido antes de construir**
+- El suelo base tapaba cerca de la mitad de las dos canchas de Huracán (hasta 0,57 m) y parte de la principal de Racing: se apoyan de nuevo en `bake/pitches.py`, sin líneas ni arcos. La del noroeste de Racing ya estaba bien.
+- La cancha de Huracán cruza dos tiles y en la junta se veía una línea clara en vista oblicua. Cada tile la dibuja ahora 1 m más allá de su borde.
+- La grada central de Racing tiene en OpenStreetMap un saliente hacia la cancha: se dibuja como el primer escalón, sin techo encima.
+- El nivel `m` del motor simplifica ese bloque a su rectángulo envolvente; al quitarlo no se toca ningún vecino.
+- La detección `5240c007` sigue sin dibujarse y la cancha del noroeste de Racing conserva líneas y arcos.
+
+**Archivos (8):** `bake/models.py`, `bake/models.json`, `bake/pitches.py`, `registry/map.json`, `city.json`, `tests/reconocible.test.ts` (en `cities/trelew/`), la spec (ajuste aprobado) y `ESTADO.md`.
+
+**Tests:** escenarios 40 (seis), 41 (tres) y 45 (uno). En dos tests existentes solo se amplió una lista: la rama `nuevo/estadios` en el 20 y las ocho entradas nuevas en el de valores de `models.json`.
+
+**Verificación:** typecheck ok; trelew 235 pasan y 1 saltado, seattle 54 (2 saltados) y boston 64 (4 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Betterleaks sin hallazgos (correr de nuevo en los checks). Repetir el bake da los mismos triángulos.
+
+### Capturas (escenario 32): pendientes de aprobación
+En `capturas-tramo-12/`, fuera del repo: 20 vistas, cada una `-antes` y `-despues` con el mismo encuadre (cada grada de cerca; cuatro también de frente desde la cancha; cada estadio desde arriba, a media distancia y desde el nordeste; y la ficha al tocar). Luz fijada a las 13:00, render por software, 1280 x 800.
+
+**A confirmar en ellas:** el lugar de la franja roja, que la grada del noreste de Racing es blanca, que la grada blanca de Huracán mira a la cancha del estadio, la cantidad de franjas del techo (cinco) y que las canchas se vean bien. Desde la cancha, los escalones en sombra se ven gris oscuro: es la luz del motor.
+
+### Revisiones manuales pendientes
+- Parecido de las ocho gradas (escenario 40).
+- Con tarjeta gráfica y en un teléfono real: que no se vea línea en la cancha de Huracán y que la franja roja se lea a media distancia.
+- Ficha al tocar y "About" en 375, 768 y 1280 px.
+
+### Propuesta de commit
+```
+Nuevo: gradas de los estadios de Huracán y de Racing
+
+Por qué: eran bloques grises con ventanas, y el suelo tapaba parte de las canchas. Ahora son gradas blancas con detalles rojos y las canchas se ven enteras.
+Zonas: cities/trelew/ (bake/models.py, bake/models.json, bake/pitches.py, registry/, city.json, tests/), la spec y ESTADO.md. No se toca el motor.
+Cómo se probó: typecheck, tests y build de Trelew, Boston y Seattle; bake completo; capturas de antes y después.
+```
 
 ## Revisión del tramo 11 de la etapa 1, vuelta 2 (2026-12-27)
 Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los tres de la vuelta 1 y las dos sugerencias. Seguridad, UX y UI habían aprobado en la 1 y siguen valiendo: después de sus informes, del código solo cambió `tests/reconocible.test.ts`. Bloqueantes descartados en las dos vueltas: ninguno.
@@ -2298,6 +2459,12 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/models.json:221` y las otras cinco `stripe`: el ancho dice origen `local knowledge`, pero se ajustó sobre las capturas (0,9 m); lo que se sabe es que hay rojo. Ya figura como estimado.
+- Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/models.json:209`: `stripes` (cantidad) y `stripe` (ancho) se confunden; por ejemplo, `roofStripes` y `stripeWidth`.
+- Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/pitches.py:30`: `way_outlines` repite la lectura de ways de `models.sources`. Tocarlo afecta a modelos aprobados.
+- Sin tramo asignado (UI, tramo 12), `cities/trelew/bake/models.py:1434-1439`: el escalón de abajo de las gradas largas sin techo se ve como un zócalo desparejo. Solo si la persona responsable lo pide al ver las capturas.
+- Tramo 13 (UX, tramo 12), `cities/trelew/city.json:49` y `cities/trelew/registry/map.json:115`: "as is that one of them is a grandstand" se entiende como que solo una es grada. Propuesta: "OpenStreetMap shows one of these grandstands only as a building; that it is a grandstand is local knowledge." En la ficha (`text.buildingRest`), nombrar también las gradas o no dar ejemplos.
+- Línea clara donde una superficie cruza dos tiles (tramo 12): es del dibujado del motor. Se corrigió solo en la cancha de Huracán; no se revisó si se nota en otros parques o canchas.
 - Motor, sin tocar por ahora (UI, tramo 11): contraste de las etiquetas de barrio de día, 2,8:1 a 4,1:1 (AA pide 4,5:1); una salida posible es un halo más cerrado y opaco en `.lb.hood`. Lo decide la persona responsable (revisión del tramo 11, vuelta 1).
 - Motor, sin tocar por ahora (UI, tramo 11), `web/src/style.css:22`: con el puntero encima, el botón del barrio elegido queda casi ilegible (1,5:1 a 2,0:1).
 - Motor, sin tocar por ahora (UX, tramo 11), `web/src/ui/app.ts:214-215`: el barrio elegido no lleva `aria-pressed`, así que un lector de pantalla no sabe cuál está activo (WCAG 4.1.2), y al elegirlo se pierde el foco. Con 36 barrios pesa más: conviene una spec.

@@ -620,6 +620,13 @@ type Pt = [number, number, number];
 type Sec = ReturnType<typeof decodeTile>['s'];
 type Tiles = () => Iterable<{ tile: Sec; x: number; y: number }>;
 
+// Los vértices de línea de un tile (material 33, ancho 1), en metros locales. El motor los pinta blancos solo en parte del
+// recorrido de una pista: su posición a lo largo (cuarta componente de `op`, en cuartos de metro) es la del metro 45.
+const lineVertices = ({ tile, x, y }: { tile: Sec; x: number; y: number }) => Array.from({ length: (tile.oa?.length ?? 0) / 4 }, (_, v) => v)
+  .filter((v) => tile.oa[v * 4] === 33 && tile.oa[v * 4 + 2] === 1)
+  .map((v) => ({ x: tile.op[v * 4] / 16 + x * 1000 + 500, n: -tile.op[v * 4 + 2] / 16 + y * 1000 + 500, along: tile.op[v * 4 + 3] }));
+const inBounds = ({ x, n }: { x: number; n: number }, [west, south, east, north]: number[]) => x >= west && x <= east && n >= south && n <= north;
+
 function decoded(file: string) {
   const z = gunzipSync(readFileSync(file));
   return decodeTile(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer);
@@ -652,6 +659,16 @@ function heights(points: Pt[], source: Tiles, part: 'b' | 'o' | '', keep: (mat: 
     }
   }
   return out;
+}
+
+// El travesaño de cada arco ([x, n, altura]) se dibuja a la altura del arco sobre el suelo base
+function expectGoalHeights(goals: number[][]) {
+  for (const [x, n, height] of goals) {
+    const at: Pt[] = [[x, n, 0]];
+    const rise = heights(at, () => each('b'), '', () => true)[0] - heights(at, () => each('g'), 'b', () => true)[0];
+    expect(rise).toBeGreaterThan(height - 0.1);
+    expect(rise).toBeLessThan(height + 0.3);
+  }
 }
 
 // Puntos donde la superficie de `mat` no está dibujada, queda bajo el suelo base o a más de 0,3 m de él
@@ -717,6 +734,7 @@ print(json.dumps([OUT, same]))
     try {
       expect(same).toBe(true);
       expect(JSON.parse(read(join(out, 'meta.json'))).tiles.b).toEqual([[0, 0]]);
+      expect(new Set(lineVertices({ tile: tileAt(join(out, 'g', '0_0.bin.gz')), x: 0, y: 0 }).map((v) => v.along))).toEqual(new Set([180]));
       const goals = tileAt(join(out, 'b', '0_0.bin.gz'));
       expect(goals.p.length / 4).toBeGreaterThan(0);
       expect(goals.info.length).toBe(0); // sin ficha ni nombre
@@ -813,28 +831,13 @@ print(json.dumps({'pitches': out, 'bounds': [list(s.bounds) for s in surfaces], 
     for (const p of data().pitches) {
       expect(p.names).toHaveLength(7);
       expect(p.bars).toHaveLength(2);
-      for (const [x, n, height] of p.bars) {
-        // el travesaño se dibuja a la altura del arco sobre el suelo
-        const at: Pt[] = [[x, n, 0]];
-        const base = heights(at, ground, 'b', () => true)[0];
-        const top = heights(at, () => each('b'), '', () => true)[0];
-        expect(top - base).toBeGreaterThan(height - 0.1);
-        expect(top - base).toBeLessThan(height + 0.3);
-      }
+      expectGoalHeights(p.bars);
     }
     // las líneas nuevas (material de pista, ancho 0,25 m) solo están dentro de esas tres canchas
-    let stray = 0, painted = 0;
-    for (const { tile, x, y } of each('g')) {
-      if (!tile.op) continue;
-      for (let v = 0; v < tile.oa.length / 4; v++) {
-        if (tile.oa[v * 4] !== 33 || tile.oa[v * 4 + 2] !== 1) continue;
-        const px = tile.op[v * 4] / 16 + x * 1000 + 500, pn = -tile.op[v * 4 + 2] / 16 + y * 1000 + 500;
-        painted++;
-        if (!data().bounds.some(([a, b, c, d]: number[]) => px >= a && px <= c && pn >= b && pn <= d)) stray++;
-      }
-    }
-    expect(painted).toBeGreaterThan(0);
-    expect(stray).toBe(0);
+    const painted = [...each('g')].flatMap(lineVertices);
+    const stray = painted.filter((v) => !data().bounds.some((b: number[]) => inBounds(v, b)));
+    expect(painted.length).toBeGreaterThan(0);
+    expect(stray).toEqual([]);
   });
 });
 
@@ -1434,7 +1437,8 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
 
   it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
-    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo', 'catedral']);
+    expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo', 'catedral',
+      'huracan-sudoeste', 'huracan-noroeste', 'racing-central', 'racing-noroeste', 'racing-noreste', 'racing-sudeste', 'racing-sur', 'racing-oeste']);
     expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
     type Value = { origin: string; estimated: boolean };
     // el frente de la glorieta y de los museos va fuera de "values", pero también es un valor estimado
@@ -2855,7 +2859,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
@@ -3220,5 +3224,314 @@ print(json.dumps([[p[2], p[3]] for p in fixes.dress(layers, G, [])['place']]))
       expect(names.filter((n) => others.includes(n))).toEqual([]);
       expect(names.filter((n) => n === 'Villa Italia')).toHaveLength(1);
     });
+  });
+});
+
+// Los estadios. Cada grada por su way, con el de la cancha a la que mira.
+const STANDS: [string, number, number, boolean, number][] = [
+  // nombre, way de la grada, way de su cancha, con techo, punto más alto
+  ['Estadio de Huracán', 1360447665, 1360447664, true, 7],
+  ['Estadio de Huracán', 1360447666, 1360447664, false, 3],
+  ['Estadio de Racing', 1360445974, 261755887, true, 8],
+  ['Estadio de Racing', 1360445970, 261755887, false, 3],
+  ['Estadio de Racing', 1360445971, 261755887, false, 3],
+  ['Estadio de Racing', 1360445972, 261755887, false, 3],
+  ['Estadio de Racing', 1360445973, 261755887, false, 3],
+  ['Estadio de Racing', 1360445975, 261755887, false, 3],
+];
+const standSpecs = () => Object.values(JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))) as Record<string, { name: string; kind?: string; way: number; pitchWay: number }>).filter((s) => s.kind === 'grada');
+
+// Gradas inventadas y giradas, con la cancha del lado V: a a lo largo y b hacia la cancha. La "central" tiene un saliente al frente.
+const standFixture = `${chapelFixture}
+def turned(points): return shapely.Polygon([at(a, b) for a, b in points])
+pitch = box(-30, 30, 4, 60)
+outlines = {'huracan-noroeste': box(-20, 20, -10, 0), 'huracan-sudoeste': box(-12.5, 12.5, -15, 0),
+  'racing-central': turned([(-20, -15), (20, -15), (20, 0), (5, 0), (5, 6), (-4, 6), (-4, 0), (-20, 0)])}
+def stand(key, base=0):
+    spec = specs[key]
+    plan = models.plan('grada', spec, outlines[key], pitch)
+    pieces = []
+    for verts, tris, style, tint, top, v, far in models.parts(plan, spec, base):
+        rel = verts[:, :2] - 300
+        points = np.column_stack([rel @ U, rel @ V, verts[:, 2]])
+        normals = np.cross(points[tris[:, 1]] - points[tris[:, 0]], points[tris[:, 2]] - points[tris[:, 0]])
+        length = np.maximum(np.linalg.norm(normals, axis=1), 1e-9)
+        pieces.append({'points': points.tolist(), 'tris': tris.tolist(), 'normals': (normals / length[:, None]).tolist(),
+          'style': style, 'tint': tint, 'top': top, 'v': v, 'far': far})
+    outside = max(float(shapely.distance(outlines[key], shapely.points(verts[:, :2])).max()) for verts, *_ in models.parts(plan, spec, base))
+    return {'pieces': pieces, 'outside': outside}
+`;
+type StandPiece = { points: Pt[]; tris: number[][]; normals: Pt[]; style: number; tint: number; top: number; v: number; far: boolean };
+const standParts = (key: string): { pieces: StandPiece[]; outside: number } => python(`${standFixture}
+print(json.dumps(stand('${key}')))
+`);
+const top = (pieces: StandPiece[]) => Math.max(...pieces.flatMap((p) => p.points.map((q) => q[2])));
+const extent = (p: StandPiece, k: number) => [Math.min(...p.points.map((q) => q[k])), Math.max(...p.points.map((q) => q[k]))];
+
+describe('Escenario 40: las gradas de los dos estadios', () => {
+  it('models.json tiene las ocho gradas, cada una con su way y el de la cancha de su estadio', () => {
+    expect(standSpecs().map((s) => [s.name, s.way, s.pitchWay]).sort()).toEqual(STANDS.map(([n, way, pitch]) => [n, way, pitch]).sort());
+  });
+
+  it.skipIf(!existsSync(PY))('sin techo: blanca, con escalones que suben alejándose de la cancha y una franja roja en todo el borde superior', () => {
+    const { pieces, outside } = standParts('huracan-noroeste');
+    expect(outside).toBeLessThanOrEqual(1.5);
+    expect(top(pieces)).toBeCloseTo(3, 1);
+    expect(pieces.every((p) => p.style === 0 && (p.tint === 9 || p.tint === 10) && p.far)).toBe(true);
+    // los escalones: las caras planas de arriba, más altas cuanto más lejos de la cancha (b más chico)
+    const treads = pieces.filter((p) => p.tint === 9).flatMap((p) => p.tris.map((t, i) => ({ t, n: p.normals[i], p })))
+      .filter((f) => Math.abs(f.n[2]) > 0.99).map((f) => ({ z: f.p.points[f.t[0]][2], b: f.t.reduce((s, k) => s + f.p.points[k][1] / 3, 0) }));
+    const levels = [...new Set(treads.map((t) => Math.round(t.z * 100) / 100))].sort((a, b) => a - b);
+    expect(levels.length).toBeGreaterThanOrEqual(4);
+    const middles = levels.map((z) => { const at = treads.filter((t) => Math.abs(t.z - z) < 0.006); return at.reduce((s, t) => s + t.b / at.length, 0); });
+    for (let i = 1; i < middles.length; i++) expect(middles[i]).toBeLessThan(middles[i - 1]);
+    // una sola franja: se ve desde arriba y desde la cancha (el motor la toma por techo si mira más de 0,32 hacia arriba)
+    const red = pieces.filter((p) => p.tint === 10);
+    expect(red).toHaveLength(1);
+    for (const n of red[0].normals) {
+      expect(Math.abs(n[2])).toBeGreaterThan(0.6);
+      expect(Math.abs(n[2])).toBeLessThan(0.8);
+      expect(n[1] * n[2]).toBeGreaterThan(0.4); // inclinada hacia +b, donde está la cancha
+    }
+    expect(extent(red[0], 0)[0]).toBeCloseTo(-20, 1);
+    expect(extent(red[0], 0)[1]).toBeCloseTo(20, 1);
+    expect(extent(red[0], 1)[0]).toBeCloseTo(-10, 1); // en el borde de atrás
+    expect(extent(red[0], 2)[1]).toBeCloseTo(3, 1);
+    expect(Math.hypot(extent(red[0], 1)[1] - extent(red[0], 1)[0], extent(red[0], 2)[1] - extent(red[0], 2)[0])).toBeCloseTo(0.9, 1);
+  });
+
+  it.skipIf(!existsSync(PY))('con techo: franjas rojas y blancas alternadas, sobre columnas y con aire entre la grada y el techo', () => {
+    for (const [key, back, front, seats] of [['huracan-sudoeste', 7, 6, 3], ['racing-central', 8, 7, 4]] as const) {
+      const { pieces, outside } = standParts(key);
+      expect(outside, key).toBeLessThanOrEqual(1.5);
+      expect(top(pieces), key).toBeCloseTo(back, 1);
+      // el techo: piezas que no bajan hasta la grada
+      const roof = pieces.filter((p) => extent(p, 2)[0] > seats + 1).sort((a, b) => extent(a, 0)[0] - extent(b, 0)[0]);
+      expect(roof.length, key).toBeGreaterThanOrEqual(3);
+      expect(roof.map((p) => p.tint), key).toEqual(roof.map((_, i) => (i % 2 ? 9 : 10)));
+      expect(Math.min(...roof.map((p) => extent(p, 2)[0])), key).toBeCloseTo(front - 0.2, 1);
+      // nada rojo fuera del techo, y entre la grada y el techo solo hay columnas angostas
+      expect(pieces.filter((p) => p.tint === 10 && !roof.includes(p)), key).toEqual([]);
+      const between = pieces.filter((p) => !roof.includes(p) && extent(p, 2)[1] > seats + 0.1);
+      expect(between.length, key).toBeGreaterThanOrEqual(8);
+      for (const p of between) for (const k of [0, 1]) expect(extent(p, k)[1] - extent(p, k)[0], key).toBeLessThan(0.6);
+      expect(Math.max(...pieces.filter((p) => !roof.includes(p) && !between.includes(p)).map((p) => extent(p, 2)[1])), key).toBeCloseTo(seats, 1);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('si un way falta o no coincide con un solo edificio, el bake se detiene y nombra el estadio', () => {
+    const out = python(`${chapelFixture}
+spec = specs['racing-central']
+g = box(0, 40, 0, 15)
+ways = {spec['way']: g, spec['pitchWay']: box(0, 40, 20, 80)}
+out = []
+for rows, found in (({'a': ('OpenStreetMap', g)}, ways), ({}, ways), ({'a': ('OpenStreetMap', g), 'b': ('OpenStreetMap', g)}, ways),
+                    ({'a': ('OpenStreetMap', g)}, {spec['pitchWay']: ways[spec['pitchWay']]}), ({'a': ('OpenStreetMap', g)}, {spec['way']: g})):
+    try: models.stand(spec, rows, found); out.append('ok')
+    except SystemExit as e: out.append(str(e))
+print(json.dumps(out))
+`);
+    expect(out[0]).toBe('ok');
+    for (const message of out.slice(1)) expect(message).toMatch(/Estadio de Racing/);
+  });
+
+  it.skipIf(!existsSync(PY))('sobre los tiles reemplaza a su bloque, se apoya en el terreno, responde con el nombre y repetir da lo mismo', () => {
+    const out = python(`${chapelFixture}${tileHelpers}
+import shutil
+spec = specs['racing-central']
+g = box(-20, 20, -15, 0); other = box(-20, 20, -30, -17)
+mine, neighbour = (*block(g, 8, models.byte(g))[:2], models.byte(g), 8), block(other, 6, 200)
+record = lambda g, h, name: [*[round((v - 500) * 4) for v in g.bounds], 0, h * 4, name]
+tile(OUT + '/b/0_0.bin', [mine, neighbour], 1000, ['', 'x'], [record(g, 8, 0), record(other, 6, 0)])
+tile(OUT + '/m/0_0.bin', [mine, neighbour], 1000, None, None)
+tile(OUT + '/l/0_0.bin', [mine, neighbour], 4000, None, None)
+# un suelo inclinado: la grada se asienta sobre el punto más alto bajo su contorno
+slope = lambda x: 5 + 0.02 * (x - 300)
+bp = np.column_stack([(flat[:, 0] - 500) * 16, slope(flat[:, 0]) * 16, -(flat[:, 1] - 500) * 16, np.zeros(4)]).astype('i2')
+codec.write(OUT + '/g/0_0.bin', {}, {'bp': bp, 'ba': np.zeros((4, 4), 'u1'), 'bi': np.array((0, 1, 2, 0, 2, 3), 'u2')})
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+plan = models.plan('grada', spec, g, box(-30, 30, 4, 60))
+for d in (OUT, again): models.build(d, spec, plan, [g])
+head, s = pitches.read_tile(OUT + '/b/0_0.bin')
+info = s['info'].reshape(-1, 7)
+named = [r for r in info.tolist() if head['names'][r[6]] == 'Estadio de Racing']
+result = {'old': int((s['a'][:, 1] == models.byte(g)).sum()), 'neighbour': int((s['a'][:, 1] == 200).sum()),
+  'top': float(s['p'][s['a'][:, 1] == models.STAND][:, 1].max() / 16), 'ground': float(max(slope(x) for x, _ in g.exterior.coords)),
+  'named': len(named), 'records': len(info), 'm': int((pitches.read_tile(OUT + '/m/0_0.bin')[1]['a'][:, 1] == models.STAND).sum()),
+  'same': all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bml')}
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out).toMatchObject({ old: 0, neighbour: 8, same: true });
+    expect(out.top).toBeCloseTo(out.ground + 8, 0);
+    expect(out.named).toBeGreaterThan(0);
+    expect(out.records).toBe(out.named + 1);
+    expect(out.m).toBeGreaterThan(0);
+  });
+});
+
+describe('Escenario 41: las canchas de los estadios y sus vecinas se ven enteras', () => {
+  it.skipIf(!existsSync(PY))('el paso de las canchas las apoya de nuevo sobre el suelo, sin líneas ni arcos', () => {
+    const [before, out, inside] = python(`${pitchFixture}
+${samples}
+import shutil
+before = tempfile.mkdtemp(); shutil.copytree(OUT, before, dirs_exist_ok=True)
+pitches.relay(OUT, [surface])
+print(json.dumps([before, OUT, every_metre(surface.buffer(-0.2))]))
+`);
+    try {
+      const [a, b] = [before, out].map((d) => tileAt(join(d, 'g', '0_0.bin.gz')));
+      const only = (s: Sec): Tiles => () => [{ tile: s, x: 0, y: 0 }];
+      expect(badHeights(inside, only(a), 4).length).toBeGreaterThan(0);
+      expect(badHeights(inside, only(b), 4)).toEqual([]);
+      expect([...b.oa].filter((m, i) => i % 4 === 0 && m === 33)).toEqual([]);
+      expect(triangles(b, 'o', [3, 30])).toEqual(triangles(a, 'o', [3, 30]));
+      expect(JSON.parse(read(join(out, 'meta.json'))).tiles.b).toEqual([]);
+    } finally {
+      for (const d of [before, out]) rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  // con las dos teselas tocándose justo en la junta, o solapadas pocos centímetros, se ve una línea clara en la cancha
+  it.skipIf(!existsSync(PY))('una cancha que cruza dos teselas se solapa en la junta', () => {
+    const [left, right, outside] = python(`
+import json, os, tempfile, numpy as np, shapely, codec, pitches
+OUT = tempfile.mkdtemp(); os.makedirs(OUT + '/g')
+def p16(points, ox): v = np.array(points, float); return np.column_stack([np.round((v[:, 0] - ox) * 16), np.zeros(len(v)), np.round(-(v[:, 1] - 500) * 16), np.zeros(len(v))]).astype('i2')
+for tx in (0, 1):
+    x0, x1 = tx * 1000, tx * 1000 + 1000
+    square = [(x0, 0), (x1, 0), (x1, 1000), (x0, 1000)]
+    side = lambda x: 0.4 * (x - 950)  # los costados cruzan la junta en diagonal
+    half = [(x, n + side(x)) for x, n in ((max(x0, 950), 100), (min(x1, 1050), 100), (min(x1, 1050), 160), (max(x0, 950), 160))]
+    index = np.array((0, 1, 2, 0, 2, 3), 'u2')
+    codec.write(f'{OUT}/g/{tx}_0.bin', {}, {'bp': p16(square, x0 + 500), 'ba': np.zeros((4, 4), 'u1'), 'bi': index,
+      'op': p16(half, x0 + 500), 'oa': np.tile(np.array((4, 128, 0, 7), 'u1'), (4, 1)), 'oi': index})
+surface = shapely.Polygon([(950, 100), (1050, 140), (1050, 200), (950, 160)])
+pitches.relay(OUT, [surface])
+xs, outside = [], []
+for tx in (0, 1):
+    p = pitches.read_tile(f'{OUT}/g/{tx}_0.bin')[1]['op']
+    x = p[:, 0] / 16 + tx * 1000 + 500
+    xs.append(x.tolist())
+    outside.append(float(shapely.distance(surface, shapely.points(x, -p[:, 2] / 16 + 500)).max()))
+print(json.dumps([*xs, max(outside)]))
+`);
+    expect(Math.max(...left)).toBeCloseTo(1001, 4);
+    expect(Math.min(...right)).toBeCloseTo(999, 4);
+    expect([Math.min(...left), Math.max(...right)]).toEqual([950, 1050]);
+    expect(outside).toBeLessThan(0.1); // sin muescas en el borde
+  });
+});
+
+describe('Escenario 45: lo estimado de los estadios se dice estimado', () => {
+  const texts = () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
+    return { r, about: JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ') as string };
+  };
+
+  it('registry/map.json y "About" dicen qué es estimado, qué sale de OpenStreetMap y qué es conocimiento local', () => {
+    const { r, about } = texts();
+    for (const name of ['Estadio de Huracán', 'Estadio de Racing']) expect(r.coverage).toContain(name);
+    for (const text of [r.limitations, about]) {
+      expect(text).toMatch(/grandstands[^.]*heights, shapes and colours are estimated from photos and local knowledge/);
+      expect(text).toMatch(/outlines of the grandstands[^.]*OpenStreetMap/);
+      expect(text).toMatch(/white with red details[^.]*local knowledge/);
+      expect(text).toMatch(/where the red stripe goes[^.]*estimated/);
+    }
+  });
+});
+
+describe.skipIf(!baked)('Tramo 12 en el mapa generado', () => {
+  const G = join(ROOT, '.geo', 'trelew');
+  const facts = () => python(`
+import json, math, numpy as np, shapely, models, pitches
+${samples}
+specs = [s for s in models.load().values() if s.get('kind') == 'grada']
+rows, ways = models.sources(${JSON.stringify(G)})
+out = ${JSON.stringify(tiles)}
+def tile_of(g): c = g.centroid; return math.floor(c.x / 1000), math.floor(c.y / 1000)
+stands = []
+for s in specs:
+    g, pitch = ways[s['way']], ways[s['pitchWay']]
+    tx, ty = tile_of(g)
+    head, secs = pitches.read_tile(f'{out}/b/{tx}_{ty}.bin')
+    p, a = secs['p'], secs['a']
+    xy = np.column_stack([p[:, 0] / 16 + tx * 1000 + 500, -p[:, 2] / 16 + ty * 1000 + 500])
+    on = shapely.contains_xy(g.buffer(0.3), xy[:, 0], xy[:, 1])
+    mine = on & (a[:, 1] == models.STAND)
+    block = models._matcher(s, rows)(g, 'its outline')
+    old = on & (a[:, 1] == models.byte(block))
+    gh, gs = pitches.read_tile(f'{out}/g/{tx}_{ty}.bin')
+    base = pitches._triangles(gs, tx * 1000 + 500, ty * 1000 + 500)
+    tree = shapely.STRtree(shapely.polygons(base[:, :, :2]))
+    ring = np.asarray(shapely.segmentize(block.exterior, 1.0).coords)
+    ground = max(float(pitches._plane(base[tree.query(shapely.Point(q), predicate='intersects')[0]], *q)) for q in ring)
+    # ningún vértice del color de las gradas queda cerca de esta pero fuera de ella
+    near = (a[:, 1] == models.STAND) & shapely.contains_xy(g.buffer(2.5), xy[:, 0], xy[:, 1])
+    info = secs['info'].reshape(-1, 7)
+    box = [round(v) for v in ((np.array(block.bounds) - [tx * 1000 + 500, ty * 1000 + 500] * 2) * 4)]
+    # al tocar: cada punto de adentro cae en una ficha con el nombre; las cajas sin nombre son de vecinos
+    boxes = [(head['names'][r[6]], shapely.box(*(r[:4] / 4 + [tx * 1000 + 500, ty * 1000 + 500] * 2))) for r in info]
+    inside = shapely.points([q[:2] for q in every_metre(g.buffer(-1))])
+    covered = np.any([shapely.intersects(b, inside) for n, b in boxes if n == s['name']], axis=0)
+    names = {n for n, b in boxes if n and shapely.intersects(b, inside).any()}
+    stands.append({'way': s['way'], 'old': int(old.sum()), 'top': float(p[mine][:, 1].max() / 16 - ground), 'red': int((mine & (a[:, 3] == 10)).sum()),
+      'styles': sorted({int(v) for v in a[mine][:, 0]}), 'tints': sorted({int(v) for v in a[mine][:, 3]}),
+      'outside': float(shapely.distance(g, shapely.points(xy[near])).max()), 'names': sorted(names), 'untouchable': int((~covered).sum()),
+      'onPitch': int(shapely.contains_xy(shapely.union_all([ways[x['pitchWay']] for x in specs]).buffer(-0.3), xy[mine][:, 0], xy[mine][:, 1]).sum())})
+surfaces = pitches.stadium_surfaces(${JSON.stringify(G)})
+fourth = max((a[0] for a in pitches.layers(${JSON.stringify(G)})['area'] if a[1] == 'pitch'), key=lambda g: g.intersection(pitches.way_outlines(${JSON.stringify(G)}, [261755891])[261755891]).area)
+every = [*surfaces, fourth]
+import duckdb, fixes
+shapes = fixes._shapes([r[0] for r in duckdb.connect().execute("select wkb from '${G}/overture/building.parquet'").fetchall()])
+built = shapely.union_all(shapes[shapely.intersects(shapes, shapely.union_all(every))])
+crowns = 0
+for g in every:
+    for tx, ty in {(math.floor(x / 1000), math.floor(n / 1000)) for x, n in g.buffer(8).exterior.coords}:
+        try: t = pitches.read_tile(f'{out}/t/{tx}_{ty}.bin')[1].get('t')
+        except FileNotFoundError: continue
+        if t is None: continue
+        at = shapely.points(np.column_stack([t[:, 0] / 16 + tx * 1000 + 500, -t[:, 2] / 16 + ty * 1000 + 500]))
+        crowns += int((shapely.distance(g, at) < models.crown(t[:, 3] / 10)).sum())
+# la del noroeste de Racing tiene líneas y arcos desde el tramo 3
+streets = pitches.sources(${JSON.stringify(G)}, out)[1]
+marks, goals = pitches.plan(fourth, streets)
+print(json.dumps({'stands': stands, 'pitches': [every_metre(g.buffer(-0.2)) for g in every], 'built': float(built.intersection(shapely.union_all(every).buffer(-1)).area), 'crowns': crowns,
+  'fourth': {'bounds': list(fourth.bounds), 'lines': len(marks), 'onLines': along(marks, shapely.union_all(streets).buffer(0.3)), 'goals': [[float(v) for v in g['at']] + [g['height']] for g in goals]}}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+
+  it('Escenario 40: cada grada reemplaza a su bloque, dentro de su contorno, con su altura, sus colores y su nombre', () => {
+    expect(data().stands).toHaveLength(8);
+    for (const [name, way, , roofed, height] of STANDS) {
+      const s = data().stands.find((x: { way: number }) => x.way === way);
+      const what = `${name} ${way}`;
+      expect(s.old, what).toBe(0);
+      expect(Math.abs(s.top - height), what).toBeLessThanOrEqual(0.5);
+      expect(s.outside, what).toBeLessThanOrEqual(1.5);
+      expect(s.onPitch, what).toBe(0);
+      expect([s.styles, s.tints], what).toEqual([[0], [9, 10]]);
+      expect(s.names, what).toEqual([name]);
+      expect(s.untouchable, what).toBe(0);
+      if (!roofed) expect(s.red, what).toBeGreaterThan(0);
+    }
+  });
+
+  it('Escenario 41: las cuatro canchas quedan sobre el suelo base, sin edificios ni copas encima', () => {
+    expect(data().pitches).toHaveLength(4);
+    for (const points of data().pitches) expect(badHeights(points, () => each('g'), 4)).toEqual([]);
+    expect(data().built).toBe(0);
+    expect(data().crowns).toBe(0);
+  });
+
+  it('Escenario 41: la cancha del noroeste de Racing conserva sus líneas, pintadas, y sus arcos', () => {
+    const { bounds, lines, onLines, goals } = data().fourth;
+    expect(lines).toBe(7);
+    expect(badHeights(onLines, () => each('g'), 33)).toEqual([]); // las siete están dibujadas en el mapa
+    const painted = [...each('g')].flatMap(lineVertices).filter((v) => inBounds(v, bounds));
+    expect(new Set(painted.map((v) => v.along))).toEqual(new Set([180]));
+    expect(goals).toHaveLength(2);
+    expectGoalHeights(goals);
   });
 });

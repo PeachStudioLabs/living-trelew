@@ -1,14 +1,16 @@
-"""Draw the lines and goals of three football pitches, and keep the ground from covering them.
+"""Draw the lines and goals of three football pitches, and keep the ground from covering them and the stadium ones.
 
 Run by cities/trelew/bake.sh after world.sh: rewrites the ground (g) and building (b) tiles of those pitches, in the
 engine's own tile format. Markings and goals are estimated from the proportions of a regulation pitch."""
 import gzip, json, math, os, pickle, struct, sys
-import duckdb, mapbox_earcut as earcut, numpy as np, shapely
+import duckdb, mapbox_earcut as earcut, numpy as np, osmium, shapely
 import codec, fixes
-from geo import TILE
+from geo import TILE, fwd
 
 # la detección de Overture que había sobre cada una (exceptions.json): así se sabe cuáles son
 PITCHES = ('722b0ac2-bf17-4ff7-b2e5-dd013731f043', '6b9e37ec-81b1-4543-a028-a88dc5998dc9', '5240c007-6cbe-4919-bc4b-7ee63415d05c')
+# las canchas de los estadios de Huracán (la suya y la de al lado) y de Racing, por su way: sin líneas ni arcos
+STADIUMS = (1360447664, 261740900, 261755887)
 # materiales de tools/bake/bake.py y estilo de edificio "structure" con su tinte blanco
 PITCH, RUNWAY = 4, 33
 PAVED = (27, 29, 30, 31, 32)  # vereda y calles: se dibujan después de las canchas y las tapan
@@ -16,16 +18,43 @@ STRUCTURE, WHITE = 8, 9
 LINE = 0.3  # metros de ancho: más que las reales, para que se vean desde el aire
 MARGIN, CLEAR = 1.0, 0.5  # a las líneas, desde el borde de la superficie y desde una calle
 LIFT = 0.1  # metros sobre el suelo base; los tiles guardan alturas cada 6 cm
+LAP = 1  # metros que una cancha de estadio pasa del borde de su tile
 POST = 0.125  # medio ancho de postes y travesaño
 # El motor pinta blanca la pista cerca de su eje y en parte de su recorrido: centrada (128), angosta (1 = 25 cm)
 # y en el metro 45 de cada 60, donde además no enciende sus luces de noche. La posición se guarda en cuartos de metro.
 PAINT, ALONG = (RUNWAY, 128, 1, 0), 45 * 4
 
+def layers(geo_dir):
+    with open(os.path.join(geo_dir, 'osm', 'layers.pkl'), 'rb') as f: return pickle.load(f)
+
+def way_outlines(geo_dir, ids):
+    """The outlines of some OpenStreetMap ways of the extract, as {id: polygon}, in local metres."""
+    found = {}
+
+    class Ways(osmium.SimpleHandler):
+        def way(self, w):
+            if w.id in ids:
+                x, n = fwd([p.location.lon for p in w.nodes], [p.location.lat for p in w.nodes])
+                found[w.id] = shapely.Polygon(np.column_stack([x, n]))
+    Ways().apply_file(os.path.join(geo_dir, 'osm', 'region.osm.pbf'), locations=True)
+    return found
+
+def stadium_surfaces(geo_dir):
+    """The surfaces of the stadium pitches, as the map draws them."""
+    areas = [a[0] for a in layers(geo_dir)['area'] if a[1] == 'pitch']
+    ways = way_outlines(geo_dir, STADIUMS)
+    surfaces = []
+    for i in STADIUMS:
+        if i not in ways: raise SystemExit(f'pitches.py: the pitch {i} of a stadium is not in the OpenStreetMap extract')
+        surface = max(areas, key=lambda g: g.intersection(ways[i]).area)
+        if surface.intersection(ways[i]).area < 0.9 * ways[i].area: raise SystemExit(f'pitches.py: the map has no pitch for the way {i}')
+        surfaces.append(surface)
+    return surfaces
+
 def sources(geo_dir, out):
     """The three pitch surfaces, as the map draws them, and the parts of the streets and sidewalks of the baked tiles
     in out that cover them. In local metres."""
-    with open(os.path.join(geo_dir, 'osm', 'layers.pkl'), 'rb') as f: layers = pickle.load(f)
-    areas = [a[0] for a in layers['area'] if a[1] == 'pitch']
+    areas = [a[0] for a in layers(geo_dir)['area'] if a[1] == 'pitch']
     con = duckdb.connect()
     detected = dict(con.execute(f"select id, wkb from '{fixes._original(geo_dir)}'").fetchall())
     surfaces = []
@@ -152,12 +181,14 @@ def _drape(geom, base, shapes, ox, on):
     if not verts: return np.zeros((0, 4), 'i2'), np.zeros((0, 3), 'i8')
     return np.concatenate(verts), np.concatenate(idx)
 
-def ground_tile(path, tx, ty, surface, lines):
+def ground_tile(path, tx, ty, surface, lines, around=()):
     """Lay the pitches of one ground tile on the base ground again, in their place in the draw order, and add the lines
-    on top. Returns the height of the ground at a point."""
+    on top. around are the neighbour tiles, as (path, tx, ty): their ground carries what surface has past the edges of
+    this one. Returns the height of the ground at a point."""
     head, secs = read_tile(path)
     ox, on = tx * TILE + TILE / 2, ty * TILE + TILE / 2
-    base = _triangles(secs, ox, on)
+    base = np.concatenate([_triangles(secs, ox, on),
+                           *(_triangles(read_tile(f)[1], x * TILE + TILE / 2, y * TILE + TILE / 2) for f, x, y in around)])
     shapes = shapely.polygons(base[:, :, :2])
     p, a, tris = secs['op'], secs['oa'], secs['oi'].reshape(-1, 3).astype('i8')
     centres = p[tris].astype('f8').mean(axis=1)
@@ -255,5 +286,19 @@ def draw(out, surfaces, streets):
     for (tx, ty), built in meshes.items(): building_tile(out, tx, ty, built)
     return len(goals)
 
+def relay(out, surfaces):
+    """Lay pitches on the base ground again, without lines: in places it rose above them. Each tile draws them LAP metres
+    past its edges: without that overlap a light line shows across a pitch where two tiles meet."""
+    surface = shapely.union_all(surfaces)
+    x0, n0, x1, n1 = (math.floor(v / TILE) for v in surface.bounds)
+    for tx in range(x0, x1 + 1):
+        for ty in range(n0, n1 + 1):
+            box = lambda m: shapely.box(tx * TILE - m, ty * TILE - m, (tx + 1) * TILE + m, (ty + 1) * TILE + m)
+            if surface.intersection(box(0)).area <= 1: continue
+            around = [(f'{out}/g/{x}_{y}.bin', x, y) for x in (tx - 1, tx, tx + 1) for y in (ty - 1, ty, ty + 1) if (x, y) != (tx, ty)]
+            ground_tile(f'{out}/g/{tx}_{ty}.bin', tx, ty, surface.intersection(box(LAP)), shapely.Polygon(),
+                        [n for n in around if os.path.exists(n[0] + '.gz')])
+
 if __name__ == '__main__':
     print('lines and %d goals drawn on the football pitches' % draw(sys.argv[2], *sources(*sys.argv[1:3])), flush=True)
+    relay(sys.argv[2], stadium_surfaces(sys.argv[1]))
