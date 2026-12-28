@@ -1,6 +1,6 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18; y los tres del tramo 17 del 2026-12-28)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18; y los tres del tramo 17 del 2026-12-28). Ajuste del tramo 19, aprobado el 2026-12-28
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -18,12 +18,15 @@
 | 11 | Barrios con nombre | mergeado |
 | 12 | Estadios de Huracán y de Racing: gradas blancas con detalles rojos | mergeado (PR #15) |
 | 16 | Centro Astronómico con forma propia: va después del 12 | mergeado (PR #16) |
-| 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | en PR |
+| 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | mergeado (PR #17) |
+| 19 | Escultura de dinosaurio junto a la laguna Chiquichano y un color óxido en el motor: va antes del 13 | en PR |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 | 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
 
-**Siguiente paso:** tramo 13 cuando se mergee el PR del tramo 17. El 2026-12-28 la persona responsable aprobó las capturas del tramo 17 (escenario 32), el diff del motor (escenario 44, 2 líneas) y el commit, sin pedir más cambios.
+**Siguiente paso:** tramo 13 cuando se mergee el PR del tramo 19. El 2026-12-28 la persona responsable aprobó todas las capturas del tramo 19 (escenario 32), la línea del motor (escenario 49) y el commit, sin pedir cambios.
+
+**Tramo 17, cerrado y mergeado (PR #17):** el 2026-12-28 la persona responsable aprobó las capturas del tramo 17 (escenario 32), el diff del motor (escenario 44, 2 líneas) y el commit, sin pedir más cambios.
 
 **Tercer ajuste del tramo 17, aprobado el 2026-12-28:** la persona responsable vio las primeras capturas. No es una vuelta de revisión: los revisores todavía no corrieron. Los cambios del tramo siguen en la rama, sin commit. El detalle está en la spec.
 - Techo casi negro en el cuerpo curvo y en el disco del cilindro rosa. Se mide primero: 5 líneas en total en `buildings.ts` (hoy 1) y ningún otro archivo del motor. Si no entra, se para y se avisa.
@@ -70,6 +73,127 @@
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 19 de la etapa 1, vuelta 2 (2026-12-28)
+Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los dos de la vuelta 1 y las sugerencias. Seguridad, UX y UI valen de la vuelta 1: el Builder informa los mismos triángulos y árboles, y no cambiaron el motor, los textos ni `models.json`. Bloqueantes descartados en las dos vueltas: ninguno.
+
+**Ruta:** `PR`, 8 archivos. Toca el motor (1 línea, tope de 5), como marca la spec.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 19 de la etapa 1"). Agregar los 8 archivos por nombre: `revisiones/` no entra. Repetir antes la búsqueda de claves, porque `ESTADO.md` cambió después de los checks.
+
+**Antes del commit** (persona responsable)
+- Ya aprobado: la primera ronda de capturas (perfiles, de frente, tres cuartos y media distancia) y la línea del motor (escenario 49). La spec ya dice que la cara de arriba de la base es gris.
+- **Falta su respuesta** sobre las capturas que ya recibió (escenario 32): desde arriba, ficha abierta, de noche y 375 px. A confirmar en ellas:
+  - de noche la figura casi no se distingue del fondo (1,2:1), porque la spec pide que no tenga luz propia;
+  - desde arriba se lee como una línea fina;
+  - la ficha dice "Height 4 m", que suma base y figura;
+  - en 375 px, "Reconnecting…" y "City activity" pisan el texto de la ficha: es del motor, no del tramo.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR; no se abrió el navegador en la revisión)
+- Tocar la figura (cabeza, cola) y la base: siempre el mismo nombre. Tocar el agua y el sendero cercanos: no aparece la ficha. En un teléfono real, también a media distancia.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: sin cortes ni desplazamiento horizontal, y ficha que se pueda cerrar.
+- "About" y "Data sources" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores al acercarse.
+- De frente, la base muestra una muesca curva que puede leerse como un hueco.
+- Los tests que necesitan `.geo/` o el mapa generado no corren en el CI. No se corrieron los pasos de Docker en local.
+
+**A "Pendientes":** nada nuevo. Las sugerencias de UX y lo del motor ya estaban anotados.
+
+## Correcciones del tramo 19 de la etapa 1, vuelta 2 (2026-12-28)
+Hechos los cuatro puntos de la revisión de la vuelta 1. No se tocan la figura, la base, el color, el motor, los textos ni `models.json`.
+1. `_prism` sin `hubs` usa `_loft([back, front])`, y `_loft` pasa los vértices a coma flotante. Comparado con el `_prism` anterior sobre prismas al azar: mismos vértices y triángulos, en el mismo orden.
+2. El escenario 48 mide la distancia del medio de la figura al punto en los dos ejes. Probado en una copia fuera del repo: con la figura corrida 0,8 m de costado, falla.
+3. La comprobación de `draw()` es ahora `ground_blockers`, y un test la prueba con capas inventadas: agua, un sendero y ambos lejos.
+4. La etiqueta es "ground the map already uses".
+
+**Verificación:** typecheck ok; trelew 297 pasan y 2 saltados (un test se partió en dos), boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres; `sh -n` y `py_compile` ok; Betterleaks sin hallazgos. No hay linter. Sin `scripts/check.sh` (autorizado). Mapa generado de nuevo: los mismos triángulos y árboles, también en los modelos anteriores. Cambia el orden en que quedan guardados cinco tiles lejanos (`l`) y la versión en `meta.json`; `shore.bin.gz` difiere solo en la cabecera de gzip, con el mismo contenido. Las capturas aprobadas valen. Mismos 8 archivos; la propuesta de commit no cambia.
+
+## Revisión del tramo 19 de la etapa 1, vuelta 1 (2026-12-28)
+Decisión: **vuelve al Builder**. Dos bloqueantes de Código, los dos comprobados. Seguridad, UX y UI aprobaron. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (Código). `cities/trelew/bake/models.py:322-333` (`_loft`) repite las caras laterales y las tapas que `_prism` (`:302-313`) arma sin `hubs`. Que `_prism` use `_loft([back, front])` en ese caso. `_prism` lo usan modelos aprobados: mantener el mismo orden de vértices y triángulos, y los números en coma flotante.
+2. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:4370-4377` (y `:4381`): `off` mide el centro solo sobre el eje de la cabeza, y una figura corrida de costado pasa igual. El escenario 48 pide el centro a menos de 0,5 m del punto: medir también el eje lateral.
+3. Sugerencia (Código). `cities/trelew/tests/reconocible.test.ts:4373`: el bloqueador está inventado en el test, así que no prueba que el agua o un sendero detengan el bake. Usar la misma comprobación que `draw()` (`models.py:1939-1940`), con capas inventadas: un caso con agua y otro con un sendero.
+4. Sugerencia (Código). `cities/trelew/bake/models.py:1940`: la etiqueta "water, a street or a path" no nombra todo lo que mira `green.blockers` (también césped, juegos, estacionamientos, canchas y vías). Una más general, con el test de `:4386` al día.
+
+**Después:** generar el mapa de nuevo y comprobar que no cambia ningún triángulo ni ningún árbol, tampoco en los modelos anteriores. Si es igual, las capturas aprobadas valen. Sin tocar la figura, la base, el color, el motor, los textos (`city.json`, `registry/map.json`) ni `models.json`.
+
+**Revisores de la vuelta 2:** Código. Seguridad, UX y UI valen de la vuelta 1, mientras no cambien el mapa, los textos ni el motor.
+
+**Ruta:** `PR`, 8 archivos. Toca el motor (1 línea), como marca la spec.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 19 de la etapa 1"). Agregar los 8 archivos por nombre: `revisiones/` no entra.
+
+**Para la spec, antes del commit** (Código; no es del Builder): la tabla del tramo 19 dice base "marrón y liso" y se aprobó con la cara de arriba gris. Falta una línea que lo diga.
+
+**Revisiones manuales pendientes**, también para la descripción del PR (no se abrió el navegador en la revisión)
+- Ver las capturas nuevas (escenario 32), con lo anotado en la sección "Tramo 19 de la etapa 1". De noche la figura casi no se distingue del fondo; de frente, la base muestra una muesca curva que puede leerse como un hueco.
+- Tocar la figura (cabeza, cola) y la base: siempre el mismo nombre. Tocar el agua y el sendero cercanos: no aparece la ficha. En un teléfono real, también a media distancia.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: sin cortes ni desplazamiento horizontal, y ficha que se pueda cerrar.
+- "About" y "Data sources" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores al acercarse.
+- Los tests que necesitan `.geo/` o el mapa generado no corren en el CI. No se corrieron los pasos de Docker en local.
+- Bloqueantes descartados: ninguno.
+
+## Tramo 19 de la etapa 1: escultura de dinosaurio (2026-12-28, rama `nuevo/escultura-dinosaurio`)
+**Estado:** aprobado, esperando a la persona responsable. **Vuelta de revisión:** 2. Sin commit. Lo corregido está en "Correcciones del tramo 19 de la etapa 1, vuelta 2".
+
+**Aprobado por la persona responsable el 2026-12-28, sobre la primera ronda de capturas y el diff del motor (1 línea):** está perfecto así. Forma, pose, tono óxido, orientación al sur y la cara superior gris de la base quedan como están. La spec decía base marrón: la cara de arriba gris (el color de techo que el motor da a esa piedra) fue aceptada. No se cambia el modelo, la base, el color ni el motor.
+
+**Escenarios:** 20 y 46 a 50. El 32 (capturas finales) y la parte visual del 46 son de revisión manual.
+
+**Hecho**
+- Figura y base en `bake/models.py`, con sus proporciones en `bake/models.json` (origen `anatomy`). 464 triángulos de cerca y 380 a media distancia; de lejos no se dibuja. No quita ningún árbol.
+- Motor: 1 línea en `web/src/engine/buildings.ts` (tinte 17, óxido), tope de 5.
+- `registry/map.json`: registro propio `dinosaur-sculpture`, de clase `simulated`.
+- `city.json`: un párrafo en `text.more` y, en `text.buildingRest`, "estimated for some landmarks" junto a la fuente de los contornos.
+- Sin cambio de comportamiento: el bake lee las capas de calles y agua con el ayudante que ya había en `pitches.py`.
+
+**Archivos (8):** `bake/models.py`, `bake/models.json`, `city.json`, `registry/map.json`, `tests/reconocible.test.ts` (en `cities/trelew/`), `web/src/engine/buildings.ts`, la spec y `ESTADO.md`. `revisiones/` no entra.
+
+**Tests agregados:** escenarios 46 a 50. El 48 suma un bake sobre tiles inventados (no quita nada, no va en el nivel lejano y repetir da lo mismo) y la medida exacta de la base; el 49 exige el tono aprobado; el 50, el texto de la ficha, del registro y de "About", y al tocar, con cajas de 1 m. En los que ya había: la rama nueva en el 20, y `dinosaurio` con el origen `anatomy` (solo ahí) en la lista de valores de los modelos.
+
+**Comprobado:** typecheck ok; trelew 296 pasan y 2 saltados, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres, con "Living Trelew" y sin `%CITY_`; `sh -n` y `py_compile` ok; Betterleaks sin hallazgos. No hay linter. Sin `scripts/check.sh` (autorizado). Mapa generado de nuevo: los mismos triángulos; solo cambian el orden de seis tiles lejanos y la versión en `meta.json`. Las capturas aprobadas valen.
+
+### Checks del tramo 19, vuelta 1 (2026-12-28)
+Resultado: **checks ok, esperando revisores**. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (el fork no lo tiene; autorizado por la persona responsable). `npm run typecheck` ok. `CITY=trelew npm test`: 296 pasan y 2 saltados. `CITY=boston npm test` (64 pasan, 4 saltados) y `CITY=seattle npm test` (54 pasan, 2 saltados), con `TILES_DIR` apuntando a una carpeta vacía fuera del repo. `npm run build` ok con `CITY=trelew`, `boston` y `seattle`; en cada `dist/index.html` el `<title>` es el de la ciudad y no queda `%CITY_`. Sintaxis del bake: `models.py` compila. Betterleaks 2.0.3 sobre el diff contra `main` y `revisiones/`: sin hallazgos. Ningún `.env` en el diff. Búsqueda de contraseñas, `token`, `secret` y similares escritos a mano en las líneas agregadas: sin hallazgos.
+
+Cobertura: los escenarios 20 y 46 a 50 tienen tests dentro de bloques cuyo título lleva su nombre; el 32 es revisión manual. Los tests de bake corrieron con el Python del `.geo/venv-world` y el mapa generado, no se saltaron.
+
+**Avisos:**
+- `cities/trelew/tests/reconocible.test.ts`: 7 líneas quitadas (lista de ramas, `ENGINE_BRANCHES`, la comprobación de origen de los valores y el título del escenario 20). La spec prevé estos cambios; lo decide el revisor de Código.
+- `revisiones/` (revisiones de los tramos 12, 16 y 17) está sin seguimiento en el árbol: no entra en el commit.
+- Ruta: 8 archivos, `PR`. Toca `web/src/engine/buildings.ts`, como la spec prevé.
+- No se corrieron los pasos de Docker del CI (`docker build`, `docker compose config`): el diff no toca archivos de Docker.
+
+**Revisión manual pendiente** (capturas fuera del repo, antes y después con el mismo encuadre)
+- Las aprobadas: perfil por ambos lados, de frente, tres cuartos y media distancia.
+- Las nuevas: desde arriba, ficha abierta, de noche y 375 px de ancho (con y sin ficha). La ficha se tomó con la luz de la hora real y las demás con la luz fijada.
+- De noche la figura casi no se ve: queda oscura, sin luz propia, como pide el escenario 49.
+- Desde arriba la figura se lee como una línea fina.
+- En la ficha, la frase general dice que la altura no registrada se estima "from the kind of building": en la escultura sale de la anatomía. "About" lo explica. Cambiarlo afecta el texto de todos los edificios.
+- No se probaron "About" en el navegador, 768 px, texto al 200 % ni teclado.
+
+**Propuesta de commit**
+```
+Nuevo: escultura de dinosaurio junto a la laguna
+
+Por qué: es uno de los lugares que se reconocen junto a la laguna Chiquichano.
+Zonas: modelo propio en cities/trelew/bake, registro de fuentes, ficha y "About", tests y una línea en web/src/engine/buildings.ts (color óxido).
+Cómo se probó: typecheck, tests y build de las tres ciudades; mapa regenerado y capturas antes y después.
+```
+
+### Checks del tramo 19, vuelta 2 (2026-12-28)
+Resultado: **checks ok, esperando revisores**. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (autorizado por la persona responsable). Sin cambios en `package.json`, lock ni `.npmrc`: no hizo falta `npm ci`. Node 22.24.0 en la sesión.
+
+Comprobado: `npm run typecheck` ok. `CITY=trelew npm test`: 297 pasan y 2 saltados. `CITY=boston npm test`: 64 pasan y 4 saltados; `CITY=seattle npm test`: 54 pasan y 2 saltados; los dos últimos con `TILES_DIR` apuntando a una carpeta vacía fuera del repo. Los conteos son los mismos de la vuelta 1. `npm run build` ok con `CITY=trelew`, `boston` y `seattle`: en cada `dist/index.html` el `<title>` es el de la ciudad y no queda `%CITY_`. Betterleaks 2.0.3 (modo `fs`) sobre el diff contra `main` y sobre `revisiones/`: sin hallazgos. Ningún `.env` en el diff. Búsqueda de `password`, `pass`, `secret` o `token` escritos a mano en las líneas agregadas de `cities/` y `web/`: sin hallazgos.
+
+Cobertura: los escenarios 20 y 46 a 50 tienen tests con su nombre en el título; el 32 es revisión manual. No hay tests nuevos con `.skip`, `.only`, `.todo`, `xit` ni `xdescribe`; los `skipIf` nuevos dependen de `.geo/` o del mapa generado (ya anotado en la revisión manual).
+
+**Avisos:**
+- `cities/trelew/tests/reconocible.test.ts`: 370 líneas agregadas y 7 quitadas (lista de ramas, `ENGINE_BRANCHES`, la comprobación de origen de los valores y el título del escenario 20). La spec prevé estos cambios (una rama más por tramo, el origen `anatomy` y el tramo 19 en la lista de `buildings.ts`); lo decide el revisor de Código.
+- `revisiones/` (revisiones de los tramos 12, 16 y 17) está sin seguimiento en el árbol: no entra en el commit.
+- Ruta: 8 archivos, `PR`. Toca `web/src/engine/buildings.ts` (1 línea), como la spec prevé.
+- Las revisiones manuales de la sección anterior siguen pendientes.
 
 ## Revisión del tramo 17 de la etapa 1, vuelta 3 (2026-12-28)
 Decisión: **aprobado**, sin bloqueantes. Código confirmó resuelto el de la vuelta 2 (el rosa exacto en el test del escenario 44). Seguridad, UX y UI valen de la vuelta 1, que ya incluía el tercer ajuste: después cambiaron `models.py`, los tests y `ESTADO.md`, y el Builder informa los mismos triángulos y árboles. Bloqueantes descartados en las tres vueltas: ninguno.
@@ -2796,7 +2920,9 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 ## Pendientes
 - Sin tramo asignado (Código, tramo 17), `cities/trelew/tests/reconocible.test.ts:2935` y `:2937-2939`: las comparaciones entre componentes del rosa, el azul y el verde sobran, porque la línea 2936 ya exige el valor exacto. Se pueden quitar.
 - Sin tramo asignado (Código, tramo 17), `cities/trelew/bake/models.py`: `faces(width)` de la torre del banco puede usar `_faces(square(width))`. Toca un modelo aprobado: solo con bake y comparación de tiles.
-- Tramo 13 (UX y UI, tramo 17), `cities/trelew/city.json:42` (`text.buildingRest`): la ficha dice "Footprint: OpenStreetMap and Overture" también en el Centro de Encuentro, de contorno estimado. Propuesta: "Footprint: OpenStreetMap and Overture, estimated for some landmarks."
+- Tramo 13 (UX y UI, tramo 19), `cities/trelew/city.json:42` (`text.buildingRest`): la frase habla de "Some buildings" y de "kind of building", también en la escultura. Propuesta: "Some buildings and landmarks, such as ... and the dinosaur sculpture, are simplified models". En "About" (`:52`), decir que los 4 m de la ficha incluyen la base de piedra.
+- Tramo 13 (UX, tramo 19), `cities/trelew/registry/map.json:122`: el enlace "Documentation" de la escultura lleva a la wiki de OpenStreetMap sobre obras de arte y no explica el modelo.
+- Motor, sin tocar por ahora (UX y UI, tramo 19): en 375 px, "Reconnecting…" y "City activity" se dibujan encima del texto de la ficha. Puede que el primero solo salga sin servidor.
 - Tramo 13 (UX, tramo 17), `cities/trelew/city.json:51` y `cities/trelew/registry/map.json:115`: "which part of the building each detection is, is our reading" no se entiende. Propuesta: "we decided which part of the building each detected shape corresponds to". De paso, no repetir "Centro de Encuentro" en frases seguidas ("Its outline", "Its name") y ajustar el test del escenario 45 si lo exige.
 - Sin tramo asignado (UI, tramo 17), `cities/trelew/bake/models.py:832-833`: el canto de la base de piedra del cilindro rosa se ve gris azulado de cerca. Un tono cálido, solo si la persona responsable lo pide al ver las capturas.
 - Sin tramo asignado (UI, tramo 16), `cities/trelew/bake/models.py:655-656`: los pilares del Centro Astronómico entran 4 m en el techo y desde arriba parecen barras. Acortar esa entrada solo si la persona responsable lo pide al ver las capturas.

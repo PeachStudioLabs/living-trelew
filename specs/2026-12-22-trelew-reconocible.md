@@ -3,6 +3,11 @@
 Estado: aprobada
 Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25, el 2026-12-26, el 2026-12-27 y el 2026-12-28
 
+**Ajuste del tramo 19 (2026-12-28), aprobado por la persona responsable ese día, con las cinco propuestas de la sección 9**
+- Suma la escultura de dinosaurio de la orilla de la laguna Chiquichano, un Carnotaurus sastrei, como figura simplificada de diseño propio sobre una base de piedra.
+- Tramo nuevo, el 19, que va antes del 13. Pide una línea más en `buildings.ts` para el color óxido.
+- Todo lo nuevo está en: "La escultura de dinosaurio (tramo 19)", los escenarios 46 a 50, el tramo 19, una línea en el tramo 13 y las preguntas de la sección 9. No cambia nada aprobado.
+
 **Tercer ajuste del tramo 17 (2026-12-28), aprobado por la persona responsable al ver las primeras capturas**
 - Techo casi negro para el cuerpo curvo y el disco hundido del cilindro rosa. Se mide primero y sigue el tope: 5 líneas en total en `buildings.ts` (hoy 1), sin otro archivo del motor. Si no entra, el Builder para y avisa. Las vías están en "Notas para construir los tramos 12, 16 y 17".
 - Piedra de la base del cilindro rosa y del muro sur: tono más cálido y marrón, con lo que el motor ya tiene.
@@ -431,6 +436,34 @@ Todo se ubica por identificador. Las imágenes solo sirven para reconocer qué e
 - Si no se hace, el edificio conserva su forma con paredes blancas.
 - Va en el mismo commit que el edificio, porque sin él los colores no se ven. Es una línea aislada: se puede quitar sin deshacer el resto.
 
+### La escultura de dinosaurio (tramo 19)
+**Aprobado el 2026-12-28.**
+
+| Pieza | Se verá | Medida |
+|---|---|---|
+| Figura | Carnotaurus de caras planas, casi horizontal: cabeza corta con dos cuernos sobre los ojos y boca abierta, cuello robusto, brazos muy cortos, dos patas con pies en posición de paso, cola larga en el aire | 7,5 m de largo y 2,6 m de alto, desde los pies. Salen de la escala de una lámina del animal y se supone que la escultura es de tamaño natural: es una **estimación**. Forma, pose y orientación al sur, aceptadas por la persona responsable el 2026-12-28 al ver la primera ronda de capturas |
+| Base | Muro bajo y curvo de piedra, liso, con los costados marrones y la cara de arriba plana y gris (el color de techo que el motor da a esa piedra); aceptada así el 2026-12-28 | 1,5 m de alto, 8 m de largo y 3 m de ancho: **estimados** |
+| Color | Óxido parejo en toda la figura | Tono estimado, aceptado en las capturas el 2026-12-28 |
+
+**No incluye**
+- Una réplica: la escultura es obra de un artista. El modelo es un diseño propio y simplificado de un Carnotaurus, con las proporciones de la anatomía del animal. No se calca la escultura ni ninguna imagen.
+- Escamas, bultos de la piel, dientes uno por uno, dedos detallados, ojos, soldaduras ni piedras sueltas en la base.
+- El lazo de senderos que la rodea: no está en OpenStreetMap.
+- Agrandarla para que se note. Solo los cuernos, los brazos y la abertura de la boca van algo más gruesos que en el animal, para que se lean.
+- La otra escultura del mismo tipo, en el museo.
+
+**Ubicación.** La persona responsable dio las coordenadas: -43.24754091478686, -65.29870306099987. Pasadas a metros locales son unos 917 al este y 273 al norte del centro. Ahí va el centro de la figura.
+- En OpenStreetMap no hay nada cargado en ese punto. Lo más cercano son los senderos 387052134, a unos 12 m, y 259487958, a unos 28 m, y un árbol a 19 m. Media figura mide menos de 4 m: no debería tocarlos.
+- **Cae en tierra** (medido el 2026-12-28 sobre el recorte de OpenStreetMap): a 12,6 m de la orilla de la laguna y a 11,3 m del sendero 387052134. Una base de 8 x 3 m no pisa ninguno de los dos en ninguna orientación. El bake lo comprueba igual.
+- **Hacia dónde mira:** por defecto al sur, hacia la laguna (rumbo 180). Es una deducción a partir de una foto del lugar, donde se la ve de perfil con el agua detrás, no un dato (pregunta 1).
+
+**Cuánto se verá.** El motor no deja acercar la cámara a menos de 220 m, con una lente de 20 grados. En una pantalla de 900 px de alto, la figura mide como mucho unos 90 px de largo, y un cuerno de 25 cm, unos 3 px. A 900 m queda en unos 20 px; a unos 2 km, en menos de 10. Tiene que reconocerse por la silueta: el detalle fino no se ve. Cálculo sobre `web/src/engine/camera.ts`, sin probar.
+
+**Color en el motor.** Regla de siempre: se mide primero, un solo archivo (`buildings.ts`) y 5 líneas como máximo, y la persona responsable ve el diff antes del commit.
+- Pintar igual la pared y el techo no alcanza: a las caras inclinadas que miran hacia arriba el motor les suma franjas horizontales cada 31 cm y una variación de tono (líneas 37 y 38).
+- **Vía propuesta:** un tinte nuevo, el 17, que fije el color final después de esas cuentas, como ya hace el 6 en la línea 71. Una sola línea, sin luz propia de noche. Está leído, no probado.
+- La luz y la sombra siguen cambiando de una cara a otra: eso es lo que da volumen.
+
 ### Zona del cementerio, las canchas y los techos turquesas
 **Leído en el código**
 - El motor dibuja todo edificio de Overture de 12 m² o más, sin mirar si cae sobre una cancha o un cementerio (`bake.py`, 511-514). Overture suma detecciones automáticas de Google y Microsoft, que pueden confundir una cancha oscura con un techo. Los edificios de OpenStreetMap no pasan por ahí.
@@ -808,6 +841,68 @@ Escenario 45: lo estimado de los cuatro lugares se dice estimado
   Y "About" lo dice en inglés y en palabras simples
   Y ningún archivo incluye las imágenes, sus rutas, enlaces a ellas ni nombres de personas
 ```
+
+### Escultura de dinosaurio (tramo 19)
+**Aprobado el 2026-12-28.** Las medidas de la figura se toman sobre sus piezas, antes del redondeo de los tiles.
+```
+Escenario 46: la figura se reconoce como un Carnotaurus
+  Dado el modelo de la escultura y sus valores en bake/models.json
+  Cuando se generan sus piezas
+  Entonces la figura mide 7,5 m de largo, con 0,2 m de tolerancia, y 2,6 m de los pies al punto más alto, con 0,15 m
+  Y tiene dos patas con pie, apoyadas en la base con 0,07 m de tolerancia, y ninguna otra parte de la figura toca la base
+  Y el eje del cuerpo se inclina 20 grados o menos respecto de la horizontal
+  Y la cola mide entre el 45 y el 55 % del largo total y más del triple que el cuello, y queda toda a 1 m o más sobre la base
+  Y la cabeza tiene dos cuernos encima de la línea de los ojos, uno a cada lado, que sobresalen entre 0,2 y 0,3 m
+  Y hay aire entre las dos mandíbulas, con una abertura de 20 grados o más
+  Y tiene dos brazos de 0,6 m o menos, más cortos que un tercio de la pata
+  Y cuerpo, cuello, cabeza, cuernos, brazos y cola son simétricos respecto del plano vertical del animal, con 0,02 m de tolerancia
+  Y las dos patas tienen los mismos largos por tramo, aunque una va más adelantada
+```
+```
+Escenario 47: la malla está bien construida y es liviana
+  Dado las piezas de la figura y de la base
+  Cuando se revisan como quedan escritas en los tiles, en pasos de 1/16 m
+  Entonces cada pieza está cerrada: cada arista pertenece a dos triángulos, y ninguno tiene superficie cero
+  Y ninguna pieza está suelta: cada una toca o atraviesa otra, y todas quedan unidas a la base
+  Y ninguna pared lleva las ventanas del motor
+  Y figura y base suman 1.500 triángulos o menos de cerca (b) y 400 o menos a media distancia (m)
+  Y en m se conservan cuerpo, cabeza, patas, cola y base, y en el nivel más lejano (l) no se dibuja
+```
+```
+Escenario 48: está en su lugar y no pisa nada
+  Dado las coordenadas que dio la persona responsable
+  Cuando se genera el mapa
+  Entonces el centro de la figura queda a menos de 0,5 m de ese punto y la cabeza mira al rumbo anotado
+  Y la figura entera y la base, vistas desde arriba, caen en tierra: no pisan agua, senderos, calzadas, veredas ni edificios
+  Y ninguna copa de árbol las toca
+  Y la base se apoya en el punto más alto del terreno bajo ella y sigue hacia abajo, sin aire entre la base y el suelo
+  Y ningún edificio ni modelo anterior cambia, y repetir el bake da el mismo resultado
+  Y si pisa algo o cae en el agua, el bake se detiene con un mensaje que nombra la escultura, y no se la corre a ojo
+```
+```
+Escenario 49: color óxido parejo, mínimo y sin efecto en otras ciudades
+  Dado el tinte nuevo en web/src/engine/buildings.ts
+  Cuando se lee el diff del tramo 19 y se corren typecheck, tests y build de las tres ciudades
+  Entonces cambian 5 líneas de código o menos, y ningún otro archivo del motor
+  Y la persona responsable vio ese diff y lo aprobó antes del commit
+  Y el tinte da el mismo color base a las caras que miran hacia arriba y a las paredes, sin franjas ni manchas del motor
+  Y es un óxido: el rojo es más del doble que el azul, y el verde queda entre los dos
+  Y toda la figura lleva ese tinte, y la base no: usa la piedra que el motor ya tiene, marrón en los costados y gris en la cara de arriba
+  Y no tiene luz propia de noche
+  Y los tintes que ya existían no cambian, el diff no nombra ciudades ni lugares y ninguna otra ciudad usa el número nuevo
+  Y si el cambio pasa el límite, el Builder para y la persona responsable decide
+```
+```
+Escenario 50: el nombre aparece y lo estimado se dice estimado
+  Dado el mapa generado, registry/map.json y city.json
+  Cuando se toca la escultura o su base
+  Entonces aparece "Escultura de dinosaurio (Carnotaurus)"
+  Y el texto de la ficha no afirma que todos los contornos salen de OpenStreetMap y Overture
+  Y el registro, de clase "simulated", y "About", en inglés y en palabras simples, dicen que es un diseño propio y simplificado de un Carnotaurus, no una réplica de la escultura
+  Y dicen que el tamaño se estima suponiendo que es de tamaño natural, que base, color y orientación son estimados, y que el lugar y la especie son conocimiento local
+  Y ningún archivo incluye imágenes, sus rutas, enlaces a ellas ni nombres de personas
+```
+También valen para este tramo el 20 (con `buildings.ts` como única excepción) y el 32, con antes y después. Son de revisión manual el parecido del 46, la aprobación del diff del 49 y las capturas.
 
 ### Colores de techo
 ```
@@ -1248,6 +1343,33 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - **Antes del commit:** la persona responsable vuelve a ver el diff del motor, con el techo casi negro, y aprueba las capturas nuevas.
 - **Capturas, antes y después:** desde los dos ángulos de las fotos, desde arriba, a media distancia y de noche; y los tres tonos y el anillo crema de cerca, para aprobarlos. Del anillo se confirman el lugar, el tamaño y el techo claro.
 
+### Tramo 19: escultura de dinosaurio (aprobado el 2026-12-28; va antes del 13)
+- **Tipo:** `Nuevo`. **Rama:** `nuevo/escultura-dinosaurio`, desde `main` con el 17 mergeado.
+- **Escenarios:** 20, 32 y 46 a 50.
+- **Commit (8 archivos):** `bake/models.py`, `bake/models.json`, `registry/map.json`, `city.json` (`text.more` y `text.buildingRest`), `tests/reconocible.test.ts`, `web/src/engine/buildings.ts`, esta spec y `ESTADO.md`.
+- **Primera línea propuesta:** `Nuevo: escultura de dinosaurio junto a la laguna`.
+- **Riesgo:** solo cambios visibles en la home. **Ruta:** `PR`.
+- **Revisores:** Código; Seguridad, porque toca el motor y por lo que se publica sobre una obra ajena; UX, por la ficha y "About"; UI.
+- **Prueba en navegador:** sí.
+
+**Pasos**
+1. **Lugar:** comprobar con los datos que el punto cae en tierra y que figura y base entran sin pisar nada (escenario 48). Si no, se para y se muestra.
+2. **Motor:** medir el cambio y mostrar el diff (escenario 49).
+3. **Silueta:** construir la figura y mostrar una primera ronda de capturas: perfil por ambos lados, frente y tres cuartos, a la distancia mínima. La persona responsable corrige forma y pose **antes de los revisores**.
+4. Textos, tests completos, checks y revisores.
+5. **Capturas finales, antes del commit:** perfil por ambos lados, de frente, tres cuartos, desde arriba, a media distancia, con la ficha abierta y de noche; antes y después desde los mismos ángulos. También en 375 px de ancho.
+
+**Notas para construir**
+- **No es igual que la glorieta.** La glorieta reemplaza un bloque que sí está en los datos (way 823661320); acá no hay ninguno. `build()` recibe la lista de bloques a quitar y, por lo leído, funciona con la lista vacía. No está probado: se empieza por un test.
+- **Niveles:** la glorieta va en `b`, `m` y `l`. Sin bloque que reemplazar, `build()` no dibuja nada en `l`: a esa distancia la figura mide menos de 5 px, así que se acepta.
+- **Tamaño de las caras:** los tiles guardan posiciones cada 6 cm y la luz se calcula por cara. Caras de 25 cm o más, salvo cuernos, brazos, mandíbulas y pies. Más triángulos empeoran el resultado.
+- **Color:** estilo 0 y el tinte nuevo. El 8 pone grises las caras planas y las ilumina de noche. La base, con `BROWNSTONE` y `WARM_STONE`, como la piedra del tramo 17.
+- **Suelo:** sumar este modelo a los que se apoyan en el punto más alto de su contorno.
+- **Ficha:** cajas chicas a lo largo de la figura (`_boxes`), para que no responda el agua ni el sendero.
+- **Origen de los valores:** el test de `models.json` solo admite `photo` y `local knowledge`. Se suma `anatomy` para las proporciones, solo en este modelo.
+- **Texto de la ficha:** `buildingRest` toma la propuesta ya anotada en "Pendientes" de `ESTADO.md` ("estimated for some landmarks"), que estaba para el tramo 13.
+- **Riesgo principal:** que a 90 px no se lea como un Carnotaurus. Lo controla el paso 3. Si no se reconoce, se para y se decide, sin agrandarla por cuenta propia.
+
 ### Tramo 18: materiales de otros edificios conocidos (antes, el 12; espera fotos)
 - **Edificios:** Shopping Portal Trelew, Museo Paleontológico Egidio Feruglio, Teatro Español y Capilla Moria.
 - **Tipo:** `Mejora`. **Rama:** `mejora/materiales-edificios`.
@@ -1259,6 +1381,7 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - **Tipo:** `Contenido`. **Rama:** `contenido/vistas-y-creditos`.
 - **Escenarios:** 13 a 18 y 20.
 - **Commit:** `city.json`, `registry/map.json`, tests y `ESTADO.md`.
+- **Del tramo 19:** suma a "Places" una vista propia de la escultura, a la distancia mínima del motor (220 m) y de perfil.
 
 ### Tramo 14: descripción
 - **Tipo:** `Contenido`. **Rama:** `contenido/descripcion-trelew`.
@@ -1267,7 +1390,14 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - Empieza cuando la persona responsable está conforme con los anteriores, incluidos el 15, el 16 y el 17. El 18 no lo frena. El texto se propone y se aprueba en ese momento; hasta entonces queda la descripción genérica.
 
 ## 9. Preguntas abiertas
-Ninguna.
+**De lo ya aprobado:** ninguna.
+
+**Del ajuste del tramo 19.** Contestadas el 2026-12-28: se aceptaron las cinco propuestas.
+1. **¿Hacia dónde mira la cabeza?** Propuesta: al sur, hacia la laguna. Es una deducción; después se cambia con un solo número.
+2. **¿Cómo es la base?** Propuesta: 1,5 m de alto, 8 m de largo y 3 m de ancho, con una curva suave. Todo estimado.
+3. **¿Qué nombre lleva?** Propuesta: "Escultura de dinosaurio (Carnotaurus)": se entiende sin conocer la especie y la dice.
+4. **¿Vale el punto como conocimiento propio?** Las coordenadas no están en una fuente abierta. Propuesta: registrarlas como conocimiento local de la persona responsable, que confirma que la escultura está ahí. La alternativa es cargarla antes en OpenStreetMap.
+5. **¿Alcanza con este tamaño en pantalla?** Propuesta: sí, tamaño real, sabiendo que de cerca mide como mucho unos 90 px, con cuernos, brazos y boca algo más gruesos para que se lean.
 
 **Propuestas del ajuste de los tramos 12, 16, 17 y 18, aprobado el 2026-12-27.** La persona responsable aprobó el conjunto sin responder punto por punto: valen así y se confirman en las capturas de cada tramo.
 1. **Contorno del Centro de Encuentro:** se estima con cinco detecciones de Google. El cuerpo curvo, que ninguna fuente dibuja, va a ojo entre el bloque azul y el cilindro rosa; desde el 2026-12-28, pegado al lado este del bloque azul.

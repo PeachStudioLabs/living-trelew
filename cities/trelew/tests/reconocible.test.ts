@@ -1446,13 +1446,16 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
   it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
     expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo', 'catedral',
-      'huracan-sudoeste', 'huracan-noroeste', 'racing-central', 'racing-noroeste', 'racing-noreste', 'racing-sudeste', 'racing-sur', 'racing-oeste', 'centro', 'encuentro']);
+      'huracan-sudoeste', 'huracan-noroeste', 'racing-central', 'racing-noroeste', 'racing-noreste', 'racing-sudeste', 'racing-sur', 'racing-oeste', 'centro', 'encuentro', 'dinosaurio']);
     expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
     type Value = { origin: string; estimated: boolean };
     // el frente de la glorieta y de los museos va fuera de "values", pero también es un valor estimado
-    for (const spec of Object.values(specs) as { values: Record<string, Value>; frontBearing?: Value }[])
-      for (const v of [...Object.values(spec.values), ...(spec.frontBearing ? [spec.frontBearing] : [])])
-        expect([v.estimated, ['photo', 'local knowledge'].includes(v.origin)]).toEqual([true, true]);
+    for (const [key, spec] of Object.entries(specs) as [string, { values: Record<string, Value>; frontBearing?: Value }][])
+      for (const v of [...Object.values(spec.values), ...(spec.frontBearing ? [spec.frontBearing] : [])]) {
+        // las proporciones de un animal salen de su anatomía: solo en la escultura
+        const origins = ['photo', 'local knowledge', ...(key === 'dinosaurio' ? ['anatomy'] : [])];
+        expect([v.estimated, origins.includes(v.origin)]).toEqual([true, true]);
+      }
   });
 });
 
@@ -2864,7 +2867,8 @@ const base = () => git('merge-base', 'origin/main', 'HEAD').trim();
 const ROOF_BRANCH = 'mejora/colores-de-techo';
 const WALL_BRANCH = 'nuevo/centro-de-encuentro';
 const ENGINE = 'web/src/engine/buildings.ts';
-const ENGINE_BRANCHES = [ROOF_BRANCH, WALL_BRANCH];
+const RUST_BRANCH = 'nuevo/escultura-dinosaurio';
+const ENGINE_BRANCHES = [ROOF_BRANCH, WALL_BRANCH, RUST_BRANCH];
 // sin comentarios: una línea comentada no cuenta
 const engineCode = () => read(join(ROOT, ENGINE)).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 
@@ -2889,11 +2893,11 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'nuevo/centro-astronomico', WALL_BRANCH, 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'nuevo/centro-astronomico', WALL_BRANCH, RUST_BRANCH, 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
-  it.skipIf(skip)('solo cambian archivos de cities/trelew, specs y ESTADO.md; en los tramos 6 y 17, además, buildings.ts', () => {
+  it.skipIf(skip)('solo cambian archivos de cities/trelew, specs y ESTADO.md; en los tramos 6, 17 y 19, además, buildings.ts', () => {
     const extra = ENGINE_BRANCHES.includes(branch) ? [ENGINE] : [];
     expect(changed().filter((f) => !extra.includes(f) && !/^(cities\/trelew\/|specs\/|ESTADO\.md$)/.test(f))).toEqual([]);
   });
@@ -4196,5 +4200,364 @@ print(json.dumps({'facts': meeting(plan, spec, blocks),
 
   it('Escenario 22: la detección de 27 m² no llega al mapa', () => {
     expect([data().removed, data().removedRows]).toEqual([1, 0]);
+  });
+});
+
+// La escultura en coordenadas del animal: s hacia la cabeza, w hacia su izquierda y z desde la planta de los pies.
+const dinosaur = `
+import json, math, os, numpy as np, shapely, models
+spec = models.load()['dinosaurio']
+P = models.dinosaur_parts(spec)
+figure = [k for k in P if k != 'base']
+pts = lambda *names: np.concatenate([P[n][0] for n in names])
+span = lambda axis, *names: [float(pts(*names)[:, axis].min()), float(pts(*names)[:, axis].max())]
+`;
+
+describe('Escenario 46: la figura se reconoce como un Carnotaurus', () => {
+  const facts = () => python(`${dinosaur}
+def centres(name, k):
+    "El centro de cada anillo de una pieza."
+    return P[name][0].reshape(-1, k, 3).mean(axis=1)
+def bones(name):
+    c = centres(name, 4)
+    return [float(np.linalg.norm(c[b] - c[a])) for a, b in ((0, 2), (2, 4), (4, 5))]
+def side(name, top):
+    "La línea de arriba o de abajo de una pieza de la boca, entre su primer y su último anillo."
+    v = P[name][0]
+    at = [v[v[:, 0] < v[:, 0].min() + 0.15], v[v[:, 0] > v[:, 0].max() - 0.15]]
+    return [e[np.argmax(e[:, 2]) if top else np.argmin(e[:, 2])] for e in at]
+slope = lambda a, b: math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
+upper, lower = side('head', False), side('jaw', True)
+trunk = centres('trunk', 6)
+axis = trunk[-1] - trunk[0]
+mirrored = lambda a, b: max(float(np.linalg.norm(pts(*b) - q * (1, -1, 1), axis=1).min()) for q in pts(*a))
+head = pts('head')
+print(json.dumps({
+  'length': float(np.ptp(pts(*figure)[:, 0])), 'height': float(pts(*figure)[:, 2].max()),
+  'soles': [float(P[n][0][:, 2].min()) for n in ('footLeft', 'footRight')],
+  'others': min(float(P[n][0][:, 2].min()) for n in figure if n not in ('footLeft', 'footRight')),
+  'lean': math.degrees(math.atan2(axis[2], math.hypot(axis[0], axis[1]))),
+  'tail': float(np.ptp(pts('tail')[:, 0])), 'neck': float(np.ptp(pts('neck')[:, 0])), 'tailLow': span(2, 'tail')[0],
+  'eyes': float((head[:, 2].max() + head[:, 2].min()) / 2),
+  'horns': [[span(2, n)[0], span(2, n)[1] - float(head[:, 2].max()), float(pts(n)[:, 1].mean())] for n in ('hornLeft', 'hornRight')],
+  'gape': slope(*upper) - slope(*lower), 'air': float(upper[1][2] - lower[1][2]),
+  'arms': [float(np.linalg.norm(np.diff(centres(n, 4), axis=0), axis=1).sum()) for n in ('armLeft', 'armRight')],
+  'bones': [bones('legLeft'), bones('legRight')], 'feet': [float(pts(n)[:, 0].mean()) for n in ('footLeft', 'footRight')],
+  'symmetry': max([mirrored((n,), (n,)) for n in ('tail', 'trunk', 'neck', 'head', 'jaw')]
+                  + [mirrored(('hornLeft',), ('hornRight',)), mirrored(('armLeft',), ('armRight',))])}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+
+  it.skipIf(!existsSync(PY))('mide 7,5 m de largo y 2,6 m de alto, con dos pies apoyados y nada más sobre la base', () => {
+    const { length, height, soles, others } = data();
+    expect(Math.abs(length - 7.5)).toBeLessThanOrEqual(0.2);
+    expect(Math.abs(height - 2.6)).toBeLessThanOrEqual(0.15);
+    for (const sole of soles) expect(Math.abs(sole)).toBeLessThanOrEqual(0.07);
+    expect(others).toBeGreaterThan(0.07);
+  });
+  it.skipIf(!existsSync(PY))('cuerpo casi horizontal y cola larga en el aire', () => {
+    const { length, lean, tail, neck, tailLow } = data();
+    expect(Math.abs(lean)).toBeLessThanOrEqual(20);
+    expect(tail / length).toBeGreaterThanOrEqual(0.45);
+    expect(tail / length).toBeLessThanOrEqual(0.55);
+    expect(tail).toBeGreaterThan(3 * neck);
+    expect(tailLow).toBeGreaterThanOrEqual(1);
+  });
+  it.skipIf(!existsSync(PY))('dos cuernos sobre los ojos y la boca abierta', () => {
+    const { eyes, horns, gape, air } = data();
+    for (const [foot, out] of horns) {
+      expect(foot).toBeGreaterThan(eyes);
+      expect(out).toBeGreaterThanOrEqual(0.2);
+      expect(out).toBeLessThanOrEqual(0.3);
+    }
+    expect(horns[0][2] * horns[1][2]).toBeLessThan(0);
+    expect(gape).toBeGreaterThanOrEqual(20);
+    expect(air).toBeGreaterThan(0.15);
+  });
+  it.skipIf(!existsSync(PY))('brazos mínimos, patas iguales en posición de paso y lo demás simétrico', () => {
+    const { arms, bones, feet, symmetry } = data();
+    const leg = bones[0].reduce((a: number, b: number) => a + b, 0);
+    for (const arm of arms) {
+      expect(arm).toBeLessThanOrEqual(0.6);
+      expect(arm).toBeLessThan(leg / 3);
+    }
+    bones[0].forEach((b: number, i: number) => expect(bones[1][i]).toBeCloseTo(b, 2));
+    expect(Math.abs(feet[0] - feet[1])).toBeGreaterThan(0.6);
+    expect(symmetry).toBeLessThanOrEqual(0.02);
+  });
+});
+
+// Las piezas como van a los tiles: en el mundo y redondeadas a 1/16 m.
+const writtenSculpture = `${dinosaur}
+shape = models.plan('dinosaur', spec, None, None)
+pieces = models.parts(shape, spec, 10.0)
+written = [(np.round(v * 16) / 16, t, style, tint, top, vv, far) for v, t, style, tint, top, vv, far, *_ in pieces]
+`;
+
+describe('Escenario 47: la malla está bien construida y es liviana', () => {
+  it.skipIf(!existsSync(PY))('cada pieza está cerrada, sin triángulos de superficie cero ni ventanas, y pesa poco', () => {
+    const out = python(`${writtenSculpture}
+open_edges, flat, count = 0, 0, {'b': 0, 'm': 0}
+for v, t, style, tint, top, vv, far in written:
+    _, same = np.unique(v, axis=0, return_inverse=True)
+    w = same[t]
+    edges = np.sort(np.concatenate([w[:, [0, 1]], w[:, [1, 2]], w[:, [2, 0]]]), axis=1)
+    open_edges += int((np.unique(edges, axis=0, return_counts=True)[1] != 2).sum())
+    flat += int((np.linalg.norm(models._normals(v, t), axis=1) < 1e-6).sum())
+    count['b'] += len(t); count['m'] += len(t) if far else 0
+windows = sum(vv is None or vv <= top - 0.5 for *_, top, vv, far in written)
+kept = sum(bool(far) for *_, far in written)
+print(json.dumps({'open': open_edges, 'flat': flat, 'count': count, 'windows': windows, 'far': kept,
+  'styles': sorted({(style, tint) for _, _, style, tint, *_ in written})}))
+`);
+    expect(out).toMatchObject({ open: 0, flat: 0, windows: 0 });
+    expect(out.count.b).toBeLessThanOrEqual(1500);
+    expect(out.count.m).toBeLessThanOrEqual(400);
+    // cuerpo (tronco y cuello), cabeza, patas con pies, cola y base
+    expect(out.far).toBe(9);
+    // la figura en óxido (estilo 0, tinte 17) y la base en el marrón de piedra, sin tinte
+    expect(out.styles).toEqual([[0, 17], [2, 0]]);
+  });
+  it.skipIf(!existsSync(PY))('ninguna pieza está suelta: todas quedan unidas a la base', () => {
+    const out = python(`${dinosaur}
+def inside(mesh, q):
+    "Si un punto cae dentro de una malla cerrada: un rayo la cruza un número impar de veces."
+    v, t = mesh
+    ray = np.array((0.5377, 0.6311, 0.5592))
+    a, e1, e2 = v[t[:, 0]], v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]
+    h = np.cross(ray, e2); det = (e1 * h).sum(axis=1)
+    ok = np.abs(det) > 1e-9
+    s = q - a[ok]; u = (s * h[ok]).sum(axis=1) / det[ok]; r = np.cross(s, e1[ok])
+    w = (r * ray).sum(axis=1) / det[ok]; d = (r * e2[ok]).sum(axis=1) / det[ok]
+    return int(((u >= 0) & (w >= 0) & (u + w <= 1) & (d > 0)).sum()) % 2 == 1
+def samples(mesh):
+    v, t = mesh
+    k = [(i / 4, j / 4) for i in range(5) for j in range(5 - i)]
+    return np.concatenate([v[t[:, 0]] * (1 - i - j) + v[t[:, 1]] * i + v[t[:, 2]] * j for i, j in k])
+S = {n: samples(m) for n, m in P.items()}
+box = {n: (m[0].min(axis=0), m[0].max(axis=0)) for n, m in P.items()}
+near = lambda a, b: (box[a][0] <= box[b][1]).all() and (box[b][0] <= box[a][1]).all()
+holds = lambda a, b: any(inside(P[b], q) for q in S[a] if (box[b][0] <= q).all() and (q <= box[b][1]).all())
+touch = lambda a, b: near(a, b) and (holds(a, b) or holds(b, a))
+joined = {'base'} | {n for n in ('footLeft', 'footRight') if P[n][0][:, 2].min() < 0.07}
+while True:
+    more = {n for n in P if n not in joined and any(touch(n, m) for m in joined if m != 'base')}
+    if not more: break
+    joined |= more
+print(json.dumps(sorted(set(P) - joined)))
+`);
+    expect(out).toEqual([]);
+  });
+});
+
+describe('Escenario 48: la escultura está en su lugar y no pisa nada', () => {
+  it('models.json anota el punto que dio la persona responsable y el rumbo al sur, como estimado', () => {
+    const spec = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).dinosaurio;
+    expect(spec.name).toBe('Escultura de dinosaurio (Carnotaurus)');
+    expect(spec.position).toEqual({ lat: -43.24754091478686, lon: -65.29870306099987, origin: 'local knowledge' });
+    expect(spec.frontBearing).toEqual({ value: 180, origin: 'local knowledge', estimated: true });
+    // largo, ancho sin la curva, alto y curva de la base: 8 x 3 x 1,5 m
+    expect(spec.values.base.value).toEqual([8, 2.4, 1.5, 0.6]);
+  });
+  it.skipIf(!existsSync(PY))('queda centrada en el punto, de frente y de costado, y mira a su rumbo', () => {
+    const out = python(`${dinosaur}
+from geo import fwd
+shape = models.plan('dinosaur', spec, None, None)
+x, n = fwd([spec['position']['lon']], [spec['position']['lat']])
+here = np.array((x[0], n[0]))
+v = np.concatenate([p[0] for p in models.parts(shape, spec, 0.0)[1:]])
+ahead = shape['place'](P['head'][0])[:, :2].mean(axis=0) - here
+forward = ahead / np.linalg.norm(ahead)
+# cuánto se aparta del punto el medio de la figura sobre un eje
+def off(axis):
+    along = v[:, :2] @ axis
+    return float((along.max() + along.min()) / 2 - here @ axis)
+print(json.dumps({'off': math.hypot(off(forward), off(np.array((-forward[1], forward[0])))), 'bearing': math.degrees(math.atan2(ahead[0], ahead[1])) % 360,
+  'size': [float(shape['whole'].bounds[2] - shape['whole'].bounds[0]), float(shape['whole'].bounds[3] - shape['whole'].bounds[1])]}))
+`);
+    expect(out.off).toBeLessThan(0.5);
+    expect(out.bearing).toBeCloseTo(180, 0);
+    // con la cabeza al sur, la base de 8 x 3 m va de norte a sur
+    expect(out.size[0]).toBeCloseTo(3, 1);
+    expect(out.size[1]).toBeCloseTo(8, 1);
+  });
+
+  it.skipIf(!existsSync(PY))('si cae en el agua o sobre un sendero, el bake se detiene y la nombra', () => {
+    const out = python(`${dinosaur}
+import tempfile
+from geo import fwd
+shape = models.plan('dinosaur', spec, None, None)
+x, n = fwd([spec['position']['lon']], [spec['position']['lat']])
+# capas inventadas, con la forma de las de layers.pkl; east: metros al este del punto
+def stopped(east=0, water=False, path=False):
+    layers = {k: [] for k in ('osm_building', 'road', 'runway', 'water', 'area', 'rail', 'waterway')}
+    here = np.array((x[0] + east, n[0]))
+    if water: layers['water'].append((shapely.Point(here).buffer(2),))
+    # un sendero de norte a sur: clase 7, sin túnel
+    if path: layers['road'].append((shapely.LineString([here - (0, 20), here + (0, 20)]), 7, 0, 0, 0, 0, '', 0, 0, '', 0, 0, 'footway'))
+    try:
+        models.clear_of(spec, shape['whole'], models.ground_blockers(tempfile.gettempdir() + '/no-tiles', shape['whole'], {}, layers))
+        return ''
+    except SystemExit as e:
+        return str(e)
+print(json.dumps({'water': stopped(water=True), 'path': stopped(path=True), 'away': stopped(20, water=True, path=True)}))
+`);
+    const message = 'Escultura de dinosaurio (Carnotaurus): the outline overlaps ground the map already uses';
+    expect(out.water).toContain(message);
+    expect(out.path).toContain(message);
+    expect(out.away).toBe('');
+  });
+
+  it.skipIf(!existsSync(PY))('sobre los tiles se suma sin quitar nada, no va en el nivel lejano y repetir da lo mismo', () => {
+    const out = python(`${chapelFixture}${tileHelpers}
+spec = specs['dinosaurio']
+shed = box(90, 100, 30, 46)
+# un byte de color que la escultura no usa
+old = block(shed, 6, 100)
+tile(OUT + '/b/0_0.bin', [old], 1000, [''], [[*[round((v - 500) * 4) for v in shed.bounds], 0, 24, 0]])
+tile(OUT + '/m/0_0.bin', [old], 1000, None, None)
+tile(OUT + '/l/0_0.bin', [old], 4000, None, None)
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+plan = models.plan('dinosaur', spec, None, None)
+for d in (OUT, again): models.build(d, spec, plan, [])
+read = lambda k: pitches.read_tile(OUT + '/' + k + '/0_0.bin')
+head, s = read('b')
+info = s['info'].reshape(-1, 7).tolist()
+result = {'shed': [int((read(k)[1]['a'][:, 1] == 100).sum()) for k in 'bml'],
+  'rust': [int((read(k)[1]['a'][:, 3] == models.RUST).sum()) for k in 'bml'],
+  'names': sorted({head['names'][r[6]] for r in info}), 'others': sum(not r[6] for r in info),
+  'same': all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bml')}
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out).toMatchObject({ shed: [8, 8, 8], names: ['', 'Escultura de dinosaurio (Carnotaurus)'], others: 1, same: true });
+    const [b, m, l] = out.rust;
+    expect(m).toBeGreaterThan(0);
+    expect(m).toBeLessThan(b);
+    expect(l).toBe(0);
+  });
+
+  describe.skipIf(!baked)('en el mapa generado', () => {
+    const facts = () => python(`${dinosaur}
+import pitches, green
+${highestGround}
+G = ${JSON.stringify(join(ROOT, '.geo', 'trelew'))}; out = ${JSON.stringify(tiles)}
+shape = models.plan('dinosaur', spec, None, None)
+whole = shape['whole']
+rows, _ = models.sources(G)
+layers = pitches.layers(G)
+c = whole.representative_point(); tx, ty = math.floor(c.x / 1000), math.floor(c.y / 1000)
+ground = highest_ground(out, tx, ty, whole)
+found = {}
+for kind in ('b', 'm', 'l'):
+    size = 4000 if kind == 'l' else 1000
+    kx, ky = (tx, ty) if kind != 'l' else (math.floor(tx / 4), math.floor(ty / 4))
+    _, s = pitches.read_tile(f'{out}/{kind}/{kx}_{ky}.bin')
+    p, a = s['p'], s['a']
+    mine = a[:, 1] == models.PAINTS['dinosaur']
+    mine |= a[:, 1] == models.WARM_STONE
+    near = shapely.contains_xy(whole.buffer(0.5), p[:, 0] / 16 + kx * size + size / 2, -p[:, 2] / 16 + ky * size + size / 2)
+    mine &= near
+    found[kind] = {'vertices': int(mine.sum()), 'low': float(p[mine][:, 1].min() / 16 - ground) if mine.any() else 0,
+      'high': float(p[mine][:, 1].max() / 16 - ground) if mine.any() else 0, 'rust': int((a[mine][:, 3] == 17).sum())}
+trees = []
+for name in os.listdir(out + '/t'):
+    if not name.endswith('.gz'): continue
+    x, y = map(int, name.split('.')[0].split('_'))
+    _, s = pitches.read_tile(f'{out}/t/{name[:-3]}')
+    t = s.get('t', np.zeros((0, 4)))
+    trees += [(a / 16 + x * 1000 + 500, -b / 16 + y * 1000 + 500, h / 10) for a, _, b, h in t]
+trees = np.array(trees)
+near = trees[np.hypot(*(trees[:, :2] - (c.x, c.y)).T) < 40]
+print(json.dumps({'found': found, 'trees': int(models.crowded(whole, 0, near[:, :2], near[:, 2]).sum()),
+  'water': float(sum(w[0].intersection(whole).area for w in layers['water'])),
+  'blocked': float(sum(g.intersection(whole).area for g in green.blockers(layers, [], []))),
+  'paved': float(sum(g.intersection(whole).area for g in pitches._paved(out, whole))),
+  'buildings': sum(g.intersects(whole) for _, g in rows.values() if g.area >= 12)}))
+`);
+    let cached: ReturnType<typeof facts>;
+    const data = () => (cached ??= facts());
+
+    it('no pisa agua, senderos, calles, veredas, edificios ni copas', () => {
+      expect(data()).toMatchObject({ trees: 0, water: 0, blocked: 0, paved: 0, buildings: 0 });
+    });
+    it('está dibujada de cerca y a media distancia, apoyada en el punto más alto y hundida para no dejar aire; de lejos no', () => {
+      const { b, m, l } = data().found;
+      for (const level of [b, m]) {
+        expect(level.rust).toBeGreaterThan(0);
+        // la base sigue 4 m bajo el punto más alto del suelo, con el redondeo de 1/16 m de los tiles
+        expect(Math.abs(level.low + 4)).toBeLessThanOrEqual(1 / 16);
+      }
+      // de cerca, hasta la punta de los cuernos (2,73 m); a media distancia, sin ellos, hasta la cabeza (2,51 m)
+      expect(Math.abs(b.high - (1.5 + 2.73))).toBeLessThanOrEqual(1 / 16);
+      expect(Math.abs(m.high - (1.5 + 2.51))).toBeLessThanOrEqual(1 / 16);
+      expect(m.vertices).toBeLessThan(b.vertices);
+      expect(l.vertices).toBe(0);
+    });
+  });
+});
+
+describe('Escenario 49: color óxido parejo, mínimo y sin efecto en otras ciudades', () => {
+  it('el tinte 17 fija un óxido después de las franjas y manchas del motor, sin luz propia', () => {
+    const code = engineCode();
+    const line = code.match(/if\(tint==17\) alb=vec3\(([^)]*)\);/);
+    expect(line).not.toBeNull();
+    // después de todo lo que cambia el color de techos y paredes, y antes de la nieve, la lluvia y la luz
+    expect(line!.index).toBeGreaterThan(code.indexOf('if(tint==6)'));
+    expect(line!.index).toBeLessThan(code.indexOf('float sn=uSnow'));
+    expect(line![1]).toBe('.33,.125,.055'); // el tono aprobado sobre las capturas
+    const [r, g, b] = line![1].split(',').map(Number);
+    expect(r).toBeGreaterThan(2 * b);
+    expect(g).toBeGreaterThan(b);
+    expect(g).toBeLessThan(r);
+    expect(code.match(/tint==17/g)).toHaveLength(1);
+  });
+  it('ninguna otra ciudad usa el número nuevo', () => expectUnusedByOtherCities('17'));
+  it.skipIf(branch !== RUST_BRANCH)('suma 5 líneas o menos, sin quitar ni cambiar ninguna, y no nombra ciudades ni lugares', expectSmallEngineDiff);
+});
+
+describe('Escenario 50: el nombre aparece y lo estimado se dice estimado', () => {
+  const texts = () => {
+    const record = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'dinosaur-sculpture');
+    const { text } = JSON.parse(read(join(CITY_DIR, 'city.json')));
+    const about: string[] = text.more.filter((t: string) => /dinosaur/i.test(t));
+    return { record, about, card: text.buildingRest as string };
+  };
+
+  it('la ficha no afirma que todos los contornos salen de OpenStreetMap y Overture', () => {
+    expect(texts().card).toMatch(/^Footprint: OpenStreetMap and Overture, estimated for some landmarks\. Height: /);
+  });
+
+  it('el registro, de clase "simulated", y "About" dicen que es un diseño propio y qué es estimado o conocimiento local', () => {
+    const { record, about } = texts();
+    expect(record.class).toBe('simulated');
+    expect(about).toHaveLength(1);
+    for (const text of [record.limitations, about[0]]) {
+      expect(text).toMatch(/our own simple design, based on the anatomy of a Carnotaurus sastrei/);
+      expect(text).toMatch(/not a copy/);
+      expect(text).toMatch(/size is estimated, assuming [^.]*life size/);
+      expect(text).toMatch(/stone base, the colour and the side it faces are estimated/);
+      expect(text).toMatch(/place and the species [^.]*local knowledge/);
+    }
+  });
+
+  it('ni el registro, ni "About", ni el modelo enlazan imágenes o el mapa donde se ven', () => {
+    const { record, about } = texts();
+    const spec = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).dinosaurio;
+    expect(JSON.stringify([record, about, spec])).not.toMatch(/\.(jpe?g|png|webp|heic)|goo\.gl|maps\.app|google\.[a-z.]+\/maps/i);
+  });
+
+  it.skipIf(!baked)('al tocar la figura o la base responde su nombre, con cajas chicas', () => {
+    const own = mapRecords().filter((r) => r.name === 'Escultura de dinosaurio (Carnotaurus)');
+    // filas de 1 m, de hasta 3 m de ancho: no responden el agua ni el sendero
+    for (const { box, height } of own) {
+      expect(box[3] - box[1]).toBe(1);
+      expect(box[2] - box[0]).toBeLessThanOrEqual(3);
+      expect(height).toBe(4.25);
+    }
+    // de punta a punta, por el eje que va de la cabeza (al sur) a la cola
+    for (let s = -3.5; s <= 3.5; s += 1)
+      expect(own.some(({ box }) => box[0] <= 917.4 && 917.4 <= box[2] && box[1] <= 273.2 + s && 273.2 + s <= box[3]), `a ${s} m del centro`).toBe(true);
   });
 });

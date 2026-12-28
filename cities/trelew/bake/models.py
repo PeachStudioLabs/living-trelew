@@ -1,7 +1,7 @@
 """Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad, the Banco Nación, the Glorieta,
 the Museo de Artes Visuales, the Museo Regional and the Dirección de Turismo with shapes of their own, and part of a
 block with the Catedral María Auxiliadora. Also the grandstands of the Huracán and Racing stadiums, the Centro
-Astronómico and the Centro de Encuentro Trelew Laguna.
+Astronómico and the Centro de Encuentro Trelew Laguna, and the dinosaur sculpture by the lagoon, which replaces nothing.
 
 Run by cities/trelew/bake.sh after world.sh: rewrites the building tiles (b, m and l), in the engine's own tile format.
 What it replaces and every estimated value are in models.json. Points are local metres (x east, n north, z up)."""
@@ -9,7 +9,7 @@ import json, math, os, sys
 from collections import namedtuple
 import duckdb, mapbox_earcut as earcut, numpy as np, osmium, shapely
 from shapely.geometry.polygon import orient
-import codec, fixes, pitches
+import codec, fixes, green, pitches
 from geo import TILE, fwd
 
 # estilos de tools/bake/bake.py: ladrillo, piedra, galpón (su techo es gris claro) y estructura (lisa); tintes blanco y vidrio
@@ -35,11 +35,16 @@ WARM_STONE = 150  # con el estilo «brownstone», piedra de un marrón cálido
 LIGHT_CREAM = 150  # con el estilo 3, un crema más claro, para que el anillo se lea en sombra
 PINK, BLUE, GREEN = 13, 14, 15  # tintes que pintan solo la pared
 ROOF_BLACK = 16  # pinta solo el techo, casi negro
+RUST = 17  # óxido parejo, en techos y paredes
+SCULPTURE = 200  # la escultura: el tinte fija su color; el byte solo sirve para reconocer sus piezas
+# secciones de las piezas de la escultura, como (a lo ancho, a lo alto): llenan justo su medio ancho y su medio alto
+HEXAGON = ((1, 0), (0.5, 1), (-0.5, 1), (-1, 0), (-0.5, -1), (0.5, -1))
+SQUARE = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 METAL = 5  # el estilo vidriado: sin ventanas, su gris azulado es lo más parecido a una cúpula plateada
 FRAME = 0.15  # metros de marco alrededor de cada vidrio de los museos y de turismo
 PAINTS = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK, 'glorieta': GAZEBO, 'artes': ARTS,
           'regional': REGION, 'turismo': TOURISM, 'catedral': CHURCH, 'grada': STAND, 'centro': ASTRO,
-          'encuentro': MEETING}
+          'encuentro': MEETING, 'dinosaur': SCULPTURE}
 # alto de piso y de ventana de cada material, del sombreado del motor (web/src/engine/buildings.ts)
 FLOORS = {WALL: (2.9, 0.42), BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
 FAR = 4 * TILE
@@ -201,6 +206,11 @@ def blockers(out, outline, rows, replaced, own={}):
     others = [g for _, g in rows.values() if g.area >= 12 and g.distance(outline) < 1 and not any(g is r for r in replaced)]
     return {'a street or sidewalk': pitches._paved(out, outline), **own, 'another building': others}
 
+def ground_blockers(out, outline, rows, layers):
+    """Like blockers, for an outline set on open ground, which replaces no building: also everything where the map bars an
+    estimated tree (water, ways, lawns and more)."""
+    return {**blockers(out, outline, rows, []), 'ground the map already uses': green.blockers(layers, [], [])}
+
 def obstacles(geo_dir, out, spec, shape, rows, ways):
     """What the outline of the hall must not overlap: besides the above, the tower."""
     _, back, tower = find(spec, rows, ways)
@@ -297,26 +307,88 @@ def solid(poly, planes, z0):
 def _prism(back, front, hubs=()):
     """A closed prism between two rings of the same size, faces outwards. With hubs, one point inside each cap, the caps
     are cut from it: the tile rounds every corner to 1/16 m, and thin triangles then show wedges of different tones."""
+    if not hubs: return _loft([back, front])
     k = len(back)
     v = np.array([*back, *front, *hubs], float)
     t = []
     for i in range(k):
         j = (i + 1) % k
-        t += [(i, j, k + j), (i, k + j, k + i)]
-        if hubs: t += [(2 * k, j, i), (2 * k + 1, k + i, k + j)]
-    if not hubs:
-        for i in range(1, k - 1): t += [(0, i + 1, i), (k, k + i, k + i + 1)]
-    t = np.array(t)
+        t += [(i, j, k + j), (i, k + j, k + i), (2 * k, j, i), (2 * k + 1, k + i, k + j)]
+    return _outward(v, np.array(t))
+
+def _outward(v, t):
+    """A closed mesh with its faces turned outwards."""
     a = v[t] - v[0]
     if np.einsum('ij,ij->i', a[:, 0], np.cross(a[:, 1], a[:, 2])).sum() < 0: t = t[:, ::-1]
     return v, t
+
+def _loft(rings):
+    """A closed mesh through rings of the same size, capped at both ends."""
+    n, k = len(rings), len(rings[0])
+    v = np.concatenate(rings).astype(float)
+    t = []
+    for r in range(n - 1):
+        for i in range(k):
+            a, b = r * k + i, r * k + (i + 1) % k
+            t += [(a, b, b + k), (a, b + k, a + k)]
+    last = (n - 1) * k
+    for i in range(1, k - 1): t += [(0, i + 1, i), (last, last + i, last + i + 1)]
+    return _outward(v, np.array(t))
+
+def _limb(stations, section):
+    """A tube through stations [s, w, z, half height, half width] in the frame of the animal, each ring square to the
+    path as seen from its side."""
+    at = np.asarray(stations, float)
+    rings = []
+    for i, (s, w, z, high, wide) in enumerate(at):
+        d = at[min(i + 1, len(at) - 1)] - at[max(i - 1, 0)]
+        along = np.array((d[0], d[2])) / math.hypot(d[0], d[2])
+        up = np.array((-along[1], along[0]))
+        rings.append(np.array([(s + up[0] * v * high, w + u * wide, z + up[1] * v * high) for u, v in section]))
+    return _loft(rings)
+
+def _leg(h, side, femur_angle, shin_angle):
+    """A leg and its foot. side: 1 left, -1 right. Both legs have the same bones: the angles, in degrees from hanging
+    straight down, put one ahead; the metatarsus takes the angle that leaves the ball of the foot on the ground."""
+    s, w, z = h['hip']
+    femur, shin, metatarsus = h['bones']
+    hip = np.array((s, z))
+    swing = lambda length, degrees: length * np.array((math.sin(math.radians(degrees)), -math.cos(math.radians(degrees))))
+    knee = hip + swing(femur, femur_angle)
+    ankle = knee + swing(shin, -shin_angle)
+    ground = 1.8 * h['foot'][0][1]  # la pata termina dentro del pie, sin asomar por debajo
+    ball = ankle + swing(metatarsus, math.degrees(math.acos((ankle[1] - ground) / metatarsus)))
+    joints = [hip, (hip + knee) / 2, knee, (knee + ankle) / 2, ankle, ball]
+    leg = _limb([(p[0], side * w, p[1], *size) for p, size in zip(joints, h['leg'])], SQUARE)
+    foot = _limb([(ball[0] + ds, side * w, up, high, wide) for ds, up, high, wide in h['foot']], SQUARE)
+    return leg, foot
+
+def dinosaur_parts(spec):
+    """The meshes of the sculpture, by name, in the frame of the animal: s towards its head, w to its left and z up from
+    the soles of its feet. An own, simplified design after the anatomy of a Carnotaurus."""
+    h = {key: e['value'] for key, e in spec['values'].items()}
+    length, width, height, sag = h['base']
+    bottom = -height - 4  # como los muros: sigue bajo el suelo, por el desnivel
+    rings = []
+    for s in np.linspace(-length / 2, length / 2, 7):
+        middle = sag / 2 - sag * (2 * s / length) ** 2
+        rings.append(np.array([(s, middle + u * width / 2, z) for u, z in ((1, 0), (-1, 0), (-1, bottom), (1, bottom))]))
+    parts = {'base': _loft(rings)}
+    for name in ('tail', 'trunk', 'neck', 'head'):
+        parts[name] = _limb([(s, 0, z, high, wide) for s, z, high, wide in h[name]], HEXAGON)
+    parts['jaw'] = _limb([(s, 0, z, high, wide) for s, z, high, wide in h['jaw']], SQUARE)
+    for side, label, stride in zip((1, -1), ('Left', 'Right'), h['stride']):
+        parts['leg' + label], parts['foot' + label] = _leg(h, side, *stride)
+        for name in ('horn', 'arm'):
+            parts[name + label] = _limb([(s, side * w, z, high, wide) for s, w, z, high, wide in h[name]], SQUARE)
+    return parts
 
 def plan(kind, spec, block, around):
     """Where the front of a model found by name goes, and the outline it is built on. around: what the model is placed by,
     its streets by name, for the Glorieta the ways of its square by identifier and, for a grandstand, its pitch."""
     by_kind = {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan, 'glorieta': _bandstand_plan,
                'artes': _artes_plan, 'regional': _regional_plan, 'turismo': _tourism_plan, 'catedral': _cathedral_plan, 'grada': _stand_plan,
-               'centro': _astro_plan, 'encuentro': _meeting_plan}
+               'centro': _astro_plan, 'encuentro': _meeting_plan, 'dinosaur': _dinosaur_plan}
     return by_kind[kind](spec, block, around)
 
 def detected(spec, rows):
@@ -395,6 +467,28 @@ def _face(a, b, inside):
     along = b - a
     out = np.array((-along[1], along[0]))
     return (a, b) if out @ ((a + b) / 2 - inside) > 0 else (b, a)
+
+def _dinosaur_plan(spec, block, around):
+    """The sculpture stands on the point of models.json, its head towards its bearing. It replaces no block."""
+    x, n = fwd([spec['position']['lon']], [spec['position']['lat']])
+    centre = np.array((x[0], n[0]))
+    bearing = math.radians(spec['frontBearing']['value'])
+    ahead = np.array((math.sin(bearing), math.cos(bearing)))
+    frame = np.array((ahead, (-ahead[1], ahead[0])))  # hacia la cabeza y hacia la izquierda del animal
+    lift = spec['values']['base']['value'][2]
+
+    def place(points):
+        """Points of the frame of the animal, as (east, north, height over the foot of the base)."""
+        return np.column_stack([centre + points[:, :2] @ frame, points[:, 2] + lift])
+
+    parts = dinosaur_parts(spec)
+    seen = lambda name: shapely.MultiPoint(place(parts[name][0])[:, :2]).convex_hull
+    base = parts['base'][0]
+    top = base[base[:, 2] == 0]  # cada anillo aporta sus dos esquinas de arriba
+    ring = np.concatenate([top[0::2], top[1::2][::-1]])
+    whole = shapely.union_all([shapely.Polygon(place(ring)[:, :2]), *[seen(name) for name in parts if name != 'base']])
+    return {'kind': 'dinosaur', 'whole': whole, 'front': centre, 'parts': parts, 'place': place,
+            'clear': (whole, 0.3)}  # ninguna copa la toca
 
 def _chapel_plan(spec, block, streets):
     """The front is the wall on the side of the box around the outline that is nearest to the street."""
@@ -861,6 +955,18 @@ def _meeting(pieces, shape, h):
         _block(pieces, g, -4, h['southWall'][0], (BROWNSTONE, 0))
     pieces.painted(WARM_STONE, first)
 
+def _dinosaur(pieces, shape, h):
+    """The stone base and, over it, the figure in rust. Horns, jaw and arms are too small to be seen from afar."""
+    def put(name, style, tint, far=True):
+        verts, tris = shape['parts'][name]
+        world = shape['place'](verts) + (0, 0, pieces.base)
+        pieces.add((world, tris), style, float(world[:, 2].max() - pieces.base), tint, far=far)
+
+    put('base', BROWNSTONE, 0)
+    pieces.painted(WARM_STONE, 0)
+    for name in shape['parts']:
+        if name != 'base': put(name, WALL, RUST, far=not name.startswith(('jaw', 'horn', 'arm')))
+
 def _smooth(style, tint, top):
     """A v that the engine leaves without windows (above top) and without the shade it draws under a sill, which does
     not depend on the height. 11,25 falls half way up a floor of brick."""
@@ -950,7 +1056,7 @@ def parts(shape, spec, base):
     pieces = _Pieces(base, shape['kind'] != 'salon')
     by_kind = {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank, 'glorieta': _bandstand,
                'artes': _artes, 'regional': _regional, 'turismo': _tourism, 'catedral': _cathedral, 'grada': _stand,
-               'centro': _astro, 'encuentro': _meeting}
+               'centro': _astro, 'encuentro': _meeting, 'dinosaur': _dinosaur}
     by_kind[shape['kind']](pieces, shape, h)
     return pieces.found
 
@@ -1664,6 +1770,10 @@ def records(shape, spec, base):
     as height of the building."""
     h = {k: e['value'] for k, e in spec['values'].items()}
     if shape['kind'] == 'glorieta': return [(shape['whole'], h['spireTop'])]
+    if shape['kind'] == 'dinosaur':
+        # cajas chicas, para que no responda el agua ni el sendero
+        top = h['base'][2] + max(float(v[:, 2].max()) for v, _ in shape['parts'].values())
+        return [(g, top) for g in _boxes(shape['whole'], 1.0)]
     if shape['kind'] == 'encuentro': return [(g, top) for part, top in shape['solids'] for g in _boxes(part)]
     if shape['kind'] == 'grada':
         # tramos cortos: una sola caja sobre una grada girada daría su nombre desde la cancha
@@ -1746,7 +1856,7 @@ def build(out, spec, shape, old):
     hit = shapely.STRtree(shapely.polygons(base_tris[:, :, :2])).query(shapely.Point(front), predicate='intersects')
     if not len(hit): _stop(spec, 'there is no ground in front of it')
     base = float(pitches._plane(base_tris[hit[0]], *front))
-    if shape['kind'] in ('grada', 'centro', 'encuentro'):  # tan largos como para tener desnivel: se asientan sobre su punto más alto
+    if shape['kind'] in ('grada', 'centro', 'encuentro', 'dinosaur'):  # tan largos como para tener desnivel: se asientan sobre su punto más alto
         tree = shapely.STRtree(shapely.polygons(base_tris[:, :, :2]))
         ring = shapely.get_coordinates(shapely.segmentize(shape['whole'].boundary, 1.0))
         points, found = tree.query(shapely.points(ring), predicate='intersects')
@@ -1826,6 +1936,11 @@ def draw(geo_dir, out):
     old, shape = flat_blocks(blocks), plan('encuentro', spec, blocks, None)
     clear_of(spec, shape['whole'], blockers(out, shape['whole'], rows, old))
     models.append((spec, shape, old))
+    spec = specs['dinosaurio']
+    shape = plan('dinosaur', spec, None, None)
+    # además de calles, veredas y edificios, tampoco puede caer en el agua ni sobre un sendero
+    clear_of(spec, shape['whole'], ground_blockers(out, shape['whole'], rows, pitches.layers(geo_dir)))
+    models.append((spec, shape, []))
     for spec, shape, old in models:
         build(out, spec, shape, old)
     return ', '.join(f'{spec["name"]} ({shape["whole"].area:.0f} m2)' for spec, shape, _ in models)
