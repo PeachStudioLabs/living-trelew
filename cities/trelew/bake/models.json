@@ -289,5 +289,27 @@
       "steps": { "value": 5, "origin": "photo", "estimated": true },
       "stripe": { "value": 0.9, "origin": "local knowledge", "estimated": true }
     }
+  },
+  "centro": {
+    "name": "Centro Astronómico",
+    "kind": "centro",
+    "way": 524691617,
+    "frontBearing": { "value": 0, "origin": "photo", "estimated": true },
+    "values": {
+      "roof": { "value": 8, "origin": "photo", "estimated": true },
+      "curve": { "value": [8.3, 3.5], "origin": "photo", "estimated": true },
+      "bands": { "value": [[4.2, 5.3], [6.2, 7.3]], "origin": "photo", "estimated": true },
+      "ledge": { "value": [0.45, 5.55, 5.95], "origin": "photo", "estimated": true },
+      "door": { "value": [3.5, 3.2], "origin": "photo", "estimated": true },
+      "canopy": { "value": [6, 1.2, 3.4, 3.8], "origin": "photo", "estimated": true },
+      "wing": { "value": 13.8, "origin": "photo", "estimated": true },
+      "pilasters": { "value": [1.5, 1.2, 0.9], "origin": "photo", "estimated": true },
+      "wingWindows": { "value": [[1.0, 2.8], [4.3, 7.0]], "origin": "photo", "estimated": true },
+      "domeAt": { "value": [12, -4], "origin": "photo", "estimated": true },
+      "domeDiameter": { "value": 9, "origin": "photo", "estimated": true },
+      "domeTop": { "value": 13, "origin": "photo", "estimated": true },
+      "drum": { "value": [-13, -6, 3], "origin": "photo", "estimated": true },
+      "drumTop": { "value": 9, "origin": "photo", "estimated": true }
+    }
   }
 }
