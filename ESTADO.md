@@ -1,6 +1,6 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18)
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18; y los tres del tramo 17 del 2026-12-28)
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -17,13 +17,29 @@
 | 10 | Techos turquesas (depende del 6) | mergeado (PR #13) |
 | 11 | Barrios con nombre | mergeado |
 | 12 | Estadios de Huracán y de Racing: gradas blancas con detalles rojos | mergeado (PR #15) |
-| 16 | Centro Astronómico con forma propia: va después del 12 | en PR |
-| 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | pendiente |
+| 16 | Centro Astronómico con forma propia: va después del 12 | mergeado (PR #16) |
+| 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | en PR |
 | 13 | Vistas, créditos y aeropuerto | pendiente |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 | 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
 
-**Siguiente paso:** tramo 17 cuando se mergee el PR del tramo 16. El 2026-12-28 la persona responsable aprobó las capturas del tramo 16 (escenario 32) y el commit, sin pedir cambios.
+**Siguiente paso:** tramo 13 cuando se mergee el PR del tramo 17. El 2026-12-28 la persona responsable aprobó las capturas del tramo 17 (escenario 32), el diff del motor (escenario 44, 2 líneas) y el commit, sin pedir más cambios.
+
+**Tercer ajuste del tramo 17, aprobado el 2026-12-28:** la persona responsable vio las primeras capturas. No es una vuelta de revisión: los revisores todavía no corrieron. Los cambios del tramo siguen en la rama, sin commit. El detalle está en la spec.
+- Techo casi negro en el cuerpo curvo y en el disco del cilindro rosa. Se mide primero: 5 líneas en total en `buildings.ts` (hoy 1) y ningún otro archivo del motor. Si no entra, se para y se avisa.
+- Piedra de la base y del muro sur más cálida y marrón, con lo que el motor ya tiene.
+- Anillo que se lea crema también en sombra, con los colores que ya hay; si no alcanza, se deja y se anota.
+- Aceptados como están: la curva, que se aparta unos 6 m de la cuerda, y el rosa final, `vec3(1.6,.39,.42)`.
+- Los checks de la vuelta 1 son anteriores a este ajuste: se corren de nuevo.
+
+**Segundo ajuste del tramo 17, aprobado el 2026-12-28:** la persona responsable vio el diff del motor (1 línea), los tonos y el plano del contorno, y aprobó la línea con tres ajustes. El detalle está en la spec.
+- Rosa más claro y hacia el coral, en la misma línea. Vuelve a ver el diff antes del commit.
+- Cuerpo curvo pegado al lado este del bloque azul, desde unos 20 m más al norte.
+- Se quita la detección `428a8d52…` (27 m²): no hay nada construido ahí.
+
+**Ajuste del tramo 17, aprobado el 2026-12-28:** se suma el anillo bajo color crema al este del cuerpo curvo, estimado a ojo y con colores que el motor ya tiene. Siguen el tope de 5 líneas y los tres tonos nuevos.
+
+**Tramo 16, cerrado:** el 2026-12-28 la persona responsable aprobó las capturas (escenario 32) y el commit, sin pedir cambios.
 
 **A confirmar en las capturas del tramo 12:** el lugar de la franja roja en las gradas sin techo (interpretación nuestra), que la grada del noreste de Racing es blanca, que la grada blanca de Huracán mira a la cancha del estadio y que la otra cancha se vea verde y sin líneas.
 
@@ -49,11 +65,205 @@
 
 **Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 2 (tramo 16; la 1 volvió al Builder y cerró en la 2). El tramo 12 cerró en la 3. El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 3 (tramo 17; la 1 y la 2 volvieron al Builder y cerró en la 3). El tramo 16 cerró en la 2. El tramo 12 cerró en la 3. El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Revisión del tramo 17 de la etapa 1, vuelta 3 (2026-12-28)
+Decisión: **aprobado**, sin bloqueantes. Código confirmó resuelto el de la vuelta 2 (el rosa exacto en el test del escenario 44). Seguridad, UX y UI valen de la vuelta 1, que ya incluía el tercer ajuste: después cambiaron `models.py`, los tests y `ESTADO.md`, y el Builder informa los mismos triángulos y árboles. Bloqueantes descartados en las tres vueltas: ninguno.
+
+**Ruta:** `PR`, 9 archivos. Toca el motor (2 líneas agregadas, tope de 5), como marca la spec.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 17 de la etapa 1"). Agregar los 9 archivos por nombre: `revisiones/` no entra. Repetir antes la búsqueda de claves, porque `ESTADO.md` cambió después de los checks.
+
+**Antes del commit** (persona responsable, que ya recibió las dos cosas):
+- Aprobar el diff del motor (escenario 44): los tres tintes de pared y el techo casi negro.
+- Aprobar las capturas de `capturas-tramo-17/` (escenario 32). A confirmar en ellas:
+  - los tonos, y que el casi negro se ve gris muy oscuro y algo cálido de día;
+  - el lugar, el tamaño y el techo claro del anillo, que en sombra se lee gris claro y no crema;
+  - la punta sur, que sobresale unos metros del cilindro rosa, y la piedra, marrón y lisa;
+  - de cerca, la línea gris azulada en el canto de la base del cilindro rosa y el borde blanco escalonado bajo el alero del cuerpo curvo;
+  - el cuadrado algo más oscuro sobre el techo curvo (variación del motor);
+  - que de noche no hay ventanas encendidas, y el cuerpo curvo y el disco del cilindro rosa se ven negros, casi sin volumen.
+
+**Revisiones manuales pendientes** (lista completa, para la descripción del PR; no se abrió el navegador en la revisión)
+- Tocar cada pieza (bloque azul, cuerpo curvo al norte y al sur, tramo verde, los dos cilindros, anillo y muro sur): siempre el mismo nombre. El muro, de 1 m de grosor, en particular. En un teléfono real, también las piezas chicas a media distancia.
+- Tocar donde estaba la detección de 27 m² y el suelo junto a la curva: no aparece otro edificio.
+- La altura de la ficha cambia según la pieza, de 4 a 10 m; en el extremo sur del cuerpo curvo dice 8 m y no 6,5.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: nombre largo sin cortes, sin desplazamiento horizontal y ficha que se pueda cerrar.
+- "About" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores.
+- Los tests que necesitan `.geo/` o el mapa generado no corren en el CI. No se corrieron en local `docker build` ni `boston` con Node 20.19.
+
+**A "Pendientes":** las comparaciones que sobran en el test del escenario 44 (Código). Lo demás de Código, UX y UI ya estaba anotado. El de `highestGround`, previsto para este tramo, no se hizo: queda sin tramo.
+
+## Correcciones del tramo 17 de la etapa 1, vuelta 3 (2026-12-28)
+Hecho el único punto de la revisión de la vuelta 2: el test del escenario 44 exige el valor exacto de los tres tonos, rosa `vec3(1.6,.39,.42)` incluido, y se quitaron las comparaciones con el primer rosa. Probado en una copia fuera del repo: pasa sin cambios y falla con `vec3(1.5,.35,.36)`. Solo cambian `reconocible.test.ts` y `ESTADO.md`; el motor, el modelo, los textos y el mapa no se tocan.
+
+**Verificación:** typecheck ok; trelew 279 pasan y 1 saltado, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Sin `scripts/check.sh` (autorizado). La propuesta de commit no cambia.
+
+## Revisión del tramo 17 de la etapa 1, vuelta 2 (2026-12-28)
+Decisión: **vuelve al Builder**, vuelta 3. Un bloqueante de Código, comprobado. Los cinco de la vuelta 1 quedaron resueltos, según Código. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:2936-2940`: el escenario 44 fija el rosa aprobado, `vec3(1.6,.39,.42)`, y el test solo lo compara con el primer rosa descartado (`first`): otro rosa parecido también pasaría. Exigir el valor exacto, como ya se hace con el azul y el verde en la línea 2940. Con eso, las comparaciones con `first` sobran y se pueden quitar. Comprobar que el test falla con otro rosa, por ejemplo `vec3(1.5,.35,.36)`, sin dejar ese cambio en el motor.
+
+Nada más: sin tocar el motor, el modelo ni los textos. No hace falta generar el mapa ni rehacer las capturas.
+
+**Revisores de la vuelta 3:** Código. Seguridad, UX y UI valen de la vuelta 1. El aviso 4 de los checks de la vuelta 3 no se aplica: el tercer ajuste se construyó antes de que corrieran esos revisores (`buildings.ts`, `models.json` y los textos no cambiaron después, y el informe de UI ya describe el techo casi negro). Después solo cambiaron `models.py`, los tests y `ESTADO.md`, y el Builder informa los mismos triángulos y árboles.
+
+**Ruta:** `PR`, 9 archivos. Toca el motor (2 líneas), como marca la spec.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 17 de la etapa 1"). Agregar los 9 archivos por nombre: `revisiones/` no entra.
+
+**Revisiones manuales pendientes:** las mismas de la vuelta 1, en la sección siguiente a las correcciones. Bloqueantes descartados: ninguno.
+
+## Correcciones del tramo 17 de la etapa 1, vuelta 2 (2026-12-28)
+Hechos los ocho puntos de la revisión de la vuelta 1. No se toca el motor, `city.json`, `registry/map.json` ni `models.json`.
+1. La curva se exige entre 5,5 y 6,5 m, en el contorno inventado (6,17) y en el real (5,99). No hizo falta ajustar `meetingFixture`.
+2. `blockers` (calles, veredas y otros edificios) es común al salón y al Centro de Encuentro. `obstacles` conserva su firma y suma la torre.
+3. `detection` es común a `find` y `detected`, con el mismo mensaje.
+4. Sin `east`. En vez de `spot`, un test sobre el mapa generado: en el lugar real de la detección quitada (leído de los datos originales de Overture) no hay ningún triángulo de edificio. Contra el mapa de antes del tramo encuentra 2; ahora, 0.
+5 y 6. `ring_shape`, `ring_diameter` y `cylinder_diameter`.
+7. El 43 comprueba las ventanas del cilindro rosa y del tramo verde, el vidrio y los parantes del cuerpo curvo, en los dos contornos. Probado: falla si `_sheet` descarta las piezas. Al oeste quedan solo 2 parantes: el bloque azul, el tramo verde y el cilindro rosa tapan el resto.
+8. `'clear'` no quitaba ningún árbol (0 de 963 en los tiles de la zona): se sacó.
+
+**Verificación:** typecheck ok; trelew 279 pasan y 1 saltado, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres; `sh -n` ok; Betterleaks sin hallazgos. No hay linter. Mapa generado de nuevo: los mismos triángulos y árboles. Solo cambia el orden en que quedan guardados siete tiles lejanos (`l`), lejos del edificio, y la versión en `meta.json`. Las capturas valen como están. Mismos 9 archivos; la propuesta de commit no cambia.
+
+## Revisión del tramo 17 de la etapa 1, vuelta 1 (2026-12-28)
+Decisión: **vuelve al Builder**. Cinco bloqueantes de Código, los cinco comprobados. Seguridad, UX y UI aprobaron. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:3909`: el escenario 43 pide que la curva se aparte unos 6 m de la cuerda, con 0,5 m de tolerancia, y el test solo exige más de 5. Acotar entre 5,5 y 6,5, para el contorno inventado y el real. Si el inventado no entra, se ajusta ese contorno (`meetingFixture`), no la tolerancia ni el modelo.
+2. **Bloqueante** (Código). `cities/trelew/bake/models.py:1820-1821`: la búsqueda de otros edificios (12 m², 1 m) y el diccionario de calles y edificios repiten `obstacles` (`:198-199`). Un ayudante común para los dos; el salón conserva su comprobación de la torre.
+3. **Bloqueante** (Código). `cities/trelew/bake/models.py:315-316`: `detected` repite la comprobación y el mensaje de `find` (`:142-143`). Un solo ayudante, con el mismo mensaje.
+4. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:3885` (`east`) y `:4119` (`spot`): se calculan y no se usan. Quitar `east`. Con `spot`, comprobar que en el lugar de la detección quitada no hay ningún edificio en el mapa generado, como pide el escenario 43, tomando el punto del lugar real de la detección; si no aporta nada sobre lo que ya se comprueba, quitarla y decir por qué en el informe.
+5. **Bloqueante** (Código). `cities/trelew/bake/models.py:370`, y sus usos en `:375` y `:377`: el identificador `anillo` está en castellano y el código va en inglés; por ejemplo, `ring_shape`.
+6. Sugerencia (Código). `cities/trelew/bake/models.py:366`: `tall` guarda el diámetro del anillo, no el alto. Un nombre que lo diga.
+7. Sugerencia (Código). `cities/trelew/tests/reconocible.test.ts`, escenario 43: comprobar que existen las ventanas del cilindro rosa, las del tramo verde y el vidrio y los parantes del cuerpo curvo. `_sheet` descarta sin aviso las piezas tapadas.
+8. Sugerencia (Código). `cities/trelew/bake/models.py:380`: medir si `'clear'` quita algún árbol. Si no quita ninguno, sacarlo. Si quita, dejarlo y anotar cuántos en el informe, sin tocar textos.
+
+**Después:** generar el mapa de nuevo y comprobar que no cambia ningún triángulo ni ningún árbol respecto del actual. Si es igual, las capturas valen como están. Sin tocar el motor, los textos (`city.json`, `registry/map.json`) ni `models.json`.
+
+**Revisores de la vuelta 2:** Código. Seguridad, UX y UI valen de la vuelta 1, mientras no cambien el mapa, los textos ni el motor.
+
+**Ruta:** `PR`, 9 archivos. Toca el motor (2 líneas), como marca la spec.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 17 de la etapa 1"). Agregar los 9 archivos por nombre: `revisiones/` no entra.
+
+**Se suma a lo que confirma la persona responsable en las capturas** (UI y UX)
+- El canto de arriba de la base de piedra del cilindro rosa se ve de cerca como una línea gris azulada, entre el rosa y el marrón.
+- El borde blanco bajo el alero del cuerpo curvo queda escalonado, de cerca.
+- Sobre el techo curvo aparece un cuadrado algo más oscuro: es la variación que el motor pone en los techos.
+- De noche no hay ventanas encendidas, y el cuerpo curvo y el disco del cilindro rosa se ven negros, casi sin volumen.
+
+**Revisiones manuales pendientes**, también para la descripción del PR (no se abrió el navegador en la revisión)
+- Ver el diff del motor (escenario 44) y aprobar las capturas (escenario 32), con lo anotado en la sección "Tramo 17 de la etapa 1".
+- Tocar cada pieza (bloque azul, cuerpo curvo al norte y al sur, tramo verde, los dos cilindros, anillo y muro sur): siempre el mismo nombre. El muro, de 1 m de grosor, en particular. En un teléfono real, también las piezas chicas a media distancia.
+- Tocar donde estaba la detección de 27 m² y el suelo junto a la curva: no aparece otro edificio.
+- La altura de la ficha cambia según la pieza, de 4 a 10 m; en el extremo sur del cuerpo curvo dice 8 m y no 6,5.
+- Ficha y "About" en 375, 768 y 1280 px y con texto al 200 %: nombre largo sin cortes, sin desplazamiento horizontal y ficha que se pueda cerrar.
+- "About" solo con teclado: abrir, leer, cerrar con Escape, foco visible. Consola sin errores.
+- Los tests que necesitan `.geo/` o el mapa generado no corren en el CI. No se corrieron en local `docker build` ni `boston` con Node 20.19.
+- Bloqueantes descartados: ninguno.
+
+## Tramo 17 de la etapa 1: Centro de Encuentro Trelew Laguna (2026-12-28, rama `nuevo/centro-de-encuentro`)
+**Escenarios:** 20, 22, 23, 43, 44 y 45. El 32 (capturas) espera aprobación.
+
+**Archivos (9):** `bake/models.py`, `bake/models.json`, `bake/exceptions.json`, `registry/map.json`, `city.json`, `tests/reconocible.test.ts` (todos en `cities/trelew/`), `web/src/engine/buildings.ts`, la spec y `ESTADO.md`.
+
+**Modelo:** reemplaza las cinco detecciones. Bloque azul, cuerpo curvo vidriado con parantes, tramo verde con ventanas, cilindro rosa sobre base de piedra, cilindro verde suelto, anillo crema y muro de piedra en la punta sur. Se quita `428a8d52-49a0-4c12-a2be-d20b4da3d148` (27 m²).
+
+**La curva, recalculada con las coordenadas originales:** cuerda 77,6 m, eje 78,9 m, se aparta 6,0 m de la cuerda y termina rumbo sudeste (135°). Un arco de círculo daba unos 4 m: se marcó más porque así se parece más a las fotos, y las condiciones del escenario 43 se cumplen. Aceptada el 2026-12-28; la spec ya anota 6 m.
+
+**Motor:** 2 líneas agregadas en total, ninguna cambiada ni quitada, en un solo archivo (medido antes de tocar el modelo; el tope es 5). La de paredes: rosa `vec3(1.6,.39,.42)`, azul y verde. La nueva: `if(tint==16) roof=vec3(.022);`, solo techo.
+
+**Tercer ajuste, hecho el 2026-12-28**
+- Techo casi negro por la vía A (tinte 16, propio): solo suma una línea y no ata el techo a ningún tono de pared. La vía B pedía tocar la línea de paredes igual y dejaba el borde del cilindro rosa expuesto a oscurecerse. Lo llevan la bóveda y el disco del cilindro rosa, también en los niveles `m` y `l`.
+- Piedra de la base y del muro sur: estilo 2 con byte 150, marrón `vec3(.52,.36,.28)`. Se probó el marrón del estilo 6, que se seguía viendo grisáceo.
+- Anillo: estilo 3 con byte 150, el crema `vec3(.76,.72,.65)`. **No alcanza: en sombra se sigue leyendo gris claro, no crema.** Se probó también el crema amarillento del estilo 0, que en sombra se ve verdoso. Queda como dice la spec: se deja y se anota.
+- Las piezas de piedra y del anillo llevan su propio byte de color; el resto del modelo conserva el 28 y ningún otro modelo cambia.
+
+**Tests:** el 43 suma el techo casi negro (solo bóveda y disco, mirando hacia arriba), la piedra marrón común y el anillo en crema; el 44 suma el tinte 16 (neutro, más oscuro que cualquier otro techo del motor, solo techo) y la comprobación de que ninguna otra ciudad lo usa. Fallaron antes del cambio. Los que ya estaban del tramo siguen, con los selectores ajustados al tinte nuevo.
+
+**Comprobado:** typecheck ok; trelew 277 pasan y 1 saltado, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres; `sh -n` y `py_compile` ok; Betterleaks sin hallazgos. No hay linter. Mapa generado de nuevo: contra el de las primeras capturas solo cambian triángulos de este edificio, en `b`, `m` y `l`; `g`, `t` y `f` son iguales.
+
+**Revisión manual**
+- Ver el diff del motor, con las 2 líneas, antes del commit (escenario 44).
+- Aprobar las capturas de `capturas-tramo-17/` (`encuentro-*-antes.png` y `-despues.png`; todas las "-despues" son nuevas). Confirmar en ellas los tonos, el lugar, tamaño y techo claro del anillo, y la punta sur, que sobresale unos metros del cilindro rosa.
+- El casi negro se ve gris muy oscuro y algo cálido de día, por la luz del sol del motor, y negro de noche.
+- La piedra se ve marrón y lisa: la textura de las fotos no se imita.
+- El anillo se lee gris claro en sombra, no crema.
+- `tonos-dia.png` y `tonos-noche.png`, en la misma carpeta, son de la primera pasada: no muestran el resultado actual.
+
+**Propuesta de commit**
+```
+Nuevo: Centro de Encuentro Trelew Laguna, con sus colores
+
+Por qué: eran cinco bloques sueltos y no se reconocía. Además se quita una detección de 27 m² donde no hay nada construido.
+Zonas: receta de Trelew (cities/trelew/bake), registro de fuentes, "About", tests y, en web/src/engine/buildings.ts, tres tintes de pared y uno de techo.
+Cómo se probó: typecheck, tests y build de las tres ciudades; mapa regenerado y capturas antes y después.
+```
+
+## Checks del tramo 17 de la etapa 1, vuelta 4 (2026-12-28, rama `nuevo/centro-de-encuentro`)
+Vuelta de checks: 4, después de la corrección de la vuelta 3 de revisión (solo el test del escenario 44, rosa exacto). Resultado: **checks ok, esperando revisores** (solo Código, vuelta 3 de revisión). Sin `scripts/check.sh` (no existe en este repo): se corrieron los checks de la sección "Checks" de CLAUDE.md, como pidió la persona responsable. Node 22.24.0; `package.json`, lock y `.npmrc` sin cambios, así que no hizo falta `npm ci`.
+
+Corridos y en verde: typecheck; trelew 279 pasan y 1 saltado; boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío); build ok en las tres ciudades, con "Living Trelew" en `dist/index.html` (última corrida: trelew) y sin `%CITY_`. Betterleaks 2.0.3 sin hallazgos en el diff contra `main` y en `revisiones/`. Sin `.env` en el diff ni sin ignorar. Sin valores escritos a mano en las líneas agregadas. Sin lecturas nuevas de variables de entorno. El motor suma 2 líneas (ninguna cambiada ni quitada), dentro del tope de 5. Escenarios 20, 22, 23, 43, 44 y 45 tienen tests con su nombre; el 32 es revisión manual.
+
+**Avisos**
+1. `cities/trelew/tests/reconocible.test.ts`: 428 líneas agregadas y 30 quitadas contra `main`. La spec prevé el cambio de los edificios; lo decide el revisor de Código.
+2. Tests condicionales (`skipIf(!existsSync(PY))`, `describe.skipIf(!baked)`): no corren en el CI porque no hay `.geo/`; aquí corrieron y pasaron. No hay `.only` ni `.skip` fijos.
+3. Revisores: el tercer ajuste (techo casi negro, mapa y motor) cambió después de la vuelta 1 de Seguridad, UX y UI. Lo que dice ESTADO sobre que esos informes valen "mientras no cambien el mapa, los textos ni el motor" ya no se cumple: decidir si se vuelven a correr es de la persona responsable o del orquestador.
+4. Ruta: 9 archivos (límite 10). Toca el motor en 2 líneas, como marca la spec. Sin cambios en dependencias, variables de entorno, migraciones, la home ni formularios.
+5. `revisiones/` (13 archivos sin seguimiento) queda fuera del commit: agregar los 9 archivos por nombre.
+6. Propuesta de commit sin cambios: "Nuevo: Centro de Encuentro Trelew Laguna, con sus colores" (57 caracteres, tipo válido).
+
+## Checks del tramo 17 de la etapa 1, vuelta 3 (2026-12-28, rama `nuevo/centro-de-encuentro`)
+Vuelta de checks: 3, sobre el árbol actual (con el tercer ajuste y las correcciones de la revisión). Resultado: **checks ok, esperando revisores**. Las vueltas 1 y 2 ya figuraban ok más abajo; esta corrida las repite sobre los cambios vigentes. Sin `scripts/check.sh` (no existe en este repo): se corrieron los checks de la sección "Checks" de CLAUDE.md. Node 22.24.0; `package.json`, lock y `.npmrc` sin cambios, así que no hizo falta `npm ci`.
+
+Corridos y en verde: typecheck; trelew 279 pasan y 1 saltado; boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío); build ok en las tres ciudades, con el título "Living Trelew" en `dist/index.html` y sin `%CITY_`. Betterleaks 2.0.3 sin hallazgos en el diff contra `main`, en `cities/trelew/` y en `buildings.ts`. Sin `.env` en el diff ni en sin seguimiento. Sin valores escritos a mano en las líneas agregadas (solo se revisó el patrón, no se copió nada). Escenarios 20, 22, 23, 43, 44 y 45 tienen tests con su nombre; el 32 es revisión manual.
+
+**Avisos**
+1. `cities/trelew/tests/reconocible.test.ts`: 431 líneas agregadas y 30 quitadas (de `main`). La spec prevé el cambio de los edificios; el resto son reescrituras a funciones comunes. Lo decide el revisor de Código.
+2. Saltos condicionales en los tests (`it.skipIf(!existsSync(PY))` y `describe.skipIf(!baked)`): no corren en el CI porque no hay `.geo/`; aquí corrieron y pasaron. No hay `.only` ni `.skip` fijos.
+3. El conteo de tests de trelew es 279 pasan; la corrida anterior de ESTADO decía 277. Se anota por si hay un test nuevo o una mezcla de corridas.
+4. **Revisores:** el tercer ajuste cambió el mapa y el motor después de la vuelta 1 de Seguridad, UX y UI. Lo que ESTADO dice de esas vueltas ("valen mientras no cambien el mapa, los textos ni el motor") ya no se cumple: la decisión de volver a correrlos es de la persona responsable o del orquestador.
+5. Ruta: 9 archivos (límite 10). Toca el motor en 2 líneas agregadas, dentro del tope de 5 que fija la spec. Sin cambios en dependencias, variables de entorno, migraciones, la home ni formularios. Hay una URL de licencia CC BY en el texto de atribución: no es una lectura de datos ni un cambio de código.
+6. Alcance: todos los archivos son de `cities/trelew/`, `web/src/engine/buildings.ts`, la spec o `ESTADO.md`.
+7. `revisiones/` (13 archivos sin seguimiento) queda fuera del commit: agregar los 9 archivos por nombre.
+8. Propuesta de commit: "Nuevo: Centro de Encuentro Trelew Laguna, con sus colores" tiene 57 caracteres y tipo válido.
+9. No corrieron aquí: `docker build` (el daemon no está levantado) y `boston` con Node 20.19 (matriz del CI). Con Node 22.24 sí.
+
+## Checks del tramo 17 de la etapa 1, vuelta 2 (2026-12-28, rama `nuevo/centro-de-encuentro`)
+Vuelta de checks: 2, después del tercer ajuste. Resultado: **checks ok**. Sin `scripts/check.sh` (no existe en este repo): se corrieron los checks de la sección "Checks" de CLAUDE.md, como pidió la persona responsable. Node 22.24.0; `package.json`, lock y `.npmrc` sin cambios, así que no hizo falta `npm ci`.
+
+Corridos y en verde: typecheck; trelew 277 pasan y 1 saltado (el de siempre, escenario 29, de otro tramo); boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío); build ok en las tres ciudades, y en Trelew el título es "Living Trelew" y no quedan `%CITY_` en `dist/index.html`; pasos del CI `sh -n`, `compileall`, `node --check` y `docker compose config -q` ok. Betterleaks 2.0.3 sin hallazgos en el diff contra `main`, en los archivos de `cities/trelew/` y en `buildings.ts`. Sin contraseñas escritas a mano en las líneas agregadas; sin `.env` en el diff. Escenarios 20, 22, 23, 43, 44 y 45 tienen tests que pasan (filtro por nombre: 2, 6, 3, 18, 4 y 3 tests). El 32 es revisión manual.
+
+**Avisos**
+1. `cities/trelew/tests/reconocible.test.ts`: 388 líneas agregadas y 30 quitadas (de `main`). La spec prevé el cambio de seis a siete edificios (dos líneas). El resto son reescrituras a funciones comunes (el test de "solo cambian archivos" y el de "suma 5 líneas o menos", también para el 17; la lista de ramas; el de "ninguna otra ciudad"). La spec no las nombra: lo decide el revisor de Código.
+2. Saltos condicionales en los tests: `it.skipIf(!existsSync(PY))` (unos 12) y `describe.skipIf(!baked)` ("Tramo 17 en el mapa generado"). No corren en el CI, porque no hay `.geo/`; aquí corrieron y pasaron. No hay `.only` ni `.skip` fijos.
+3. Los escenarios 20, 23, 44 y 45 tienen el número en el título del `describe`, no en cada `it`. Los tests pasan.
+4. `revisiones/` (sin seguimiento) queda fuera del commit: agregar los 9 archivos por nombre.
+5. Ruta: 9 archivos (límite 10), `PR`. Toca el motor (2 líneas en `buildings.ts`, autorizadas por la spec). Sin cambios en dependencias, variables de entorno, migraciones, la home ni formularios.
+6. Alcance: todos los archivos son de `cities/trelew/`, `web/src/engine/buildings.ts`, la spec o `ESTADO.md`.
+7. No corrieron aquí: `docker build` (el daemon no está levantado) y `boston` con Node 20.19 (la matriz del CI). Con Node 22.24 sí.
+8. Propuesta de commit: "Nuevo: Centro de Encuentro Trelew Laguna, con sus colores" tiene 57 caracteres y tipo válido.
+9. Para la revisión manual (escenario 32): el anillo crema se lee gris claro en sombra, como ya se anotó. Es lo que dice la spec, no es un fallo de checks.
+
+## Checks del tramo 17 de la etapa 1, vuelta 1 (2026-12-28, rama `nuevo/centro-de-encuentro`)
+Vuelta de checks: 1, anterior al tercer ajuste: hay que repetirlos. Resultado: **checks ok**. Sin `scripts/check.sh` (no existe en este repo): se corrieron los checks de CLAUDE.md, como pidió la persona responsable. Node 22.24.0; no cambian dependencias (`package.json` y lock sin cambios), así que no hizo falta `npm ci`.
+
+Corridos y en verde: typecheck; trelew 273 pasan y 1 saltado (el saltado es el escenario 29, de otro tramo, ya estaba en `main`); boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío); build ok en las tres ciudades, y el título de la página de Trelew está y no quedan `%CITY_` en `dist/index.html`; pasos del CI `sh -n`, `compileall`, `node --check` y `docker compose config -q` ok; Betterleaks 2.0.3 sin hallazgos en el diff contra `main` (la herramienta detecta un valor de prueba, así que el escaneo funciona); sin contraseñas escritas a mano en las líneas agregadas; sin `.env` en el diff. Escenarios 20, 22, 23, 43, 44 y 45 tienen tests con su nombre; el 32 es revisión manual.
+
+**Avisos**
+1. `cities/trelew/tests/reconocible.test.ts` quita 27 líneas de tests que ya estaban en `main`. La spec prevé el cambio del 22 (de seis a siete edificios) y de la lista de "cada valor es estimado". El resto son reescrituras: el test de "solo cambian archivos" y el de "suma 5 líneas o menos" del tramo 6 pasan a una función común (ahora también para el tramo 17), y la lista de ramas y el test de "ninguna otra ciudad" pasan a ayudantes. La spec no nombra esas reescrituras: lo decide el revisor de Código.
+2. Los tests con `it.skipIf(!existsSync(PY))` y el bloque "Tramo 17 en el mapa generado" (`describe.skipIf(!baked)`) no corren en el CI, porque no hay `.geo/`. Aquí corrieron y pasaron. Son saltos condicionales, no `.only` ni `.skip` fijos.
+3. Escenario 32 (capturas) es revisión manual y no cuenta como faltante. Los puntos a confirmar son los de la sección del tramo 17 (color del techo curvo y del disco, muro gris y liso).
+4. El paso `docker build` del CI no se corrió: el daemon de Docker no está levantado en este equipo. Tampoco se corrió `boston` con Node 20.19 (la matriz del CI): aquí se usó Node 22.24.
+5. Ruta: 9 archivos (límite 10). Toca el motor (`web/src/engine/buildings.ts`, 1 línea), que la spec autoriza para este tramo. Sin cambios en dependencias, variables de entorno, migraciones, la home ni formularios.
+6. Alcance: todos los archivos son de `cities/trelew/`, `web/src/engine/buildings.ts`, la spec o `ESTADO.md`. `revisiones/` (sin seguimiento) queda fuera del commit: agregar los 9 archivos por nombre.
+7. Propuesta de commit: "Nuevo: Centro de Encuentro Trelew Laguna, con sus colores" tiene 57 caracteres y tipo válido.
 
 ## Revisión del tramo 16 de la etapa 1, vuelta 2 (2026-12-28)
 Decisión: **aprobado**, sin bloqueantes. UI confirmó resuelto el ala izquierda y Código, los tres suyos; también revisó las líneas quitadas de tests anteriores: pasaron a ayudantes comunes o son listas que se amplían. UX vale de la vuelta 1: los textos no cambiaron. Bloqueantes descartados en las dos vueltas: ninguno.
@@ -2584,9 +2794,14 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Sin tramo asignado (Código, tramo 17), `cities/trelew/tests/reconocible.test.ts:2935` y `:2937-2939`: las comparaciones entre componentes del rosa, el azul y el verde sobran, porque la línea 2936 ya exige el valor exacto. Se pueden quitar.
+- Sin tramo asignado (Código, tramo 17), `cities/trelew/bake/models.py`: `faces(width)` de la torre del banco puede usar `_faces(square(width))`. Toca un modelo aprobado: solo con bake y comparación de tiles.
+- Tramo 13 (UX y UI, tramo 17), `cities/trelew/city.json:42` (`text.buildingRest`): la ficha dice "Footprint: OpenStreetMap and Overture" también en el Centro de Encuentro, de contorno estimado. Propuesta: "Footprint: OpenStreetMap and Overture, estimated for some landmarks."
+- Tramo 13 (UX, tramo 17), `cities/trelew/city.json:51` y `cities/trelew/registry/map.json:115`: "which part of the building each detection is, is our reading" no se entiende. Propuesta: "we decided which part of the building each detected shape corresponds to". De paso, no repetir "Centro de Encuentro" en frases seguidas ("Its outline", "Its name") y ajustar el test del escenario 45 si lo exige.
+- Sin tramo asignado (UI, tramo 17), `cities/trelew/bake/models.py:832-833`: el canto de la base de piedra del cilindro rosa se ve gris azulado de cerca. Un tono cálido, solo si la persona responsable lo pide al ver las capturas.
 - Sin tramo asignado (UI, tramo 16), `cities/trelew/bake/models.py:655-656`: los pilares del Centro Astronómico entran 4 m en el techo y desde arriba parecen barras. Acortar esa entrada solo si la persona responsable lo pide al ver las capturas.
 - Sin tramo asignado (UI, tramo 16), `cities/trelew/bake/models.py:677-680`: en la banda baja de la cúpula una cara sale en dos tonos. Falta ver si es la luz del motor.
-- Tramo 17 (Código, tramo 16), `cities/trelew/tests/reconocible.test.ts:606`: `highestGround` quedó entre el comentario sobre `pitches.plan()` y `samples`, que es lo que describe. Subirlo por encima.
+- Sin tramo asignado (Código, tramo 16; no se hizo en el 17), `cities/trelew/tests/reconocible.test.ts:606`: `highestGround` quedó entre el comentario sobre `pitches.plan()` y `samples`, que es lo que describe. Subirlo por encima.
 - Tramo 13 (Código y UX, tramo 16), `cities/trelew/city.json:50` y `cities/trelew/registry/map.json:115`: "Centro Astronómico" se repite en dos frases seguidas; propuesta, "Its outline and name come from OpenStreetMap". Hay que ajustar el test del escenario 45, que hoy exige el nombre repetido.
 - El comentario de `cities/trelew/bake.sh` enumera ocho piezas con forma propia: faltan la catedral, las gradas y el Centro Astronómico (visto en el tramo 16).
 - Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/models.json:221` y las otras cinco `stripe`: el ancho dice origen `local knowledge`, pero se ajustó sobre las capturas (0,9 m); lo que se sabe es que hay rojo. Ya figura como estimado.
@@ -2662,3 +2877,4 @@ Por qué: prueba de viabilidad del mapa 3D de Trelew; hace falta la carpeta de c
 Zonas: cities/trelew/ (city.json, bake.json, tests/), CLAUDE.md, specs/, ESTADO.md. No se toca el motor.
 Cómo se probó: new-city sin avisos; 10 tests propios en cities/trelew/tests/; typecheck, tests y build de trelew y tests de boston pasan; conteo con fetch_overture.py, repetido aparte con DuckDB.
 ```
+- Sin tramo asignado (visto en el tramo 17): al repetir el bake, algunos tiles lejanos (`web/public/city/l/`) guardan los mismos triángulos en otro orden. No cambia lo que se ve.

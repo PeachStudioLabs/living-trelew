@@ -1,7 +1,27 @@
 # Etapa 1: que se reconozca Trelew
 
 Estado: aprobada
-Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25, el 2026-12-26 y el 2026-12-27
+Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25, el 2026-12-26, el 2026-12-27 y el 2026-12-28
+
+**Tercer ajuste del tramo 17 (2026-12-28), aprobado por la persona responsable al ver las primeras capturas**
+- Techo casi negro para el cuerpo curvo y el disco hundido del cilindro rosa. Se mide primero y sigue el tope: 5 líneas en total en `buildings.ts` (hoy 1), sin otro archivo del motor. Si no entra, el Builder para y avisa. Las vías están en "Notas para construir los tramos 12, 16 y 17".
+- Piedra de la base del cilindro rosa y del muro sur: tono más cálido y marrón, con lo que el motor ya tiene.
+- Anillo: que se lea crema también en sombra, con los colores que ya hay. Si no alcanza, se deja y se dice.
+- Curva del cuerpo: se acepta como está. Se aparta unos 6 m de la cuerda, no 4.
+- Rosa final aprobado: `vec3(1.6,.39,.42)`.
+- Cambian los escenarios 43 y 44, las tablas del edificio, las reglas de color, las notas y el tramo 17. No cambian los archivos (9), la rama ni los revisores. La persona responsable vuelve a ver el diff del motor antes del commit.
+
+**Segundo ajuste del tramo 17 (2026-12-28), aprobado por la persona responsable al ver el diff del motor, los tonos y el plano del contorno**
+- Motor: aprobada la línea agregada en `buildings.ts`. Azul y verde quedan como están.
+- Rosa (tinte 13): más claro y hacia el coral, parecido a las fotos. Cambia solo su valor, en la misma línea. El tono final se confirma en las capturas, y la persona responsable vuelve a ver el diff antes del commit.
+- Cuerpo curvo: empieza unos 20 m más al norte y corre pegado al lado este del bloque azul, sin meterse en él. A ojo, sin calcar.
+- Se quita la detección de 27 m² entre el bloque azul y el tramo verde (`428a8d52…`): no hay nada construido ahí.
+- Cambian los escenarios 22, 41, 43 y 44, el contorno del edificio y el tramo 17, que pasa de 8 a 9 archivos por `exceptions.json`.
+
+**Ajuste del tramo 17 (2026-12-28), aprobado por la persona responsable ese día**
+- El anillo bajo color crema del Centro de Encuentro, que quedaba fuera, pasa a hacerse. Posición, medidas y forma son estimadas a ojo respecto del cuerpo curvo.
+- Usa los colores que el motor ya tiene: los tres tonos nuevos y el tope de 5 líneas no cambian. Tampoco los archivos, la rama ni los revisores.
+- Cambian los escenarios 43 y 45, las tablas del edificio, las notas y el tramo 17.
 
 **Ajuste de los tramos 12, 16, 17 y 18 (2026-12-27), aprobado por la persona responsable ese día**
 - Al aprobarlo sumó un dato: las gradas son blancas con detalles rojos, en los dos estadios.
@@ -97,7 +117,7 @@ Está resuelto cuando, con el mapa generado de nuevo, la persona responsable rec
 | Forma propia de nueve edificios: Salón San David, Capilla Tabernacl, Municipalidad, Banco de la Nación, glorieta, dos museos, Dirección de Turismo y catedral | `bake/` |
 | Techos rojos y turquesas | `web/src/engine/buildings.ts` y `bake/` |
 | Forma propia de cuatro lugares más: gradas de Huracán y de Racing, Centro Astronómico y Centro de Encuentro | `bake/` |
-| Paredes rosa, azul y verde (tramo 17) | `web/src/engine/buildings.ts` y `bake/` |
+| Paredes rosa, azul y verde, y techo casi negro (tramo 17) | `web/src/engine/buildings.ts` y `bake/` |
 | Materiales de otros edificios conocidos (tramo 18) | `bake.json`: `landmarks` |
 | Vistas guardadas de lugares y vista de apertura | `city.json`: `places`, `view` |
 | Quién lo hace, créditos y aclaraciones sobre lo estimado | `city.json`: `by`, `text.credits`, `text.more` |
@@ -116,7 +136,7 @@ También cambian esta spec y `ESTADO.md`.
 
 **No incluye**
 - Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades. Las únicas excepciones son las de los tramos 6 y 17.
-- En los cuatro lugares nuevos: tribunas interiores, asientos, vestuarios, torres de luz, cercos, autos, antenas, juegos, senderos y carteles. En el Centro de Encuentro, tampoco los galpones del este, la explanada del norte ni el anillo bajo color crema, que no está en ninguna fuente abierta.
+- En los cuatro lugares nuevos: tribunas interiores, asientos, vestuarios, torres de luz, cercos, autos, antenas, juegos, senderos y carteles. En el Centro de Encuentro, tampoco los galpones del este ni la explanada del norte.
 - Mandar el cambio del motor al proyecto original: si conviene, se decide aparte.
 - Líneas y arcos en las demás canchas de la ciudad.
 - Las construcciones que comparten contorno con la catedral, alrededor del patio: conservan su aspecto actual.
@@ -363,7 +383,7 @@ Alturas y medidas son **estimadas a ojo** sobre las imágenes, en números redon
 | **Estadio de Racing: grada central del sudoeste** | Grada blanca escalonada con techo a franjas rojas y blancas, que es su detalle rojo, más alta que las demás, abierta hacia la cancha | Techo a 8 m atrás y 7 m adelante; grada hasta 4 m; cantidad y ancho de las franjas | Lo mismo que en Huracán |
 | **Estadio de Racing: otras cinco gradas** | Blancas, escalonadas y sin techo, mirando a la cancha, con una franja roja a lo largo del borde superior | Alto 3 m; lugar y ancho de la franja (interpretación nuestra); la del noreste se ve gris desde arriba y va blanca, por conocimiento local; escalones más anchos y altos que los reales, para que se lean desde el aire | Escaleras de acceso, barandas, casetas |
 | **Centro Astronómico** | Dos plantas; frente blanco y curvo, con dos bandas de ventanas oscuras; pilares de ladrillo rojizo a los lados; entrada vidriada al centro, bajo un alero; techo gris claro; cúpula plateada a la derecha, visto de frente, hacia el fondo; tambor bajo y claro del lado opuesto | Techo 8 m; cúpula de 9 m de diámetro y 13 m de alto; tambor 9 m; radio de la curva; ancho de pilares y ventanas; lo que no muestra la foto queda simple | Antenas, chapas del techo, juntas, escalinata exterior, sombras de colores del parque |
-| **Centro de Encuentro Trelew Laguna** | Bloque azul de techo blanco al norte; cuerpo largo y curvo de techo oscuro abovedado que baja hacia la calle, con vidrio, y un tramo verde del lado oeste; cilindro rosa con base de piedra, ventanas chicas cuadradas y techo oscuro hundido detrás del borde; cilindro verde suelto, más chico; muro de piedra en la punta sur del cuerpo curvo | Bloque azul 9 m; cuerpo curvo 8 m de alto y 10 m de ancho; tramo verde 6 m; cilindro rosa 10 m de alto, con 2 m de piedra; cilindro verde 8 m de alto y 6 m de diámetro; los tres tonos | Letras del bloque azul, paneles del techo curvo uno por uno, estructura metálica, puerta roja, rejas |
+| **Centro de Encuentro Trelew Laguna** | Bloque azul de techo blanco al norte; cuerpo largo y curvo de techo casi negro abovedado que baja hacia la calle, con vidrio, y un tramo verde del lado oeste; cilindro rosa con base de piedra marrón cálida, ventanas chicas cuadradas y techo casi negro hundido detrás del borde; cilindro verde suelto, más chico; muro de la misma piedra en la punta sur del cuerpo curvo; anillo bajo de pared crema, con aberturas verticales, pegado al este del cuerpo curvo | Bloque azul 9 m; cuerpo curvo 8 m de alto y 10 m de ancho; tramo verde 6 m; cilindro rosa 10 m de alto, con 2 m de piedra; cilindro verde 8 m de alto y 6 m de diámetro; los tres tonos; anillo de 4 m de alto y 12 m de diámetro, con su lugar, la cantidad de aberturas y el interior (techo claro y plano, hundido detrás del borde: en las fotos no se distingue si es abierto) | Letras del bloque azul, paneles del techo curvo uno por uno, estructura metálica, puerta roja, rejas |
 
 **Dónde va el rojo en las gradas.** Que son blancas con detalles rojos es conocimiento local de la persona responsable. No dijo dónde va el rojo: la franja en el borde superior de las seis gradas sin techo es una interpretación nuestra, a confirmar en las capturas. En las dos techadas, el rojo es el del techo. No se toca el motor: ver "Notas para construir los tramos 12, 16 y 17".
 
@@ -393,16 +413,20 @@ Todo se ubica por identificador. Las imágenes solo sirven para reconocer qué e
 | Bloque azul | dato: la detección de 837 m² al norte, `478PQM4X+FC8F` |
 | Cilindro rosa | círculo con el centro y la superficie de la detección de 261 m², `478PQM4X+6HHV`: unos 18 m de diámetro |
 | Cilindro verde | centro de la detección de 52 m², `478PQM4X+7CMH`; diámetro a ojo, sin salirse del círculo de esa superficie |
-| Cuerpo curvo | **ninguna fuente lo dibuja entero.** Va de la esquina sudeste del bloque azul al vértice más al este de la detección del cilindro rosa, unos 59 m; el ancho (10 m) y la curva (unos 8 m hacia el oeste) son a ojo |
-| Tramo verde | entre el cuerpo curvo y el lado oeste, sobre las detecciones `478PQM4X+9G2H` y `478PQM4X+7GWM` |
+| Cuerpo curvo | **ninguna fuente lo dibuja entero.** Primero, un tramo recto de unos 20 m pegado por fuera al lado este del bloque azul: empieza unos 20 m al norte de su esquina sudeste y tiene el eje a 5 m de ese lado (medio ancho). Desde la esquina sigue en una sola curva suave, sin quiebre, hasta el vértice más al este de la detección del cilindro rosa, como antes. Ancho 10 m; cuerda de unos 78 m y eje de unos 79 m; la curva se aparta de la cuerda unos 6 m hacia el oeste (medido por el Builder y aceptado el 2026-12-28). Todo a ojo, sin calcar ninguna imagen |
+| Tramo verde | sobre las detecciones `478PQM4X+9G2H` y `478PQM4X+7GWM`, y desde ellas hasta la cara oeste del cuerpo curvo, para que no quede hueco |
+| Anillo crema | **ninguna fuente lo dibuja.** Círculo de unos 12 m de diámetro que toca la cara este del cuerpo curvo, hacia la mitad de su largo o algo más al sur. Todo a ojo, en números redondos y en proporción al cuerpo curvo, sin calcar ninguna imagen |
 
 - Qué parte del edificio es cada detección es una **interpretación**, no un dato.
 - Es otra excepción a "el contorno sale siempre de OpenStreetMap". La alternativa es dibujar antes el edificio en OpenStreetMap, con imágenes que ese proyecto autorice.
 - Las cinco detecciones se reemplazan. El Builder busca su identificador de Overture, el que usa la receta: los códigos de esta tabla son los de Google.
+- **Por qué la curva es de unos 6 m:** con 8 m, un arco único que arrancara junto al bloque azul se metería en él. El plano daba unos 4 m; el Builder recalculó con las coordenadas originales (cuerda 77,6 m, eje 78,9 m, 6,0 m de separación) porque así se parece más a las fotos y cumple el escenario 43. La persona responsable la aceptó en las capturas: no se vuelve a tocar.
+- **Una sexta detección se quita, no se reemplaza:** `428a8d52…` (Overture, 27 m²), entre el bloque azul y el tramo verde. La persona responsable confirmó el 2026-12-28 que no hay nada construido ahí. Va en `falseBuildings` de `exceptions.json`, como las del tramo 2, con identificador completo, motivo y confirmación, y sin `pitch`. El Builder lee el identificador completo en los datos originales de Overture: tiene que haber uno solo que empiece así, con esa superficie y en ese lugar. Si no, para y avisa.
 
-**Reglas de los colores de pared en el motor (tramo 17)**
-- Leído en `web/src/engine/buildings.ts`: hoy no hay forma de pintar una pared de rosa, azul o verde. Los tintes 13, 14 y 15 están libres. Una línea como la del tramo 6, que cambie solo la pared, debería alcanzar; está leído, no probado.
-- **Primero se mide.** Límite: un solo archivo y 5 líneas agregadas o cambiadas. La persona responsable ve el diff antes de darlo por hecho; si se pasa, se para y ella decide.
+**Reglas de los colores del tramo 17 en el motor**
+- Paredes: los tintes 13 (rosa, `vec3(1.6,.39,.42)`, aprobado), 14 (azul) y 15 (verde), en una línea. Ya está hecha.
+- Techo casi negro (tercer ajuste): el motor no tiene hoy un techo así de oscuro. Vías válidas, en "Notas para construir los tramos 12, 16 y 17".
+- **Primero se mide.** Límite para todo el tramo, paredes y techo juntos: un solo archivo y 5 líneas agregadas o cambiadas. La persona responsable ve el diff antes de darlo por hecho; si se pasa, se para y ella decide.
 - No nombra lugares ni cambia nada en Boston ni en Seattle.
 - Si no se hace, el edificio conserva su forma con paredes blancas.
 - Va en el mismo commit que el edificio, porque sin él los colores no se ven. Es una línea aislada: se puede quitar sin deshacer el resto.
@@ -543,7 +567,7 @@ Escenario 5: la receta propia no reemplaza al motor
 Escenario 22: solo se quita lo confirmado
   Dado la lista de edificios falsos de exceptions.json, cada uno con identificador, motivo y confirmación
   Cuando se ejecuta la receta
-  Entonces esos edificios no llegan al mapa: hoy son seis, los cinco de la tabla "Medido" y la detección de 17 m² junto al Salón San David (confirmado el 2026-12-23)
+  Entonces esos edificios no llegan al mapa: desde el tramo 17 son siete, los cinco de la tabla "Medido", la detección de 17 m² junto al Salón San David (confirmado el 2026-12-23) y la de 27 m² junto al Centro de Encuentro, 428a8d52… (confirmado el 2026-12-28)
   Y el total de edificios baja exactamente en esa cantidad
   Y los demás edificios dentro de canchas, del hipódromo y de los cementerios siguen estando
   Y la receta rechaza quitar un edificio que viene de OpenStreetMap
@@ -721,7 +745,7 @@ Escenario 41: las canchas de los estadios y sus vecinas se ven enteras
   Entonces cada una tiene su superficie de cancha y ningún edificio, grada ni copa de árbol encima
   Y el suelo base no la tapa: medido cada 1 m, queda por debajo de la cancha
   Y la detección 5240c007-6cbe-4919-bc4b-7ee63415d05c no se dibuja, y la 261755891 conserva sus líneas y arcos
-  Y exceptions.json sigue con los mismos seis edificios falsos
+  Y el tramo 12 no agrega edificios falsos a exceptions.json: los seis que había siguen, y el séptimo lo suma el tramo 17
 ```
 ```
 Escenario 42: el Centro Astronómico tiene forma propia
@@ -741,8 +765,17 @@ Escenario 43: el Centro de Encuentro tiene forma propia
   Dado las cinco detecciones de "Contorno del Centro de Encuentro", por su identificador de Overture
   Cuando se genera el mapa
   Entonces el modelo las reemplaza y no queda ninguna dibujada aparte
-  Y hay un bloque azul de techo blanco, un cuerpo curvo de techo oscuro, un tramo verde, un cilindro rosa y uno verde suelto
-  Y el cuerpo curvo toca el bloque azul y el cilindro rosa, sin hueco, y el cilindro verde no toca nada
+  Y hay un bloque azul de techo blanco, un cuerpo curvo de techo casi negro, un tramo verde, un cilindro rosa y uno verde suelto
+  Y el techo hundido del cilindro rosa lleva el mismo casi negro que el cuerpo curvo, y ninguna otra pieza que deba verse clara lo lleva
+  Y la base del cilindro rosa y el muro sur llevan la misma piedra: un color del motor más cálido y marrón que el gris de las primeras capturas
+  Y la curva se aparta unos 6 m de la cuerda, con 0,5 m de tolerancia
+  Y hay un anillo bajo de pared crema, con aberturas verticales y techo claro por debajo del borde
+  Y el anillo toca la cara este del cuerpo curvo, sin hueco, es más bajo que él y no toca ninguna otra pieza
+  Y el anillo usa colores que el motor ya tenía, no uno de los tres nuevos
+  Y el cuerpo curvo corre pegado al lado este del bloque azul, sin hueco, desde unos 20 m al norte de su esquina sudeste, con 1 m de tolerancia
+  Y el cuerpo curvo no se mete en el bloque azul: sus contornos se tocan sin superponerse, con 0,1 m de tolerancia
+  Y el cuerpo curvo toca también el cilindro rosa y el tramo verde, sin hueco, y el cilindro verde no toca nada
+  Y la detección 428a8d52…, de 27 m², no se dibuja, y en su lugar no hay ningún edificio
   Y las alturas coinciden con los valores anotados, con 0,5 m de tolerancia
   Y el modelo no pisa calzadas, veredas ni otros edificios, y los galpones del este no cambian
   Y al tocarlo aparece "Centro de Encuentro Trelew Laguna"
@@ -750,12 +783,15 @@ Escenario 43: el Centro de Encuentro tiene forma propia
   Y si falta una detección, el bake se detiene con un mensaje que nombra el Centro de Encuentro
 ```
 ```
-Escenario 44: colores de pared, mínimos y sin efecto en otras ciudades
-  Dado los tres tintes de pared nuevos en web/src/engine/buildings.ts
+Escenario 44: colores de pared y techo casi negro, mínimos y sin efecto en otras ciudades
+  Dado los tres tintes de pared nuevos y el techo casi negro en web/src/engine/buildings.ts
   Cuando se lee el diff del tramo 17 y se corren typecheck, tests y build de las tres ciudades
-  Entonces cambian 5 líneas de código o menos, y ningún otro archivo del motor
-  Y la persona responsable vio ese diff y lo aprobó antes del commit
-  Y los tintes nuevos cambian la pared y no el techo
+  Entonces cambian 5 líneas de código o menos en total, paredes y techo juntos, y ningún otro archivo del motor
+  Y la persona responsable vio ese diff y lo aprobó antes del commit: con el techo casi negro, lo vuelve a ver
+  Y el rosa es vec3(1.6,.39,.42), aprobado el 2026-12-28, y azul y verde no cambian
+  Y el techo casi negro es más oscuro que cualquier otro color de techo del motor, y neutro: ni rojizo ni azulado
+  Y si lleva un número propio, ese tinte cambia solo el techo, y los tres de pared solo la pared
+  Y si lo lleva uno de los tres de pared, los otros dos cambian solo la pared, y las piezas que necesitan techo claro lo llevan aparte
   Y los tintes que ya existían, incluidos los de techo, no cambian
   Y el diff no nombra ninguna ciudad ni lugar, y ninguna otra ciudad usa los números nuevos
   Y si el cambio pasa el límite, el Builder para y la persona responsable decide
@@ -768,6 +804,7 @@ Escenario 45: lo estimado de los cuatro lugares se dice estimado
   Y que los contornos de las gradas y del Centro Astronómico salen de OpenStreetMap
   Y que las gradas blancas con detalles rojos son conocimiento local, y el lugar de la franja roja es estimado
   Y que el contorno del Centro de Encuentro es estimado, una versión modificada de datos de Google Open Buildings (CC BY 4.0) a través de Overture, y que su nombre es conocimiento local
+  Y que el cuerpo curvo y el anillo crema no están en ninguna fuente abierta: su lugar, forma y medidas son estimados a ojo
   Y "About" lo dice en inglés y en palabras simples
   Y ningún archivo incluye las imágenes, sus rutas, enlaces a ellas ni nombres de personas
 ```
@@ -953,6 +990,16 @@ Del ajuste de los tramos 12, 16 y 17: el parecido del 40, el 42 y el 43 con las 
 - **Suelo sobre las canchas:** primero se mide. Solo si alguna queda tapada se aplica la técnica del tramo 3 en `bake/pitches.py`, sin agregarle líneas ni arcos. Si no alcanza, se para y se muestra.
 - **Recorte de OpenStreetMap:** si el que usa el mapa no trae estos ways, se para y se avisa. Cambiarlo puede mover otras partes de la ciudad.
 - **Varias detecciones, un modelo:** `build()` ya reemplaza varios bloques juntos, si están en el mismo tile de 1 km. Según las coordenadas, los cinco del Centro de Encuentro lo están.
+- **Anillo crema del Centro de Encuentro:** es una pieza más del mismo modelo, no un edificio aparte. Pared con el crema de la piedra que ya usan Artes Visuales y Turismo (`ARTS` y `TOURISM` en `bake/models.py`), aberturas como piezas oscuras y techo claro con el tinte 9. No suma tintes ni líneas en `buildings.ts`. De lejos conserva el volumen; las aberturas pueden perderse.
+- **Techo casi negro del Centro de Encuentro (tercer ajuste).** Leído en el código, no probado:
+  - El tinte ocupa un byte entero (0 a 255) en los tiles, y `bake/models.py` ya lo escribe sin pasar por `tools/`. El sombreado usa 1, 2, 3, 5, 6 y 9 a 15. El 4, el 7, el 8 y del 16 en adelante no pintan nada, y ninguna ciudad los usa.
+  - **Vía A:** un tinte propio que cambie solo el techo, por ejemplo el 16, en una línea junto a las de los tintes 10 a 15. Sumaría 2 líneas en total.
+  - **Vía B:** que uno de los tres tintes de pared pinte también el techo oscuro, sin número nuevo. En el modelo, los techos del bloque azul, del tramo verde y del cilindro verde ya van como piezas aparte. El borde superior del cilindro rosa no: lleva el tinte 13 y se oscurecería con él.
+  - El Builder elige entre las dos y anota por qué. Mide primero; si ninguna cumple el escenario 44, para y avisa. No busca una tercera vía sin preguntar.
+  - Un color de techo solo se ve en las caras que miran bastante hacia arriba (`up>.32`). La bóveda es baja y debería entrar entera: se comprueba.
+  - El techo curvo y el disco se conservan en los niveles `m` y `l`.
+- **Piedra de la base y del muro sur (tercer ajuste):** hoy es el estilo 6, que con el byte de color del modelo (`MEETING`) sale gris. Candidatos que ya están en el motor: el marrón del estilo 2, el marrón claro del estilo 4 o el del estilo 6; los dos últimos piden otro byte. Cambiar `MEETING` mueve también el anillo y los demás tonos: si hace falta otro byte, va solo en esas piezas y sin cambiar los demás modelos. No se imita la textura. Se elige sobre las capturas, de día y de noche.
+- **Anillo en sombra (tercer ajuste):** se prueba con los cremas que ya tiene el motor, por ejemplo uno más claro del estilo 3, sin líneas nuevas en `buildings.ts` y sin encender la luz de local de noche. Si en sombra sigue sin leerse crema, se deja como está y se anota en `ESTADO.md`.
 - **Tests del motor:** el escenario 20 admite `buildings.ts` solo en la rama del tramo 6, y el 29 busca los números 10 a 12. El tramo 17 suma su rama y los números nuevos, sin aflojar lo que ya controlan. Cada tramo suma su rama a la lista del 20.
 
 ### Notas para construir
@@ -1030,7 +1077,7 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 **Tramos 12, 16 y 17:** se marca lo mismo, solo cambios visibles en la home. Ruta `PR` en los tres.
 
 **Riesgos conocidos**
-- **Centro de Encuentro:** su contorno se deduce de detecciones parciales y el cuerpo curvo se estima. La forma puede diferir en varios metros de la real.
+- **Centro de Encuentro:** su contorno se deduce de detecciones parciales, y el cuerpo curvo y el anillo crema se estiman. La forma puede diferir en varios metros de la real.
 - **Segundo cambio en el motor:** otra línea propia en `buildings.ts`, que puede dar conflicto al traer mejoras del original. La limita el escenario 44.
 - **Estadios:** las gradas están vistas solo desde arriba. Alturas, columnas, escalones y el lugar del rojo se corrigen sobre las capturas.
 - **Motor:** es la primera vez que este fork cambia un archivo del original. Se limita a 5 líneas de `buildings.ts`, en un commit propio, para poder rehacerlo o quitarlo si hay conflicto.
@@ -1192,11 +1239,14 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 
 ### Tramo 17: Centro de Encuentro Trelew Laguna
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/centro-de-encuentro`, desde `main` con el 16 mergeado.
-- **Escenarios:** 20, 32 y 43 a 45.
-- **Commit (8 archivos):** los siete del 16 y `web/src/engine/buildings.ts`.
+- **Escenarios:** 20, 22, 23, 32 y 43 a 45.
+- **Commit (9 archivos):** los siete del 16, `web/src/engine/buildings.ts` y `bake/exceptions.json`.
 - **Primera línea propuesta:** `Nuevo: Centro de Encuentro Trelew Laguna, con sus colores`.
-- **Empieza por el motor** (escenario 44): se mide el cambio y se muestra el diff. Después se arma el contorno y se comprueba que cierra. Si algo no se cumple, se para antes de modelar.
-- **Capturas, antes y después:** desde los dos ángulos de las fotos, desde arriba, a media distancia y de noche; y los tres tonos de cerca, para aprobarlos.
+- **Empieza por el motor** (escenario 44): se mide el cambio y se muestra el diff. Después se arma el contorno y se comprueba que cierra. Si algo no se cumple, se para antes de modelar. Hecho y aprobado el 2026-12-28, con tres ajustes.
+- **Sigue con:** ajustar el rosa, quitar la detección `428a8d52…`, rehacer el contorno con el cuerpo curvo nuevo y modelar. Hecho el 2026-12-28.
+- **Falta (tercer ajuste):** el techo casi negro, que se mide primero; la piedra más cálida; y el anillo crema en sombra. Los tests de los escenarios 43 y 44 se actualizan con esto, sin aflojar lo demás: también el que comprueba que ninguna otra ciudad usa los números nuevos, si se suma uno.
+- **Antes del commit:** la persona responsable vuelve a ver el diff del motor, con el techo casi negro, y aprueba las capturas nuevas.
+- **Capturas, antes y después:** desde los dos ángulos de las fotos, desde arriba, a media distancia y de noche; y los tres tonos y el anillo crema de cerca, para aprobarlos. Del anillo se confirman el lugar, el tamaño y el techo claro.
 
 ### Tramo 18: materiales de otros edificios conocidos (antes, el 12; espera fotos)
 - **Edificios:** Shopping Portal Trelew, Museo Paleontológico Egidio Feruglio, Teatro Español y Capilla Moria.
@@ -1220,11 +1270,11 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 Ninguna.
 
 **Propuestas del ajuste de los tramos 12, 16, 17 y 18, aprobado el 2026-12-27.** La persona responsable aprobó el conjunto sin responder punto por punto: valen así y se confirman en las capturas de cada tramo.
-1. **Contorno del Centro de Encuentro:** se estima con cinco detecciones de Google. El cuerpo curvo, que ninguna fuente dibuja, va a ojo entre el bloque azul y el cilindro rosa.
+1. **Contorno del Centro de Encuentro:** se estima con cinco detecciones de Google. El cuerpo curvo, que ninguna fuente dibuja, va a ojo entre el bloque azul y el cilindro rosa; desde el 2026-12-28, pegado al lado este del bloque azul.
 2. **Grada blanca de Huracán:** mira a la cancha del estadio, no a la otra, aunque esté más cerca de esta.
 3. **La otra cancha de Huracán y las dos de los estadios:** se ven como cancha verde, sin líneas ni arcos. Sumarlos sería otro tramo.
 4. **Nombres en la ficha:** "Estadio de Huracán" y "Estadio de Racing".
-5. **Anillo bajo color crema del Centro de Encuentro:** queda fuera.
+5. **Anillo bajo color crema del Centro de Encuentro:** quedaba fuera; desde el 2026-12-28 entra en el tramo 17, estimado a ojo y con los colores que el motor ya tiene.
 6. **Franja roja en el borde superior de las gradas sin techo:** interpretación nuestra, posterior a la aprobación.
 
 **Decidido por la persona responsable para estos tramos (2026-12-27):**

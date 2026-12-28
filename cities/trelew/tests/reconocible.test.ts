@@ -412,9 +412,9 @@ def left(): return duckdb.connect().execute(f"select id, height from '{G}/overtu
 const inFixture = (script: string) => python(`${fixture}\n${script}`);
 
 describe('Escenario 22: solo se quita lo confirmado', () => {
-  it('exceptions.json lista los seis edificios falsos, con identificador, motivo y confirmación', () => {
+  it('exceptions.json lista los siete edificios falsos, con identificador, motivo y confirmación', () => {
     const list: { id: string; reason: string; confirmed: string }[] = JSON.parse(read(join(CITY_DIR, 'bake', 'exceptions.json'))).falseBuildings;
-    expect(list.map((e) => e.id.slice(0, 8)).sort()).toEqual(['10a6f69a', '27d0c4ea', '5240c007', '6b9e37ec', '722b0ac2', 'ff2d1129']);
+    expect(list.map((e) => e.id.slice(0, 8)).sort()).toEqual(['10a6f69a', '27d0c4ea', '428a8d52', '5240c007', '6b9e37ec', '722b0ac2', 'ff2d1129']);
     for (const e of list) expect(Boolean(e.reason && e.confirmed), e.id).toBe(true);
   });
 
@@ -548,9 +548,9 @@ print(json.dumps({
   let cached: ReturnType<typeof facts>;
   const data = () => (cached ??= facts());
 
-  it('Escenario 22: el total de edificios baja en seis y ninguno de los seis tiene techo dibujado', () => {
+  it('Escenario 22: el total de edificios baja en siete y ninguno de los siete tiene techo dibujado', () => {
     expect(data().gone).toEqual(data().listed);
-    expect(data().gone).toHaveLength(6);
+    expect(data().gone).toHaveLength(7);
     expect(data().new).toBe(0);
     expect(drawnHits(data().removed_points, () => false).roofs).toBe(0);
   });
@@ -1446,7 +1446,7 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
   it('cada valor de los modelos dice su origen y que es estimado', () => {
     const specs = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json')));
     expect(Object.keys(specs)).toEqual(['salon', 'capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo', 'catedral',
-      'huracan-sudoeste', 'huracan-noroeste', 'racing-central', 'racing-noroeste', 'racing-noreste', 'racing-sudeste', 'racing-sur', 'racing-oeste', 'centro']);
+      'huracan-sudoeste', 'huracan-noroeste', 'racing-central', 'racing-noroeste', 'racing-noreste', 'racing-sudeste', 'racing-sur', 'racing-oeste', 'centro', 'encuentro']);
     expect(Object.keys(specs.salon.values).length).toBeGreaterThan(5);
     type Value = { origin: string; estimated: boolean };
     // el frente de la glorieta y de los museos va fuera de "values", pero también es un valor estimado
@@ -2862,17 +2862,39 @@ const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encodi
 const branch = existsSync(join(ROOT, '.git')) ? git('branch', '--show-current').trim() : '';
 const base = () => git('merge-base', 'origin/main', 'HEAD').trim();
 const ROOF_BRANCH = 'mejora/colores-de-techo';
+const WALL_BRANCH = 'nuevo/centro-de-encuentro';
+const ENGINE = 'web/src/engine/buildings.ts';
+const ENGINE_BRANCHES = [ROOF_BRANCH, WALL_BRANCH];
+// sin comentarios: una línea comentada no cuenta
+const engineCode = () => read(join(ROOT, ENGINE)).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+
+// una regla de material de otra ciudad es [expresión, estilo, tinte]
+function expectUnusedByOtherCities(tint: string) {
+  const others = readdirSync(join(ROOT, 'cities'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => !f.startsWith('trelew') && /\.(py|json)$/.test(f) && /bake/.test(f));
+  expect(others.length).toBeGreaterThan(0);
+  for (const f of others) expect(read(join(ROOT, 'cities', f))).not.toMatch(new RegExp(`['"],\\s*['"][a-z]+['"],\\s*${tint}\\s*[\\])]`));
+}
+
+function expectSmallEngineDiff() {
+  const diff = git('diff', '-U0', base(), '--', ENGINE).split('\n');
+  const added = diff.filter((l) => /^\+(?!\+\+)/.test(l));
+  expect(added.length).toBeGreaterThan(0);
+  expect(added.length).toBeLessThanOrEqual(5);
+  expect(diff.filter((l) => /^-(?!--)/.test(l))).toEqual([]);
+  expect(added.join('\n')).not.toMatch(/trelew|boston|seattle|banco|glorieta|museo|museum|encuentro|laguna/i);
+}
 
 describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'nuevo/centro-astronomico', 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'nuevo/centro-astronomico', WALL_BRANCH, 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
-  it.skipIf(skip)('solo cambian archivos de cities/trelew, specs y ESTADO.md; en el tramo 6, además, buildings.ts', () => {
-    const extra = branch === ROOF_BRANCH ? ['web/src/engine/buildings.ts'] : [];
+  it.skipIf(skip)('solo cambian archivos de cities/trelew, specs y ESTADO.md; en los tramos 6 y 17, además, buildings.ts', () => {
+    const extra = ENGINE_BRANCHES.includes(branch) ? [ENGINE] : [];
     expect(changed().filter((f) => !extra.includes(f) && !/^(cities\/trelew\/|specs\/|ESTADO\.md$)/.test(f))).toEqual([]);
   });
   it.skipIf(skip)('no entran mapas generados, descargas, imágenes ni claves', () => {
@@ -2883,11 +2905,8 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
 });
 
 describe('Escenario 29: tintes nuevos, mínimos y sin efecto en otras ciudades', () => {
-  const ENGINE = 'web/src/engine/buildings.ts';
-  const source = () => read(join(ROOT, ENGINE));
-
   it('10, 11 y 12 pintan el techo de rojo, borravino y turquesa', () => {
-    const code = source().replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''); // una línea comentada no cuenta
+    const code = engineCode();
     const line = code.match(/if\(tint>=10&&tint<=12\) roof=tint==10\?vec3\(([^)]*)\):tint==11\?vec3\(([^)]*)\):vec3\(([^)]*)\);/);
     expect(line).not.toBeNull();
     // antes de la línea del tinte 9, esta pisaría el color
@@ -2899,22 +2918,42 @@ describe('Escenario 29: tintes nuevos, mínimos y sin efecto en otras ciudades',
     expect(maroon[0]).toBeLessThan(red[0]);
     expect(Math.min(turquoise[1], turquoise[2])).toBeGreaterThan(2 * turquoise[0]);
   });
-  it('ninguna otra ciudad usa los números nuevos', () => {
-    const others = readdirSync(join(ROOT, 'cities'), { recursive: true, encoding: 'utf8' })
-      .filter((f) => !f.startsWith('trelew') && /\.(py|json)$/.test(f) && /bake/.test(f));
-    expect(others.length).toBeGreaterThan(0);
-    // una regla de material es [expresión, estilo, tinte]
-    for (const f of others) expect(read(join(ROOT, 'cities', f))).not.toMatch(/['"],\s*['"][a-z]+['"],\s*1[012]\s*[\])]/);
-  });
+  it('ninguna otra ciudad usa los números nuevos', () => expectUnusedByOtherCities('1[012]'));
   // el diff solo se puede mirar en la rama del tramo
-  it.skipIf(branch !== ROOF_BRANCH)('suma 5 líneas o menos, sin quitar ni cambiar ninguna, y no nombra ciudades ni lugares', () => {
-    const diff = git('diff', '-U0', base(), '--', ENGINE).split('\n');
-    const added = diff.filter((l) => /^\+(?!\+\+)/.test(l));
-    expect(added.length).toBeGreaterThan(0);
-    expect(added.length).toBeLessThanOrEqual(5);
-    expect(diff.filter((l) => /^-(?!--)/.test(l))).toEqual([]);
-    expect(added.join('\n')).not.toMatch(/trelew|boston|seattle|banco|glorieta|museo|museum/i);
+  it.skipIf(branch !== ROOF_BRANCH)('suma 5 líneas o menos, sin quitar ni cambiar ninguna, y no nombra ciudades ni lugares', expectSmallEngineDiff);
+});
+
+describe('Escenario 44: colores de pared y techo casi negro, mínimos y sin efecto en otras ciudades', () => {
+  it('13, 14 y 15 pintan la pared de rosa, azul y verde, y no el techo', () => {
+    const code = engineCode();
+    const line = code.match(/if\(tint>=13&&tint<=15\) wall=tint==13\?vec3\(([^)]*)\):tint==14\?vec3\(([^)]*)\):vec3\(([^)]*)\);/);
+    expect(line).not.toBeNull();
+    // va después de los demás tintes de pared y antes de que el motor matice el color
+    expect(line!.index).toBeGreaterThan(code.indexOf('if(tint==9)'));
+    expect(line!.index).toBeLessThan(code.indexOf('wall=mix(vec3(dot('));
+    const [pink, blue, green] = line!.slice(1).map((c) => c.split(',').map(Number));
+    expect(pink[0]).toBeGreaterThan(2 * Math.max(pink[1], pink[2]));
+    expect([pink, blue, green]).toEqual([[1.6, 0.39, 0.42], [0.045, 0.12, 0.40], [0.10, 0.50, 0.29]]);
+    expect(pink[1] - pink[2]).toBeLessThan(0.1); // sin llegar al naranja
+    expect(blue[2]).toBeGreaterThan(2 * Math.max(blue[0], blue[1]));
+    expect(green[1]).toBeGreaterThan(1.5 * Math.max(green[0], green[2]));
   });
+  it('16 pinta solo el techo, de un casi negro neutro, más oscuro que cualquier otro techo del motor', () => {
+    const code = engineCode();
+    const line = code.match(/if\(tint==16\) roof=vec3\(([^)]*)\);/);
+    expect(line).not.toBeNull();
+    // va después del blanco del tinte 9, que si no lo pisaría
+    expect(line!.index).toBeGreaterThan(code.indexOf('if(tint==9)'));
+    const black = line![1].split(',').map(Number);
+    const rgb = black.length === 1 ? [black[0], black[0], black[0]] : black;
+    expect(Math.max(...rgb) - Math.min(...rgb)).toBeLessThanOrEqual(0.005); // ni rojizo ni azulado
+    const others = code.replace(line![0], '').match(/roof=[^;]*;/g)!.flatMap((statement) => [...statement.matchAll(/vec3\(([^)]*)\)/g)].map((m) => m[1].split(',').map(Number)));
+    expect(others.length).toBeGreaterThan(25);
+    const light = (c: number[]) => (c[0] + c[1] + c[2]) / 3;
+    expect(light(rgb)).toBeLessThan(Math.min(...others.map(light)) * 0.75);
+  });
+  it('ninguna otra ciudad usa los números nuevos', () => expectUnusedByOtherCities('1[3456]'));
+  it.skipIf(branch !== WALL_BRANCH)('suma 5 líneas o menos, sin quitar ni cambiar ninguna, y no nombra ciudades ni lugares', expectSmallEngineDiff);
 });
 
 describe('Escenario 5: la receta propia no reemplaza al motor', () => {
@@ -3252,11 +3291,11 @@ const standSpecs = () => Object.values(JSON.parse(read(join(CITY_DIR, 'bake', 'm
 // Gradas inventadas y giradas, con la cancha del lado V: a a lo largo y b hacia la cancha. La "central" tiene un saliente al frente.
 // una pieza de un modelo, con sus puntos en los ejes del test y la normal de cada triángulo
 const packPiece = `
-def pack(points, tris, style, tint, top, v, far):
+def pack(points, tris, style, tint, top, v, far, *own):
     normals = np.cross(points[tris[:, 1]] - points[tris[:, 0]], points[tris[:, 2]] - points[tris[:, 0]])
     length = np.maximum(np.linalg.norm(normals, axis=1), 1e-9)
     return {'points': points.tolist(), 'tris': tris.tolist(), 'normals': (normals / length[:, None]).tolist(),
-      'style': style, 'tint': tint, 'top': top, 'v': v, 'far': far}
+      'style': style, 'tint': tint, 'top': top, 'v': v, 'far': far, 'paint': own[0] if own else None}
 `;
 const standFixture = `${chapelFixture}${packPiece}
 def turned(points): return shapely.Polygon([at(a, b) for a, b in points])
@@ -3274,7 +3313,7 @@ def stand(key, base=0):
     outside = max(float(shapely.distance(outlines[key], shapely.points(verts[:, :2])).max()) for verts, *_ in models.parts(plan, spec, base))
     return {'pieces': pieces, 'outside': outside}
 `;
-type ModelPiece = { points: Pt[]; tris: number[][]; normals: Pt[]; style: number; tint: number; top: number; v: number; far: boolean };
+type ModelPiece = { points: Pt[]; tris: number[][]; normals: Pt[]; style: number; tint: number; top: number; v: number; far: boolean; paint: number | null };
 const standParts = (key: string): { pieces: ModelPiece[]; outside: number } => python(`${standFixture}
 print(json.dumps(stand('${key}')))
 `);
@@ -3798,5 +3837,364 @@ print(json.dumps(wings))
     const honoured: string = data().name.match(/"(.+)"/)![1];
     const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => f && !f.startsWith('revisiones/') && existsSync(join(ROOT, f)));
     for (const word of [honoured, honoured.split(' ').at(-1)!]) expect(files.filter((f) => read(join(ROOT, f)).includes(word)), word).toEqual([]);
+  });
+});
+
+// El Centro de Encuentro con detecciones redondeadas, a metros de un punto inventado: el plano sale de estas.
+const meetingFixture = `${chapelFixture}${packPiece}
+moved = lambda points: shapely.Polygon(np.array(points, float) + 300)
+spec = specs['encuentro']
+blocks = {'blue': moved([(-13, 76), (17, 82), (12, 108), (-18, 102)]),
+  'pink': moved([(30, 15), (44, 30), (35, 39), (21, 26)]),
+  'greenCylinder': moved([(3, 45), (-7, 46), (-7, 41), (2, 39)]),
+  'green': [moved([(23, 56), (17, 70), (9, 69), (16, 53)]), moved([(24, 34), (27, 36), (15, 57), (12, 55)])]}
+# las mismas como filas del mapa, por su identificador
+rows = {i: ('Google Open Buildings', g) for part, ids in spec['detections'].items()
+        for i, g in (zip(ids, blocks[part]) if isinstance(ids, list) else [(ids, blocks[part])])}
+`;
+// Lo que se comprueba del plano y de las piezas, igual con el contorno inventado y con el real.
+const meetingFacts = `
+def meeting(plan, spec, blocks):
+    P, h = plan['parts'], {k: e['value'] for k, e in spec['values'].items()}
+    blue, body, pink, cylinder, ring, wall = (P[k] for k in ('blue', 'body', 'pink', 'greenCylinder', 'ring', 'southWall'))
+    green = shapely.union_all(P['green'])
+    sides = [(p, q) for p, q in models._edges(blue) if (q[1] - p[1]) / np.linalg.norm(q - p) > 0.7]
+    p, q = max(sides, key=lambda e: np.linalg.norm(e[1] - e[0]))
+    south, north = sorted((p, q), key=lambda c: c[1])
+    up = (north - south) / np.linalg.norm(north - south)
+    touch = body.boundary.intersection(shapely.LineString([south, north]).buffer(0.05))
+    reach = (shapely.get_coordinates(touch) - south) @ up
+    axis = np.asarray(plan['axis'])
+    step = np.diff(axis, axis=0)
+    turns = np.diff(np.degrees(np.unwrap(np.arctan2(step[:, 1], step[:, 0]))))
+    chord = (axis[-1] - axis[0]) / np.linalg.norm(axis[-1] - axis[0])
+    off = (axis - axis[0]) @ np.array((-chord[1], chord[0]))
+    solids = [(blue, h['blueHeight']), (body, h['bodyHeights'][0]), (pink, h['pinkHeight']), (cylinder, h['greenCylinder'][0]),
+              (ring, h['ring'][1]), (wall, h['southWall'][0]), *[(g, h['greenHeight']) for g in P['green']]]
+    pieces = models.parts(plan, spec, 0)
+    buried, details = 0, 0
+    for v, t, style, tint, top, vv, far, *_ in pieces:
+        if far: continue
+        details += 1
+        for point in [*v, v.mean(axis=0)]:
+            buried += any(z > point[2] + 0.02 and g.buffer(-0.03).covers(shapely.Point(point[:2])) for g, z in solids)
+    others = [blue, body, green, pink, cylinder, wall]
+    def near(part, v): return part.distance(shapely.Point(v.mean(axis=0)[:2])) < 0.5
+    def windows(part, ranges):
+        return [int(sum(t == models.GLASS and not far and np.allclose((v[:, 2].min(), v[:, 2].max()), r) and near(part, v)
+                        for v, _, _, t, _, _, far, *_ in pieces)) for r in ranges]
+    posts = [0, 0]
+    for v, _, _, t, _, _, far, *_ in pieces:
+        if t != models.WHITE or far or abs(v[:, 2].min()) > 0.01 or not near(body, v): continue
+        m = v.mean(axis=0)[:2]
+        k = int(np.argmin(np.linalg.norm(axis - m, axis=1)))
+        posts[int((m - axis[k]) @ plan['across'][k] > 0)] += 1
+    # el único vidrio que se ve de lejos y baja al suelo es el del cuerpo curvo (su centro cae fuera del plano, por la curva)
+    glass = sum(t == models.GLASS and far and v[:, 2].min() < 0 for v, _, _, t, _, _, far, *_ in pieces)
+    return {'pinkWindows': windows(pink, h['pinkWindows']), 'greenWindows': windows(green, h['greenWindows']),
+      'glass': int(glass), 'posts': posts,
+      'contact': float(reach.max() - reach.min()), 'north': float(reach.max()),
+      'inside': float(body.intersection(blue.buffer(-0.1)).area), 'gaps': [float(body.distance(g)) for g in (blue, pink, green, ring, wall)],
+      'ringOthers': float(min(ring.distance(g) for g in others if g is not body)),
+      'ringEast': bool(ring.centroid.x > shapely.LineString(axis).interpolate(shapely.LineString(axis).project(ring.centroid)).x),
+      'loose': float(min(cylinder.distance(g) for g in [blue, body, green, pink, ring, wall])),
+      'sharpest': float(np.abs(turns).max()), 'back': float(turns.min()), 'sag': float(np.abs(off).max()),
+      'endBearing': float(np.degrees(np.arctan2(*step[-1])) % 360),
+      'greenOnSpot': float(green.distance(shapely.Point(np.array((5.3, 67.1)) + 300))),
+      'buried': int(buried), 'details': details,
+      'outside': max(float(shapely.distance(plan['whole'], shapely.points(v[:, :2])).max()) for v, *_ in pieces)}
+`;
+type MeetingFacts = { contact: number; north: number; inside: number; gaps: number[]; ringOthers: number; ringEast: boolean; loose: number; sharpest: number; back: number; sag: number; endBearing: number; greenOnSpot: number; buried: number; details: number; outside: number; pinkWindows: number[]; greenWindows: number[]; glass: number; posts: number[] };
+function expectMeetingContour(f: MeetingFacts) {
+  expect(Math.abs(f.north - 20), 'arranca 20 m al norte de la esquina sudeste').toBeLessThanOrEqual(1);
+  expect(f.contact, 'corre pegado al bloque azul').toBeGreaterThanOrEqual(19);
+  expect(f.inside).toBe(0);
+  for (const gap of f.gaps) expect(gap).toBeLessThan(0.01);
+  expect(f.ringOthers).toBeGreaterThan(0.5);
+  expect(f.ringEast).toBe(true);
+  expect(f.loose).toBeGreaterThan(1);
+  // una sola curva, sin quiebre ni contracurva (hacia el sur gira siempre al este), y más marcada que un arco de círculo
+  expect(f.sharpest).toBeLessThan(5);
+  expect(f.back).toBeGreaterThan(-0.01);
+  expect(Math.abs(f.sag - 6), 'la curva se aparta unos 6 m de la cuerda').toBeLessThanOrEqual(0.5);
+  expect(Math.abs(f.endBearing - 135)).toBeLessThan(5);
+}
+
+// _sheet descarta sin aviso las piezas que otro volumen tapa: se comprueba que estén
+function expectMeetingOpenings(f: MeetingFacts) {
+  for (const count of [...f.pinkWindows, ...f.greenWindows]) expect(count).toBeGreaterThan(0);
+  expect(f.glass, 'vidrio en los dos lados y en las dos puntas').toBe(4);
+  // al oeste, el bloque azul, el tramo verde y el cilindro rosa tapan casi todo: solo quedan los del hueco entre los dos primeros
+  const [west, east] = f.posts;
+  expect(west, 'parantes al oeste').toBeGreaterThanOrEqual(2);
+  expect(east, 'parantes al este').toBeGreaterThan(10);
+}
+
+describe('Escenario 43: el Centro de Encuentro tiene forma propia', () => {
+  const PINK = 13, BLUE = 14, GREEN = 15, ROOF_BLACK = 16, GLASS = 2, WHITE = 9, STONE = 3, BROWNSTONE = 2;
+  let cached: { pieces: ModelPiece[]; facts: MeetingFacts; wallTop: number };
+  const model = (): typeof cached => (cached ??= python(`${meetingFixture}${meetingFacts}
+plan = models.plan('encuentro', spec, blocks, None)
+print(json.dumps({'pieces': [pack(v - (300, 300, 0), *piece) for v, *piece in models.parts(plan, spec, 0)], 'facts': meeting(plan, spec, blocks),
+  'wallTop': spec['values']['southWall']['value'][0]}))
+`));
+  const highestOf = (keep: (p: ModelPiece) => boolean) => {
+    const found = model().pieces.filter(keep);
+    expect(found.length).toBeGreaterThan(0);
+    return top(found);
+  };
+
+  it('models.json lo nombra, con sus cinco detecciones y todo estimado', () => {
+    const spec = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).encuentro;
+    expect(spec).toMatchObject({ name: 'Centro de Encuentro Trelew Laguna', kind: 'encuentro' });
+    expect(Object.values(spec.detections).flat().map((i) => (i as string).slice(0, 8)).sort()).toEqual(['34e54e08', '8c3eb026', '8fe19831', '98bc60fc', 'e970c512']);
+    for (const v of Object.values(spec.values) as { estimated: boolean }[]) expect(v.estimated).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('el cuerpo curvo corre pegado al bloque azul y toca el cilindro rosa, el tramo verde, el anillo y el muro', () => {
+    expectMeetingContour(model().facts);
+  });
+
+  it.skipIf(!existsSync(PY))('están las ventanas del cilindro rosa y del tramo verde, y el vidrio y los parantes del cuerpo curvo', () => {
+    expectMeetingOpenings(model().facts);
+  });
+
+  it.skipIf(!existsSync(PY))('el tramo verde no cubre el lugar de la detección que se quita', () => {
+    expect(model().facts.greenOnSpot).toBeGreaterThan(1);
+  });
+
+  it.skipIf(!existsSync(PY))('las alturas: azul 9, curvo 8, verde 6, rosa 10, cilindro verde 8 y anillo 4', () => {
+    expect(highestOf((p) => p.tint === BLUE)).toBeCloseTo(9);
+    expect(highestOf((p) => p.tint === ROOF_BLACK)).toBeCloseTo(9); // el disco hundido del rosa
+    expect(highestOf((p) => p.tint === ROOF_BLACK && extent(p, 2)[0] < 8)).toBeCloseTo(8);
+    expect(highestOf((p) => p.tint === PINK)).toBeCloseTo(10);
+    expect(highestOf((p) => p.tint === GREEN && extent(p, 1)[0] < 47 && extent(p, 0)[1] < 5)).toBeCloseTo(8);
+    expect(highestOf((p) => p.tint === GREEN && extent(p, 0)[0] > 5)).toBeCloseTo(6);
+    expect(highestOf((p) => p.style === STONE)).toBeCloseTo(4);
+    expect(top(model().pieces)).toBeCloseTo(10);
+  });
+
+  it.skipIf(!existsSync(PY))('el techo curvo baja hacia la calle', () => {
+    const roof = model().pieces.filter((p) => p.tint === ROOF_BLACK && extent(p, 2)[0] < 8);
+    const south = roof.flatMap((p) => p.points).filter((q) => q[1] < 40);
+    expect(Math.max(...south.map((q) => q[2]))).toBeLessThan(7.5);
+  });
+
+  // el color que el motor le da a una pared de un estilo, según el byte de color (web/src/engine/buildings.ts)
+  const wallColour = (style: number, paint: number) => {
+    const line = engineCode().match(new RegExp(`st==${style}\\)\\{ wall=pick\\(((?:vec3\\([^)]*\\),){4})r\\)`));
+    const colours = [...line![1].matchAll(/vec3\(([^)]*)\)/g)].map((m) => m[1].split(',').map(Number));
+    return colours[Math.floor((paint / 255) * 4)];
+  };
+
+  it.skipIf(!existsSync(PY))('el techo casi negro va en el cuerpo curvo y en el disco del cilindro rosa, y en nada más', () => {
+    const black = model().pieces.filter((p) => p.tint === ROOF_BLACK);
+    const flat = black.filter((p) => extent(p, 2)[0] === extent(p, 2)[1]);
+    expect(flat.map((p) => extent(p, 2)[0])).toEqual([9]); // el disco
+    const vault = black.filter((p) => extent(p, 2)[0] !== extent(p, 2)[1]);
+    expect(vault).toHaveLength(6); // las seis franjas de la bóveda
+    // el motor solo pinta de techo las caras que miran bastante hacia arriba, y se ve también de lejos
+    for (const p of black) {
+      expect(p.far).toBe(true);
+      for (const n of p.normals) expect(Math.abs(n[2])).toBeGreaterThan(0.32);
+    }
+  });
+
+  it.skipIf(!existsSync(PY))('la base del cilindro rosa y el muro sur llevan la misma piedra, cálida y marrón', () => {
+    const stone = model().pieces.filter((p) => p.paint !== null && p.style === BROWNSTONE);
+    expect(stone.some((p) => extent(p, 2)[1] === 2)).toBe(true); // la base
+    expect(stone.some((p) => extent(p, 2)[1] === model().wallTop)).toBe(true); // el muro sur
+    expect(new Set(stone.map((p) => `${p.style} ${p.tint} ${p.paint}`)).size).toBe(1);
+    expect(stone[0].tint).toBe(0);
+    const [r, g, b] = wallColour(BROWNSTONE, stone[0].paint!);
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b);
+    expect(r / b).toBeGreaterThan(1.4);
+    // no queda nada en la piedra gris de las primeras capturas a la altura de la base
+    expect(model().pieces.filter((p) => p.paint === null && p.tint === 0 && extent(p, 2)[1] === 2)).toEqual([]);
+  });
+
+  it.skipIf(!existsSync(PY))('el anillo lleva un crema del motor más claro que el de la piedra de los museos', () => {
+    const ring = model().pieces.filter((p) => p.style === STONE);
+    expect(new Set(ring.map((p) => p.paint)).size).toBe(1);
+    const [r, g, b] = wallColour(STONE, ring[0].paint!);
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b);
+    expect(r + g + b).toBeGreaterThan(0.72 + 0.67 + 0.58);
+    // de noche no enciende la luz de local: la misma cuenta que buildings.ts, r3 = fract(r * 17.7 + .41)
+    const r3 = ((ring[0].paint! / 255) * 17.7 + 0.41) % 1;
+    for (const p of ring) expect(r3 <= 0.45 || p.v! >= 4).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('techo blanco en el bloque azul y en el anillo, y el anillo sin los tonos nuevos', () => {
+    const white = model().pieces.filter((p) => p.tint === WHITE && extent(p, 2)[0] === extent(p, 2)[1]);
+    expect(white.some((p) => extent(p, 2)[0] === 9)).toBe(true);
+    const inner = white.filter((p) => extent(p, 2)[0] > 3 && extent(p, 2)[0] < 4);
+    expect(inner).toHaveLength(1); // techo claro por debajo del borde del anillo
+    expect(model().pieces.filter((p) => p.style === STONE).every((p) => p.tint === 0)).toBe(true);
+  });
+
+  it.skipIf(!existsSync(PY))('el anillo tiene aberturas verticales', () => {
+    const slots = model().pieces.filter((p) => p.tint === GLASS && !p.far && extent(p, 2)[1] < 4 && extent(p, 0)[0] > 28); // al este: las del anillo
+    expect(slots.length).toBeGreaterThan(6);
+    for (const p of slots) expect(extent(p, 2)[1] - extent(p, 2)[0]).toBeGreaterThan(2);
+  });
+
+  it.skipIf(!existsSync(PY))('ninguna pared lleva las ventanas del motor', () => {
+    for (const p of model().pieces) expectSmooth([p.style, p.tint, p.top, p.v]);
+  });
+
+  it.skipIf(!existsSync(PY))('ninguna ventana ni pieza queda enterrada en un muro, y nada sale más de 0,5 m del plano', () => {
+    expect(model().facts.details).toBeGreaterThan(20);
+    expect(model().facts.buried).toBe(0);
+    expect(model().facts.outside).toBeLessThanOrEqual(0.5);
+  });
+
+  it.skipIf(!existsSync(PY))('si una detección ya no está, o el modelo pisa una calle u otro edificio, el bake se detiene y lo nombra', () => {
+    const out = python(`${meetingFixture}
+out = []
+def run(f):
+    try: f(); out.append('ok')
+    except SystemExit as e: out.append(str(e))
+run(lambda: models.detected(spec, rows))
+run(lambda: models.detected(spec, {k: v for k, v in rows.items() if not k.startswith('98bc60fc')}))
+plan = models.plan('encuentro', spec, blocks, None)
+run(lambda: models.clear_of(spec, plan['whole'], {'a street or sidewalk': [box(100, 110, 100, 110)]}))
+run(lambda: models.clear_of(spec, plan['whole'], {'a street or sidewalk': [plan['parts']['pink']]}))
+print(json.dumps(out))
+`);
+    expect(out[0]).toBe('ok');
+    expect(out[1]).toMatch(/Centro de Encuentro.*98bc60fc/);
+    expect(out[2]).toBe('ok');
+    expect(out[3]).toMatch(/Centro de Encuentro.*street/);
+  });
+
+  it.skipIf(!existsSync(PY))('sobre los tiles reemplaza a los cinco bloques, con su nombre, y repetir da lo mismo', () => {
+    const out = python(`${meetingFixture}${tileHelpers}
+import shutil
+five = models.detected(spec, rows)
+old = models.flat_blocks(five)
+shed = box(90, 100, 30, 46)
+everything = [*[(*block(g, 6, 0)[:2], models.byte(g), 6) for g in old], block(shed, 6, 200)]
+record = lambda g, h, name: [*[round((v - 500) * 4) for v in g.bounds], 0, h * 4, name]
+tile(OUT + '/b/0_0.bin', everything, 1000, [''], [*[record(g, 6, 0) for g in old], record(shed, 6, 0)])
+tile(OUT + '/m/0_0.bin', everything, 1000, None, None)
+tile(OUT + '/l/0_0.bin', everything, 4000, None, None)
+again = tempfile.mkdtemp(); shutil.copytree(OUT, again, dirs_exist_ok=True)
+plan = models.plan('encuentro', spec, five, None)
+for d in (OUT, again): models.build(d, spec, plan, old)
+head, s = pitches.read_tile(OUT + '/b/0_0.bin')
+info = s['info'].reshape(-1, 7).tolist()
+named = [r for r in info if r[6]]
+result = {'old': sum(int((s['a'][:, 1] == models.byte(g)).sum()) for g in old), 'shed': int((s['a'][:, 1] == 200).sum()),
+  'names': sorted({head['names'][r[6]] for r in named}), 'others': len(info) - len(named), 'height': max(r[5] - r[4] for r in named) / 4,
+  'far': [int((pitches.read_tile(OUT + '/' + k + '/0_0.bin')[1]['a'][:, 1] == models.MEETING).sum()) for k in 'ml'],
+  'same': all(open(OUT + '/' + k + '/0_0.bin.gz', 'rb').read() == open(again + '/' + k + '/0_0.bin.gz', 'rb').read() for k in 'bml')}
+for d in (OUT, again): shutil.rmtree(d)
+print(json.dumps(result))
+`);
+    expect(out).toMatchObject({ old: 0, shed: 8, names: ['Centro de Encuentro Trelew Laguna'], others: 1, height: 10, same: true });
+    for (const count of out.far) expect(count).toBeGreaterThan(0);
+  });
+});
+
+describe('Escenario 45: lo estimado del Centro de Encuentro se dice estimado', () => {
+  it('registry/map.json y "About" dicen qué es estimado, de dónde sale el contorno y qué es conocimiento local', () => {
+    const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
+    const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
+    expect(r.coverage).toContain('Centro de Encuentro Trelew Laguna');
+    for (const text of [r.limitations, about]) {
+      expect(text).toMatch(/Centro de Encuentro Trelew Laguna is a simplified model[^.]*heights, shapes? and colours are estimated/);
+      expect(text).toMatch(/outline of the Centro de Encuentro[^.]*estimated[^.]*modified version[^.]*Google Open Buildings \(CC BY 4\.0/);
+      expect(text).toMatch(/Google Open Buildings \(CC BY 4\.0.{0,60}\) through Overture Maps, and which part of the building each detection is/);
+      expect(text).toMatch(/name of the Centro de Encuentro[^.]*local knowledge/);
+      expect(text).toMatch(/curved body and the cream ring[^.]*no open source[^.]*place, shape and size are estimated by eye/);
+    }
+  });
+});
+
+describe.skipIf(!baked)('Tramo 17 en el mapa generado', () => {
+  const facts = () => python(`
+import json, math, duckdb, numpy as np, shapely, models, pitches
+${highestGround}
+${meetingFacts}
+G = ${JSON.stringify(join(ROOT, '.geo', 'trelew'))}; out = ${JSON.stringify(tiles)}
+spec = models.load()['encuentro']
+rows, ways = models.sources(G)
+blocks = models.detected(spec, rows); old = models.flat_blocks(blocks)
+plan = models.plan('encuentro', spec, blocks, None)
+whole = plan['whole']
+c = whole.representative_point(); tx, ty = math.floor(c.x / 1000), math.floor(c.y / 1000)
+origin = np.array((tx * 1000 + 500, ty * 1000 + 500))
+head, s = pitches.read_tile(f'{out}/b/{tx}_{ty}.bin')
+p, a = s['p'], s['a']
+xy = np.column_stack([p[:, 0] / 16 + origin[0], -p[:, 2] / 16 + origin[1]])
+x0, n0, x1, n1 = whole.bounds
+near = shapely.contains_xy(shapely.box(x0 - 5, n0 - 5, x1 + 5, n1 + 5), xy[:, 0], xy[:, 1])
+mine = near & np.isin(a[:, 1], [models.MEETING, models.WARM_STONE, models.LIGHT_CREAM])
+info = s['info'].reshape(-1, 7)
+boxes = [(head['names'][r[6]], shapely.box(*(r[:4] / 4 + [*origin, *origin]))) for r in info]
+inside = [q for g in (*plan['parts']['green'], *[g for k, g in plan['parts'].items() if k not in ('green', 'southWall')])
+          for q in shapely.points([(x, n) for x in np.arange(g.bounds[0], g.bounds[2], 2) for n in np.arange(g.bounds[1], g.bounds[3], 2)]) if g.buffer(-1.5).contains(q)]
+ground = max(highest_ground(out, tx, ty, g) for g in shapely.get_parts(whole))
+# los demás edificios de alrededor, entre ellos los galpones del este: el bloque que dibujó el motor sigue ahí
+others = [g for _, g in rows.values() if g.area >= 40 and g.distance(whole) < 80 and not any(g is o for o in old)]
+of = models.vertices_of(s, 1000, tx, ty, 0.3)
+removed = [r for r in models.fixes.listed() if r['id'].startswith('428a8d52')]
+# el lugar real de la detección quitada, leído de los datos originales de Overture: fixes.py ya la sacó de rows
+wkb = duckdb.connect().execute(f"select wkb from '{models.fixes._original(G)}' where id like '428a8d52%'").fetchone()[0]
+gone = models.fixes._shapes([wkb])[0]
+def drawn(g):
+    "Cuántos triángulos de edificios, sin contar las paredes, caen sobre un lugar."
+    p = s['p'].astype('f8')
+    t = np.column_stack([p[:, 0] / 16 + origin[0], -p[:, 2] / 16 + origin[1]])[s['i'].reshape(-1, 3).astype('i8')]
+    u, v = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+    flat = t[np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]) > 0.5]
+    return len(shapely.STRtree(shapely.polygons(flat)).query(g, predicate='intersects'))
+print(json.dumps({'facts': meeting(plan, spec, blocks),
+  'old': [int(sum((near & (a[:, 1] == models.byte(g))).sum() for g in old))],
+  'top': float(p[mine][:, 1].max() / 16 - ground), 'outside': float(shapely.distance(whole, shapely.points(xy[mine])).max()),
+  'names': sorted({n for n, b in boxes if n and any(b.intersects(q) for q in inside)}),
+  'untouchable': sum(not any(b.intersects(q) for n, b in boxes if n == spec['name']) for q in inside),
+  'paved': float(sum(g.intersection(whole).area for g in pitches._paved(out, whole))),
+  'others': float(sum(g.intersection(whole).area for g in others)), 'kept': [int(of(g).sum()) > 0 for g in others],
+  'removed': len(removed), 'removedRows': sum(i.startswith('428a8d52') for i in rows),
+  'onSpot': drawn(gone), 'onBlue': drawn(plan['parts']['blue'])}))
+`);
+  let cached: ReturnType<typeof facts>;
+  const data = () => (cached ??= facts());
+
+  it('Escenario 43: reemplaza a las cinco detecciones, a 10 m, sin salirse de su plano', () => {
+    expect(data().old).toEqual([0]);
+    expect(Math.abs(data().top - 10)).toBeLessThanOrEqual(0.5);
+    expect(data().outside).toBeLessThanOrEqual(0.5);
+  });
+
+  it('Escenario 43: sobre el contorno real, se cumplen las condiciones del plano y nada queda enterrado', () => {
+    expectMeetingContour(data().facts);
+    expectMeetingOpenings(data().facts);
+    expect(data().facts.details).toBeGreaterThan(20);
+    expect(data().facts.buried).toBe(0);
+  });
+
+  it('Escenario 43: no pisa calzadas, veredas ni otros edificios, y los galpones siguen dibujados', () => {
+    expect(data().paved).toBeLessThan(0.05);
+    expect(data().others).toBeLessThan(0.05);
+    expect(data().kept.length).toBeGreaterThanOrEqual(3);
+    expect(data().kept.every(Boolean)).toBe(true);
+  });
+
+  it('Escenario 43: en el lugar de la detección quitada no hay ningún edificio', () => {
+    expect(data().onBlue).toBeGreaterThan(0); // la búsqueda encuentra lo que sí está dibujado
+    expect(data().onSpot).toBe(0);
+  });
+
+  it('Escenario 43: al tocarlo aparece su nombre', () => {
+    expect(data().names).toEqual(['Centro de Encuentro Trelew Laguna']);
+    expect(data().untouchable).toBe(0);
+  });
+
+  it('Escenario 22: la detección de 27 m² no llega al mapa', () => {
+    expect([data().removed, data().removedRows]).toEqual([1, 0]);
   });
 });

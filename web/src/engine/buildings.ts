@@ -30,6 +30,8 @@ void main(){
   if(tint==2){ wall=vec3(.13,.21,.30); fh=3.8; ww=1.5; wf=.97; wfh=.9; glass=1.; }
   if(tint==9){ wall=vec3(.84,.84,.82); roof=vec3(.80,.80,.78); }
   if(tint>=10&&tint<=12) roof=tint==10?vec3(.21,.042,.048):tint==11?vec3(.110,.036,.044):vec3(.12,.32,.33); // roof only: 10 red, 11 maroon, 12 turquoise
+  if(tint==16) roof=vec3(.022); // roof only: 16 near black
+  if(tint>=13&&tint<=15) wall=tint==13?vec3(1.6,.39,.42):tint==14?vec3(.045,.12,.40):vec3(.10,.50,.29); // wall only: 13 pink, 14 blue, 15 green
   wall=mix(vec3(dot(wall,vec3(.333))),wall,.92); wall*=.92+.18*r3;
   float up=N.y, spec=0.; vec3 alb; vec3 emit=vec3(0.); float ao=1.;
   if(up>.32){ alb=roof*(.9+.2*r3); float pitched=1.-smoothstep(.93,.985,up); alb*=.94+.1*noise(vP.xz*.07+r);
