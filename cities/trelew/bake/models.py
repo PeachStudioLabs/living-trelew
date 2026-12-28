@@ -1,6 +1,6 @@
 """Replace the blocks of the Salón San David, the Capilla Tabernacl, the Municipalidad, the Banco Nación, the Glorieta,
 the Museo de Artes Visuales, the Museo Regional and the Dirección de Turismo with shapes of their own, and part of a
-block with the Catedral María Auxiliadora.
+block with the Catedral María Auxiliadora. Also the grandstands of the Huracán and Racing stadiums.
 
 Run by cities/trelew/bake.sh after world.sh: rewrites the building tiles (b, m and l), in the engine's own tile format.
 What it replaces and every estimated value are in models.json. Points are local metres (x east, n north, z up)."""
@@ -26,9 +26,10 @@ ARTS = 43  # el museo de artes visuales: el crema de la piedra, sin el brillo de
 REGION = 141  # el museo regional: va en blanco
 TOURISM = 42  # la dirección de turismo: el mismo crema que artes visuales, también sin brillo de noche
 CHURCH = 37  # la catedral: va en blanco y, donde no lleva tinte, sale el marrón claro del borde de su hastial
+STAND = 58  # las gradas: van en blanco; donde el tinte solo pinta el techo, sus caras salen crema
 FRAME = 0.15  # metros de marco alrededor de cada vidrio de los museos y de turismo
 PAINTS = {'salon': PAINT, 'capilla': CHAPEL, 'municipalidad': CREAM, 'banco': BANK, 'glorieta': GAZEBO, 'artes': ARTS,
-          'regional': REGION, 'turismo': TOURISM, 'catedral': CHURCH}
+          'regional': REGION, 'turismo': TOURISM, 'catedral': CHURCH, 'grada': STAND}
 # alto de piso y de ventana de cada material, del sombreado del motor (web/src/engine/buildings.ts)
 FLOORS = {WALL: (2.9, 0.42), BRICK: (3.2, 0.52), STONE: (3.6, 0.55), GREY: (4.6, 0.28), WOOD: (3.4, 0.56), 'glass': (3.8, 0.9)}
 FAR = 4 * TILE
@@ -101,6 +102,7 @@ def sources(geo_dir):
     rows = duckdb.connect().execute(f"select id, ds, wkb from '{geo_dir}/overture/building.parquet'").fetchall()
     shapes = fixes._shapes([r[2] for r in rows])
     wanted, ways = {spec['backWay'], spec['towerWay'], gazebo['pathWay'], gazebo['plazaWay']}, {}
+    wanted |= {s[k] for s in specs.values() if s.get('kind') == 'grada' for k in ('way', 'pitchWay')}
 
     class Ways(osmium.SimpleHandler):
         def node(self, n):
@@ -114,6 +116,12 @@ def sources(geo_dir):
                 ways[w.id] = shapely.Polygon(np.column_stack([x, n]))
     Ways().apply_file(os.path.join(geo_dir, 'osm', 'region.osm.pbf'), locations=True)
     return {r[0]: (r[1], g) for r, g in zip(rows, shapes)}, ways
+
+def stand(spec, rows, ways):
+    """The building of the map for a grandstand, found by its OpenStreetMap way; its pitch must be there too."""
+    for way in (spec['way'], spec['pitchWay']):
+        if way not in ways: _stop(spec, f'the way {way} is not in the OpenStreetMap extract')
+    return _matcher(spec, rows)(ways[spec['way']], f'the way {spec["way"]}')
 
 def find(spec, rows, ways):
     """The two detections, the rear block and the tower, each found by its identifier and only once."""
@@ -278,9 +286,9 @@ def _prism(back, front, hubs=()):
 
 def plan(kind, spec, block, around):
     """Where the front of a model found by name goes, and the outline it is built on. around: what the model is placed by,
-    its streets by name or, for the Glorieta, the ways of its square by identifier."""
+    its streets by name, for the Glorieta the ways of its square by identifier and, for a grandstand, its pitch."""
     by_kind = {'capilla': _chapel_plan, 'municipalidad': _hall_plan, 'banco': _bank_plan, 'glorieta': _bandstand_plan,
-               'artes': _artes_plan, 'regional': _regional_plan, 'turismo': _tourism_plan, 'catedral': _cathedral_plan}
+               'artes': _artes_plan, 'regional': _regional_plan, 'turismo': _tourism_plan, 'catedral': _cathedral_plan, 'grada': _stand_plan}
     return by_kind[kind](spec, block, around)
 
 def _street(spec, streets, name):
@@ -485,6 +493,66 @@ def _cathedral_plan(spec, block, around):
     return {'kind': 'catedral', 'whole': wing, 'rest': rest, 'face': (west, front), 'front': (west + front) / 2,
             'facade': face, 'spot': spot, 'into': into, 'tower': tower}
 
+def _stand_plan(spec, block, pitch):
+    """A grandstand: a runs along it and w away from its pitch, both in metres from its centre. w0 is its front: the
+    first line that crosses at least half of it, so that a cabin sticking out does not count."""
+    centre = np.asarray(block.centroid.coords[0])
+    toward = np.asarray(shapely.shortest_line(block.centroid, pitch).coords[1]) - centre
+    box = np.asarray(block.minimum_rotated_rectangle.exterior.coords)
+    sides = [np.array((b[1] - a[1], a[0] - b[0])) / np.linalg.norm(b - a) for a, b in zip(box[:-1], box[1:])]
+    into = -max([*sides, *(-s for s in sides)], key=lambda s: float(s @ toward))
+    u = np.array((into[1], -into[0]))
+    at = lambda a, w: centre + u * a + into * w
+    strip = lambda a0, a1, w0, w1: shapely.Polygon([at(a0, w0), at(a1, w0), at(a1, w1), at(a0, w1)])
+    ring = np.asarray(block.exterior.coords) - centre
+    a0, a1, back = float((ring @ u).min()), float((ring @ u).max()), float((ring @ into).max())
+    w0 = next(w for w in sorted(ring @ into)
+              if block.intersection(shapely.LineString([at(a0 - 1, w + 0.05), at(a1 + 1, w + 0.05)])).length >= (a1 - a0) / 2)
+    return {'kind': 'grada', 'whole': block, 'front': at((a0 + a1) / 2, w0), 'at': at, 'strip': strip, 'into': into,
+            'along': u, 'a': (a0, a1), 'w': (float(w0), back)}
+
+def _stand(pieces, shape, h):
+    """White steps that rise away from the pitch. Under a roof of red and white stripes on columns or, without one, with
+    a red band along the top, tilted so that the engine takes it for a roof and it shows from the pitch too."""
+    base, low, add, flat = pieces.base, pieces.low, pieces.add, pieces.flat
+    at, strip, into, whole = shape['at'], shape['strip'], shape['into'], shape['whole']
+    (a0, a1), (w0, back) = shape['a'], shape['w']
+    roofed = 'roofBack' in h
+    band = 0 if roofed else h['stripe'] * math.sin(math.pi / 4)
+    steps, seats = h['steps'], h['height'] - band
+    tread = (back - w0) / steps
+    for k in range(steps):
+        cut = strip(a0 - 1, a1 + 1, w0 + k * tread if k else w0 - 50, w0 + (k + 1) * tread if k < steps - 1 else back + 1)
+        top = seats * (k + 1) / steps
+        for part in shapely.get_parts(whole.intersection(cut)):
+            if part.geom_type == 'Polygon' and part.area > 0.01: add(solid(part, flat(top), low), WALL, top, WHITE)
+
+    if not roofed:
+        centre = at(0, 0)
+        for p, q in _edges(whole):
+            out = np.array((q[1] - p[1], p[0] - q[0])) / np.linalg.norm(q - p)
+            if out @ into < 0.7 or ((p + q) / 2 - centre) @ into < (w0 + back) / 2: continue
+            foot, peak, heel = ([(*(e - out * d), base + z) for e in (p, q)] for d, z in ((band, seats), (0, h['height']), (0, seats)))
+            v = np.array([*foot, *peak, *heel], float)
+            add((v, np.array([(0, 1, 3), (0, 3, 2)])), WALL, h['height'], RED)
+            add((v, np.array([(4, 5, 3), (4, 3, 2), (0, 2, 4), (1, 5, 3)])), WALL, h['height'], WHITE)
+        return
+
+    height = lambda p: base + h['roofFront'] + (h['roofBack'] - h['roofFront']) * ((p - at(0, 0)) @ into - w0) / (back - w0)
+    area = whole.intersection(strip(a0 - 1, a1 + 1, w0, back + 1)).convex_hull
+    wide = (a1 - a0) / h['stripes']
+    for k in range(h['stripes']):
+        part = area.intersection(strip(a0 + k * wide if k else a0 - 1, a0 + (k + 1) * wide if k < h['stripes'] - 1 else a1 + 1, w0 - 1, back + 2))
+        ring = np.asarray(orient(part).exterior.coords)[:-1]
+        add(_prism([(*p, height(p) - 0.2) for p in ring], [(*p, height(p)) for p in ring]), WALL, h['roofBack'], WHITE if k % 2 else RED)
+    inner, half = area.buffer(-0.35), h['column'] / 2
+    for k in range(h['stripes'] + 1):
+        for w in (w0 + 0.4, back - 0.4):
+            spot = np.asarray(shapely.shortest_line(shapely.Point(at(a0 + k * wide, w)), inner).coords[1])
+            square = [spot + np.array(s) * half for s in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            z = float(height(spot)) - 0.15
+            add(_prism([(*p, base) for p in square], [(*p, z) for p in square]), WALL, z - base, WHITE)
+
 def _smooth(style, tint, top):
     """A v that the engine leaves without windows (above top) and without the shade it draws under a sill, which does
     not depend on the height. 11,25 falls half way up a floor of brick."""
@@ -572,7 +640,7 @@ def parts(shape, spec, base):
     # el salón queda como se aprobó
     pieces = _Pieces(base, shape['kind'] != 'salon')
     by_kind = {'salon': _salon, 'capilla': _chapel, 'municipalidad': _hall, 'banco': _bank, 'glorieta': _bandstand,
-               'artes': _artes, 'regional': _regional, 'turismo': _tourism, 'catedral': _cathedral}
+               'artes': _artes, 'regional': _regional, 'turismo': _tourism, 'catedral': _cathedral, 'grada': _stand}
     by_kind[shape['kind']](pieces, shape, h)
     return pieces.found
 
@@ -1286,6 +1354,11 @@ def records(shape, spec, base):
     as height of the building."""
     h = {k: e['value'] for k, e in spec['values'].items()}
     if shape['kind'] == 'glorieta': return [(shape['whole'], h['spireTop'])]
+    if shape['kind'] == 'grada':
+        # tramos cortos: una sola caja sobre una grada girada daría su nombre desde la cancha
+        a0, a1 = shape['a']
+        top = h.get('roofBack', h['height'])
+        return [(g, top) for g in _slices(shape['whole'], shape['at'](0, 0), shape['along'], math.ceil((a1 - a0) / 6))]
     if shape['kind'] == 'catedral':
         # el ala comparte bloque: cajas chicas, para que tocar el resto no dé su nombre
         return [(g, h['octagon']) for g in _boxes(shape['tower'])] + [
@@ -1358,6 +1431,11 @@ def build(out, spec, shape, old):
     hit = shapely.STRtree(shapely.polygons(base_tris[:, :, :2])).query(shapely.Point(front), predicate='intersects')
     if not len(hit): _stop(spec, 'there is no ground in front of it')
     base = float(pitches._plane(base_tris[hit[0]], *front))
+    if shape['kind'] == 'grada':  # tan larga como para tener desnivel: se asienta sobre su punto más alto
+        tree = shapely.STRtree(shapely.polygons(base_tris[:, :, :2]))
+        ring = np.asarray(shapely.segmentize(shape['whole'].exterior, 1.0).coords)
+        points, found = tree.query(shapely.points(ring), predicate='intersects')
+        base = max(float(pitches._plane(base_tris[t], *ring[p])) for p, t in zip(points, found))
     pieces = parts(shape, spec, base)
 
     for kind, size, margin in LEVELS:
@@ -1414,6 +1492,9 @@ def draw(geo_dir, out):
     for kind in ('capilla', 'municipalidad', 'banco', 'glorieta', 'artes', 'regional', 'turismo', 'catedral'):
         block = at_point(specs[kind], rows, ways) if 'point' in specs[kind] else locate(specs[kind], rows, named)
         models.append((specs[kind], plan(kind, specs[kind], block, ways if kind == 'glorieta' else streets), [block]))
+    for spec in (s for s in specs.values() if s.get('kind') == 'grada'):
+        block = stand(spec, rows, ways)
+        models.append((spec, plan('grada', spec, block, ways[spec['pitchWay']]), [block]))
     for spec, shape, old in models:
         build(out, spec, shape, old)
     return ', '.join(f'{spec["name"]} ({shape["whole"].area:.0f} m2)' for spec, shape, _ in models)
