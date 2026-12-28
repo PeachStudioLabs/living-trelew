@@ -311,5 +311,36 @@
       "drum": { "value": [-13, -6, 3], "origin": "photo", "estimated": true },
       "drumTop": { "value": 9, "origin": "photo", "estimated": true }
     }
+  },
+  "encuentro": {
+    "name": "Centro de Encuentro Trelew Laguna",
+    "kind": "encuentro",
+    "detections": {
+      "blue": "8c3eb026-c6cb-42f5-9ce9-cd31b0c2c345",
+      "pink": "e970c512-95b3-4874-8f37-5e5dcdf6eec5",
+      "greenCylinder": "98bc60fc-48ac-4bc0-abe7-9398f186147d",
+      "green": ["34e54e08-7c94-4cb4-b2bd-31aa8c589f83", "8fe19831-1898-44c9-bd1d-b48d499dbf9a"]
+    },
+    "values": {
+      "blueHeight": {"value": 9, "origin": "photo", "estimated": true},
+      "bodyWidth": {"value": 10, "origin": "photo", "estimated": true},
+      "bodyHeights": {"value": [8, 6.5], "origin": "photo", "estimated": true},
+      "vault": {"value": 1.5, "origin": "photo", "estimated": true},
+      "straight": {"value": 20, "origin": "photo", "estimated": true},
+      "curveEnd": {"value": 135, "origin": "photo", "estimated": true},
+      "curveHandles": {"value": [0.55, 0.3], "origin": "photo", "estimated": true},
+      "greenHeight": {"value": 6, "origin": "photo", "estimated": true},
+      "greenWindows": {"value": [[1.2, 2.6], [3.6, 5]], "origin": "photo", "estimated": true},
+      "pinkHeight": {"value": 10, "origin": "photo", "estimated": true},
+      "pinkBase": {"value": 2, "origin": "photo", "estimated": true},
+      "pinkRoof": {"value": 9, "origin": "photo", "estimated": true},
+      "parapet": {"value": 0.5, "origin": "photo", "estimated": true},
+      "pinkWindows": {"value": [[3.4, 4.2], [5.8, 6.6]], "origin": "photo", "estimated": true},
+      "greenCylinder": {"value": [8, 6], "origin": "photo", "estimated": true},
+      "ring": {"value": [12, 4], "origin": "photo", "estimated": true},
+      "ringAlong": {"value": 0.55, "origin": "photo", "estimated": true},
+      "ringSlots": {"value": [0.8, 3.1], "origin": "photo", "estimated": true},
+      "southWall": {"value": [6, 1], "origin": "photo", "estimated": true}
+    }
   }
 }
