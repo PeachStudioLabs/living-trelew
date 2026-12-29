@@ -19,12 +19,12 @@
 | 12 | Estadios de Huracán y de Racing: gradas blancas con detalles rojos | mergeado (PR #15) |
 | 16 | Centro Astronómico con forma propia: va después del 12 | mergeado (PR #16) |
 | 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | mergeado (PR #17) |
-| 19 | Escultura de dinosaurio junto a la laguna Chiquichano y un color óxido en el motor: va antes del 13 | en PR |
-| 13 | Vistas, créditos y aeropuerto | pendiente |
+| 19 | Escultura de dinosaurio junto a la laguna Chiquichano y un color óxido en el motor: va antes del 13 | mergeado (PR #18) |
+| 13 | Vistas, créditos y aeropuerto | en PR |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 | 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
 
-**Siguiente paso:** tramo 13 cuando se mergee el PR del tramo 19. El 2026-12-28 la persona responsable aprobó todas las capturas del tramo 19 (escenario 32), la línea del motor (escenario 49) y el commit, sin pedir cambios.
+**Siguiente paso:** tramo 14 cuando se mergee el PR del tramo 13. La persona responsable aprobó el commit y el PR; sus decisiones están en "Decisiones sobre el tramo 13 (2026-12-29)". El tramo 19 se mergeó (PR #18) y sus chequeos manuales salieron bien.
 
 **Tramo 17, cerrado y mergeado (PR #17):** el 2026-12-28 la persona responsable aprobó las capturas del tramo 17 (escenario 32), el diff del motor (escenario 44, 2 líneas) y el commit, sin pedir más cambios.
 
@@ -68,11 +68,172 @@
 
 **Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 3 (tramo 17; la 1 y la 2 volvieron al Builder y cerró en la 3). El tramo 16 cerró en la 2. El tramo 12 cerró en la 3. El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 2 (tramo 13; la 1 volvió al Builder y cerró en la 2). El tramo 19 cerró en la 2. El tramo 17 cerró en la 3. El tramo 16 cerró en la 2. El tramo 12 cerró en la 3. El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Decisiones sobre el tramo 13 (2026-12-29)
+De la persona responsable. Cierran lo que las secciones siguientes dan por abierto, salvo adsb.fi.
+- Aprobó las 13 capturas y los textos en inglés.
+- Los nombres de los botones quedan como estaban aprobados. Las diferencias, incluida la errata "Eugidio", vienen de OpenStreetMap.
+- Aceptó el contraste de "by The Peach Studio" como incumplimiento conocido.
+- La vista del Cementerio Municipal se queda. Su mejora puede ir en otro tramo.
+- Sigue abierta la duda sobre adsb.fi.
+
+## Revisión del tramo 13 de la etapa 1, vuelta 2 (2026-12-29)
+Decisión: **aprobado**, sin bloqueantes. Código y Seguridad confirmaron resueltos los cuatro de la vuelta 1. UX y UI valen de la vuelta 1: según el Builder y Código, después solo cambiaron los dos textos pedidos. Bloqueantes descartados en las dos vueltas: ninguno.
+
+**Ruta:** `PR`, 4 archivos.
+
+**Propuesta de commit:** en la sección "Tramo 13 de la etapa 1". Se ajustó "Cómo se probó", como avisaron los checks: las vistas solo se miraron en 1280 px. Agregar los 4 archivos por nombre: `revisiones/` y `shots/` no entran.
+
+**A decidir por la persona responsable antes del commit:** la lista de la vuelta 1, más abajo, sigue abierta entera. Si se queda la vista del Cementerio Municipal, el Builder quita "(pendiente a confirmar)" del comentario de `cities/trelew/tests/reconocible.test.ts:4571`; si no, saca la vista y su entrada en `PLACES`. En los dos casos se repiten los checks.
+
+**Revisiones manuales pendientes:** las de la vuelta 1, más abajo, y el panel "All sources". Van también en la descripción del PR.
+
+## Correcciones del tramo 13 de la etapa 1, vuelta 2 (2026-12-29)
+Hechos los siete puntos de la revisión de la vuelta 1. Sin cambios en vistas, datos, registro, receta ni motor.
+1. El test de grafía busca `neighbourhood` sin exclusión.
+2. La frase de contorno y nombre queda atada al Centro Astronómico.
+3. El test se llama "la ficha habla de modelos simplificados sin dar ejemplos".
+4 y 5. En los checks de la vuelta 1: "la persona responsable" y sin la ruta local.
+6. "Each of these outlines comes from OpenStreetMap". Además del test citado, se actualizó la expectativa del escenario del tramo 4 ('"About" lo dice en inglés'), que exigía la frase anterior ("outline comes from"): ahora pide la nueva completa.
+7. "when you select it".
+
+La lista de textos con traducción quedó al día, con las dos URL de licencia que faltaban.
+
+**Verificación:** typecheck ok; trelew 311 pasan y 3 saltados, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres; Betterleaks 2.0.3 sobre el diff contra `main`, sin hallazgos. No hay linter. Sin `scripts/check.sh`. Mapa sin regenerar. Mismos 4 archivos; la propuesta de commit no cambia.
+
+## Revisión del tramo 13 de la etapa 1, vuelta 1 (2026-12-29)
+Decisión: **vuelve al Builder**. Cuatro bloqueantes, tres de Código y uno de Seguridad, los cuatro comprobados. UX y UI aprobaron. Ninguno descartado.
+
+**A corregir**
+1. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:4656`: `neighbourhood[^.s]` deja pasar "neighbourhoods" y "neighbourhood.", así que no prueba que quede una sola grafía. Buscar `neighbourhood` sin exclusión: el id del registro no entra en `shown`.
+2. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:3752`: `/Its outline and name come from OpenStreetMap/` la puede cumplir cualquier otro párrafo o modelo. Atarla al Centro Astronómico, como se hizo con el Centro de Encuentro (`:4112`).
+3. **Bloqueante** (Código). `cities/trelew/tests/reconocible.test.ts:1442`: el nombre del test ("pone a los tres como ejemplo") dice lo contrario de lo que comprueba. Que diga que la ficha habla de modelos simplificados sin dar ejemplos.
+4. **Bloqueante** (Seguridad). `ESTADO.md`, sección "Checks del tramo 13 de la etapa 1, vuelta 1", línea "Resultado": nombra a la persona responsable por su nombre de pila, que no figura en `main` ni en el historial. Poner "la persona responsable" y buscar que no quede en ningún otro archivo del tramo.
+5. Sugerencia (Seguridad). `ESTADO.md`, misma sección, línea "Revisores": quitar la ruta local del archivo de textos.
+6. Sugerencia (Código). `cities/trelew/city.json:101`: "Each outline" quedó como párrafo aparte y se lee como regla de todo el mapa. Usar "Each of these outlines comes from OpenStreetMap" y ajustar el test (`:4638` y `:4640`).
+7. Sugerencia (UX). `cities/trelew/city.json:107`: "when you click it" por "when you select it", que vale también para el teléfono.
+
+Los cambios de texto 6 y 7 van también a la lista de textos con traducción que ve la persona responsable. Ningún otro cambio de textos, vistas ni datos.
+
+**Revisores de la vuelta 2:** Código y Seguridad. UX y UI valen de la vuelta 1, mientras solo cambien esos dos textos.
+
+**Ruta:** `PR`, 4 archivos.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 13 de la etapa 1"). Agregar los 4 archivos por nombre: `revisiones/` no entra.
+
+**A decidir por la persona responsable antes del commit**
+- Contraste de "by The Peach Studio" bajo el título: medido por UI en 1,9:1 a 6,0:1 según la vista, por debajo de 4,5:1 (AA) en 12 de las 13. El estilo es del motor, que este tramo no toca, y la spec pide el crédito. Aceptarlo como incumplimiento conocido, o abrir una spec para el motor.
+- Vista del Cementerio Municipal, que no estaba en la lista aprobada: dejarla o sacarla. Si se queda, actualizar el comentario "(pendiente a confirmar)" del test.
+- Si reconoce el Teatro Español y el Museo Paleontológico en sus capturas (escenario 14): no tienen forma propia ni etiqueta. Si no, probar otra vista o esperar al tramo 18.
+- Los nombres que no coinciden con OpenStreetMap y los textos en inglés, ya anotados en la sección del tramo.
+- Antes de publicar el sitio: adsb.fi es solo para uso personal y no comercial, según `CLAUDE.md`. Confirmar que sigue siendo compatible con mostrar el crédito de una agencia (Seguridad).
+
+**Revisiones manuales pendientes**, también para la descripción del PR
+- Las 13 vistas en un teléfono real en vertical y en 768 px. Según el cálculo de UX, Laguna Chiquichano, Cementerio Municipal y Shopping quedarían cortados, y Aeropuerto y la plaza, al límite.
+- En 375 px, qué se ve después de tocar un lugar, con el panel todavía abierto.
+- "Places", "About" y "All sources" solo con teclado, con foco visible, y texto al 200 %.
+- Modo ambiente (M) con las vistas nuevas, y consola sin errores nuevos al saltar entre lugares lejanos.
+- Bloqueantes descartados: ninguno.
+
+**A "Pendientes" cuando se apruebe** (pasados el 2026-12-29)
+- Motor (UI): contraste de la línea de crédito, si se acepta como incumplimiento conocido.
+- Motor (UX): al elegir un lugar en móvil, el panel "Places" queda abierto y tapa el mapa (`web/src/ui/app.ts:214`); al cerrarlo, el foco no vuelve a su botón (`:174`). Sumarlo a la línea parecida del tramo 11.
+- UX: las URL de licencia que siguen como texto suelto en "About", si la atribución alcanza sin ellas.
+
+## Tramo 13 de la etapa 1: vistas, créditos y aeropuerto (2026-12-29, rama `contenido/vistas-y-creditos`)
+**Estado:** en PR. **Vuelta de revisión:** 2 (tramo 13). Lo corregido está en "Correcciones del tramo 13 de la etapa 1, vuelta 2".
+
+**Escenarios:** 13, 16, 17 y 20 con tests. El 14 es de revisión manual. El 15 no se aplicó: todos los lugares se ubicaron en OpenStreetMap. El 18 no se aplicó: el geoide se calculó con otra fuente.
+
+**Hecho**
+- 13 vistas en "Places": los 10 lugares aprobados, la escultura (220 m, de perfil), "Whole city" y el Cementerio Municipal. Se quita "Centre", que se confundía con el barrio Centro.
+- Créditos (`by`, `text.credits`, `text.form`) y pendientes de textos marcados para el tramo 13.
+- `airport.geoidM` = 13. EGM96 con `egm96-universal` 1.2.1, instalado fuera del repo (geographiclib responde 403). El mismo método da -28 en Boston (-28,47) y -22 en Seattle (-22,18). En SAVT, 13,24.
+- "Documentation" de la escultura y de los techos apunta a `bake/models.json` y `bake/roofs.json` en `main`.
+
+**Archivos (4):** `cities/trelew/city.json`, `cities/trelew/registry/map.json`, `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`. Sin cambios en el motor ni en la receta: no hace falta generar el mapa.
+
+**Tests agregados:** escenarios 13, 16 y 17, la vista de la escultura y los pendientes de textos.
+
+**Tests existentes que cambian porque cambia el texto pedido en "Pendientes"** (para el revisor de Código): la ficha ya no da ejemplos; "Banco Nación" en "About"; escalera de la glorieta como conocimiento local; "roof slopes on all four sides" en lugar de "hipped"; "Its outline / Its name" en el Centro Astronómico y el Centro de Encuentro; la frase sobre las detecciones; "neighborhood".
+
+**No se hizo tal como estaba escrito:** el pendiente pedía nombrar cementerios entre los lugares donde el motor esparce árboles. En el mapa de Trelew no los esparce (la receta cambia su suelo desde el tramo 2), así que el texto nombra parques, bosques y la cancha de golf.
+
+**A confirmar por la persona responsable** (opción provisional puesta)
+- Nombres que no coinciden con OpenStreetMap: "Capilla Moria" (figura "Capilla Moriah"), "Shopping Portal Trelew" ("Portal Trelew"), "Museo Paleontológico Egidio Feruglio" ("Museo Paleontologico Eugidio Feruglio") y "Laguna Chiquichano" ("Laguna Cacique Chiquichano"). Las vistas usan el nombre aprobado; las etiquetas del mapa, el de OpenStreetMap.
+- La vista del Cementerio Municipal, que no estaba en la lista aprobada.
+- La ficha sin ejemplos de modelos.
+- Textos en inglés y capturas (`shots/t13-*.png`, sin seguimiento).
+
+**Revisión manual pendiente** (escenario 14)
+- Reconocer cada lugar en su captura y en el panel "Places". Teatro Español, Capilla Moria, Museo Paleontológico y Shopping no tienen forma propia (tramo 18).
+- Se miraron en el navegador, con dibujo por software: las 13 vistas en 1280 px, y "Places" y "About" en 375, 768 y 1280 px, sin desplazamiento horizontal. Los 404 de la consola son capas opcionales que Trelew no tiene.
+- Falta: vistas en un teléfono real, texto al 200 %, teclado y el panel "All sources".
+
+**Comprobado:** typecheck ok; trelew 311 pasan y 3 saltados, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Sin `scripts/check.sh`.
+
+**Propuesta de commit**
+```
+Contenido: vistas de lugares, créditos y altura del aeropuerto
+
+Por qué: para recorrer los lugares conocidos de Trelew, decir de dónde sale cada dato y dibujar los aviones a la altura correcta.
+Zonas: cities/trelew/city.json (vistas, créditos, textos y geoide), registro de fuentes y tests.
+Cómo se probó: typecheck, tests y build de las tres ciudades; las 13 vistas, miradas en el navegador en 1280 px. Falta un teléfono real.
+```
+
+## Repetición de checks del tramo 13 de la etapa 1 (2026-12-29, rama `contenido/vistas-y-creditos`)
+Resultado: **ok**. Fallos: 0. Avisos: 1. Hecha después del cierre del Approver, por el retoque de un comentario de test y de esta sección. Sin revisores: el estado sigue en "aprobado, esperando a la persona responsable".
+- Typecheck (`CITY=trelew` y `CITY=boston`): ok.
+- Tests: trelew 311 pasan y 3 saltados; boston 64 pasan y 4 saltados, seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` vacío).
+- Build: ok con `CITY=trelew`, `CITY=boston` y `CITY=seattle`.
+- Claves: Betterleaks 2.0.3 sobre el diff contra `main` (4 archivos): sin hallazgos. Se verificó que detecta una clave de prueba. No hay `.env` en el diff.
+- Alcance: mismos 4 archivos; `web/public/city` sin cambios.
+- Aviso: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main` (116 líneas agregadas y 12 quitadas). Lo decide el revisor de Código.
+
+## Checks del tramo 13 de la etapa 1, vuelta 2 (2026-12-29)
+Resultado: **ok**. Fallos: 0. Avisos: 4. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh`. Betterleaks 2.0.3 corrido desde fuera del repo. Sin `npm ci`: el diff no toca dependencias.
+
+- Typecheck (`CITY=trelew` y `CITY=boston`): ok.
+- Tests: trelew 311 pasan y 3 saltados (sin `TILES_DIR`); boston 64 pasan y 4 saltados, seattle 54 pasan y 2 saltados (los dos con `TILES_DIR` apuntando a una carpeta vacía fuera del repo).
+- Build: ok con `CITY=trelew`, `CITY=boston` y `CITY=seattle`. Con `CITY=trelew`, el `<title>` de `dist/index.html` coincide con el de `city.json` y no queda ningún `%CITY_`.
+- Claves: Betterleaks sobre el diff contra `main` (4 archivos): sin hallazgos. Se verificó que el escáner sí detecta una clave de prueba. No hay `.env` en el diff. Sin valores escritos a mano en líneas agregadas con nombres `password`, `pass`, `secret` o `token`.
+- Privacidad: en las líneas agregadas no hay rutas locales ni nombres de personas.
+- Tests existentes: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`, aunque la spec lo llama nuevo. Tiene 116 líneas agregadas y 12 quitadas; las quitadas son expectativas de texto que cambian por los pendientes de textos del tramo 13 (ver "Tests existentes que cambian" en la sección del tramo). Ningún test nuevo salta ni aísla tests.
+- Cobertura: escenarios 13, 16, 17 y 20 tienen tests con su nombre en el título (`describe` de "Escenario 13", "16", "17" y "20"). El 14 es de revisión manual. El 15 y el 18 no se aplicaron, según lo anotado en la sección del tramo.
+- Ruta: 4 archivos, sin dependencias, variables de entorno, migraciones ni formularios. Ruta `PR`.
+- Alcance: solo `cities/trelew/` y `ESTADO.md`, como pide el escenario 20. Sin cambios en el motor.
+- Propuesta de commit: primera línea "Contenido: vistas de lugares, créditos y altura del aeropuerto" (63 caracteres, tipo válido).
+
+**Avisos**
+- `cities/trelew/tests/reconocible.test.ts`: test que ya estaba en `main` y cambia en 116 líneas agregadas y 12 quitadas. Lo decide el revisor de Código.
+- La propuesta de commit dice en "Cómo se probó" que "las vistas [fueron] revisadas en el navegador", pero las revisiones manuales de la sección del tramo siguen pendientes. Corregir ese texto antes del commit.
+- El CI también corre pasos de sintaxis y empaquetado sobre `tools/` y `cities/*/bake*`, que este diff no toca. No se corrieron.
+- Los pendientes de textos marcados para el tramo 13 aparecen aplicados en `city.json` y `registry/map.json`. Los revisan UX y Código; esta vuelta solo cambian textos de Código y Seguridad.
+
+## Checks del tramo 13 de la etapa 1, vuelta 1 (2026-12-29)
+Resultado: **ok**. Fallos: 0. Avisos: 3. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (decisión de la persona responsable para este repo). Betterleaks 2.0.3 corrido desde fuera del repo.
+
+- Typecheck: ok.
+- Tests: trelew 311 pasan y 3 saltados (sin `TILES_DIR`); boston 64 pasan y 4 saltados, seattle 54 pasan y 2 saltados (los dos con `TILES_DIR` vacío).
+- Build: ok con `CITY=trelew`, `CITY=boston` y `CITY=seattle`.
+- Claves: Betterleaks sobre el diff contra `main` (4 archivos): sin hallazgos. No hay `.env` en el diff. Los archivos del repo con ese nombre son `.env.example` y `cities/boston/tiles.env`, que ya estaba en `main`.
+- Claves a ojo: sin valores escritos a mano en líneas agregadas. Las URL de `github.com/PeachStudioLabs/living-trelew` y de `the-peach-studio.com` son públicas y exigidas por la spec (créditos y "docs").
+- Cobertura: escenarios 13, 16, 17 y 20 con tests (`cities/trelew/tests/reconocible.test.ts`). El 14, 15 y 18 son de revisión manual o no se aplicaron, según lo anotado.
+- Ruta: 4 archivos, sin dependencias, variables de entorno ni migraciones. Ruta `PR`, como marca la spec para cambios visibles en la home.
+- Alcance: solo `cities/trelew/` y `ESTADO.md`, como pide el escenario 20. Sin cambios en el motor.
+- Propuesta de commit: primera línea "Contenido: vistas de lugares, créditos y altura del aeropuerto" (63 caracteres, tipo válido).
+
+**Avisos**
+- `cities/trelew/tests/reconocible.test.ts`: 114 líneas agregadas y 10 quitadas en un test que ya estaba en `main`. Las quitadas son expectativas de texto que cambian por los pendientes de textos del tramo 13 (listado en "Tests existentes que cambian" de la sección del tramo). La spec no lo prevé de forma explícita. Lo decide el revisor de Código.
+- Los pendientes de textos marcados para el tramo 13 aparecen aplicados en `city.json` y `registry/map.json`, con un cambio de redacción en "Some buildings and landmarks" (`city.json`, `buildingRest`). Lo revisan UX y Código.
+- `specs/`: la spec tiene 148 KB y `ESTADO.md` pesa 332 KB. No es un fallo, pero conviene dividir `ESTADO.md` antes de que siga creciendo.
+
+**Revisores (spec, sección 6):** Código, Seguridad, UX y UI. Pendiente de la persona responsable: textos en inglés con traducción, captura de cada vista antes del commit (escenario 32) y el zip del mapa. Ninguno lo generó el agente de checks.
 
 ## Revisión del tramo 19 de la etapa 1, vuelta 2 (2026-12-28)
 Decisión: **aprobado**, sin bloqueantes. Código confirmó resueltos los dos de la vuelta 1 y las sugerencias. Seguridad, UX y UI valen de la vuelta 1: el Builder informa los mismos triángulos y árboles, y no cambiaron el motor, los textos ni `models.json`. Bloqueantes descartados en las dos vueltas: ninguno.
@@ -2918,29 +3079,30 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Motor (UI, tramo 13), `.mast .by` en `web/src/style.css`: la línea "by The Peach Studio" tiene contraste 1,9:1 a 6,0:1 según la vista, por debajo de 4,5:1 (AA) en 12 de las 13. Aceptado como incumplimiento conocido (2026-12-29). Idea: una spec corta para el motor.
+- Sin tramo asignado (tramo 13): mejorar la vista del Cementerio Municipal.
+- Motor, sin tocar por ahora (UX, tramo 13): al elegir un lugar en móvil, "Places" queda abierto y tapa el mapa (`web/src/ui/app.ts:214`), igual que con los barrios (tramo 11); al cerrar el panel, el foco no vuelve a su botón (`:174`).
+- Sin tramo asignado (UX, tramo 13), `cities/trelew/city.json` (`text.more`): quedan URL de licencia como texto suelto en "About". Quitarlas solo si la atribución alcanza sin ellas.
+- Sin tramo asignado (Código, tramo 13), `cities/trelew/registry/map.json:115`: "its size is estimated, and the side its stairs face is local knowledge, and the trees..." encadena dos "and". Partir la frase antes de los árboles.
+- Sin tramo asignado (Código, tramo 13), `cities/trelew/tests/reconocible.test.ts:4581` y `:4596-4597`: la conversión de lat/lon a metros está escrita dos veces a mano; usar la de `shared/geo.ts`.
+- Antes de publicar el sitio (Seguridad, tramo 13): adsb.fi es solo para uso personal y no comercial, según `CLAUDE.md`. Confirmar que es compatible con mostrar el crédito de una agencia.
 - Sin tramo asignado (Código, tramo 17), `cities/trelew/tests/reconocible.test.ts:2935` y `:2937-2939`: las comparaciones entre componentes del rosa, el azul y el verde sobran, porque la línea 2936 ya exige el valor exacto. Se pueden quitar.
 - Sin tramo asignado (Código, tramo 17), `cities/trelew/bake/models.py`: `faces(width)` de la torre del banco puede usar `_faces(square(width))`. Toca un modelo aprobado: solo con bake y comparación de tiles.
-- Tramo 13 (UX y UI, tramo 19), `cities/trelew/city.json:42` (`text.buildingRest`): la frase habla de "Some buildings" y de "kind of building", también en la escultura. Propuesta: "Some buildings and landmarks, such as ... and the dinosaur sculpture, are simplified models". En "About" (`:52`), decir que los 4 m de la ficha incluyen la base de piedra.
-- Tramo 13 (UX, tramo 19), `cities/trelew/registry/map.json:122`: el enlace "Documentation" de la escultura lleva a la wiki de OpenStreetMap sobre obras de arte y no explica el modelo.
 - Motor, sin tocar por ahora (UX y UI, tramo 19): en 375 px, "Reconnecting…" y "City activity" se dibujan encima del texto de la ficha. Puede que el primero solo salga sin servidor.
-- Tramo 13 (UX, tramo 17), `cities/trelew/city.json:51` y `cities/trelew/registry/map.json:115`: "which part of the building each detection is, is our reading" no se entiende. Propuesta: "we decided which part of the building each detected shape corresponds to". De paso, no repetir "Centro de Encuentro" en frases seguidas ("Its outline", "Its name") y ajustar el test del escenario 45 si lo exige.
 - Sin tramo asignado (UI, tramo 17), `cities/trelew/bake/models.py:832-833`: el canto de la base de piedra del cilindro rosa se ve gris azulado de cerca. Un tono cálido, solo si la persona responsable lo pide al ver las capturas.
 - Sin tramo asignado (UI, tramo 16), `cities/trelew/bake/models.py:655-656`: los pilares del Centro Astronómico entran 4 m en el techo y desde arriba parecen barras. Acortar esa entrada solo si la persona responsable lo pide al ver las capturas.
 - Sin tramo asignado (UI, tramo 16), `cities/trelew/bake/models.py:677-680`: en la banda baja de la cúpula una cara sale en dos tonos. Falta ver si es la luz del motor.
 - Sin tramo asignado (Código, tramo 16; no se hizo en el 17), `cities/trelew/tests/reconocible.test.ts:606`: `highestGround` quedó entre el comentario sobre `pitches.plan()` y `samples`, que es lo que describe. Subirlo por encima.
-- Tramo 13 (Código y UX, tramo 16), `cities/trelew/city.json:50` y `cities/trelew/registry/map.json:115`: "Centro Astronómico" se repite en dos frases seguidas; propuesta, "Its outline and name come from OpenStreetMap". Hay que ajustar el test del escenario 45, que hoy exige el nombre repetido.
 - El comentario de `cities/trelew/bake.sh` enumera ocho piezas con forma propia: faltan la catedral, las gradas y el Centro Astronómico (visto en el tramo 16).
 - Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/models.json:221` y las otras cinco `stripe`: el ancho dice origen `local knowledge`, pero se ajustó sobre las capturas (0,9 m); lo que se sabe es que hay rojo. Ya figura como estimado.
 - Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/models.json:209`: `stripes` (cantidad) y `stripe` (ancho) se confunden; por ejemplo, `roofStripes` y `stripeWidth`.
 - Sin tramo asignado (Código, tramo 12), `cities/trelew/bake/pitches.py:30`: `way_outlines` repite la lectura de ways de `models.sources`. Tocarlo afecta a modelos aprobados.
 - Sin tramo asignado (UI, tramo 12), `cities/trelew/bake/models.py:1434-1439`: el escalón de abajo de las gradas largas sin techo se ve como un zócalo desparejo. Solo si la persona responsable lo pide al ver las capturas.
-- Tramo 13 (UX, tramo 12), `cities/trelew/city.json:49` y `cities/trelew/registry/map.json:115`: "as is that one of them is a grandstand" se entiende como que solo una es grada. Propuesta: "OpenStreetMap shows one of these grandstands only as a building; that it is a grandstand is local knowledge." En la ficha (`text.buildingRest`), nombrar también las gradas o no dar ejemplos.
 - Línea clara donde una superficie cruza dos tiles (tramo 12): es del dibujado del motor. Se corrigió solo en la cancha de Huracán; no se revisó si se nota en otros parques o canchas.
 - Motor, sin tocar por ahora (UI, tramo 11): contraste de las etiquetas de barrio de día, 2,8:1 a 4,1:1 (AA pide 4,5:1); una salida posible es un halo más cerrado y opaco en `.lb.hood`. Lo decide la persona responsable (revisión del tramo 11, vuelta 1).
 - Motor, sin tocar por ahora (UI, tramo 11), `web/src/style.css:22`: con el puntero encima, el botón del barrio elegido queda casi ilegible (1,5:1 a 2,0:1).
 - Motor, sin tocar por ahora (UX, tramo 11), `web/src/ui/app.ts:214-215`: el barrio elegido no lleva `aria-pressed`, así que un lector de pantalla no sabe cuál está activo (WCAG 4.1.2), y al elegirlo se pierde el foco. Con 36 barrios pesa más: conviene una spec.
 - Motor, sin tocar por ahora (UX, tramo 11): el buscador distingue tildes ("peron" no encuentra "Perón", `web/src/ui/app.ts:184`) y, en móvil, el panel abierto tapa el barrio al que vuela. Leído en el código, sin probar.
-- Tramo 13 (UX y Seguridad, tramo 11): la vista "Centre" y el barrio "Centro" se confunden; una sola grafía entre "neighbourhood" (nuestros textos) y "Neighborhoods" (motor); y en `registry/map.json`, `dataType` de los barrios, aclarar que de los seis armados dos solo se unieron, sin corte.
 - Sin tramo asignado (Seguridad, tramo 11): atribución y licencia ODbL dentro de `areas.geojson`, si el motor lo admite. El test del escenario 8 no deja poner enlaces en ese archivo.
 - Motor, sin tocar por ahora (tramo 11): la línea del contorno de un barrio casi no se ve de día (`web/src/main.ts`, `hoodLine`).
 - Sin tramo asignado (tramo 11): OpenStreetMap tiene puntos "Chacra N" (la 151, dos veces), "Comercio", "Las Avenidas" y "Los Colonos" con etiqueta propia dentro de los barrios. Ya salían antes.
@@ -2959,31 +3121,25 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Sin tramo asignado, descargas: sumar `--proto '=https'` al `curl` de `cities/trelew/bake.sh`, para que una redirección no baje a HTTP; y en `bake/canopy.py`, reintentar una descarga cortada, que hoy falla por sha256 con un mensaje que pide borrar un archivo que ya no está.
 - Sin tramo asignado (UI, tramo 5): el árbol simulado delante de la capilla tapa parte de la puerta en la vista de frente, y el edificio vecino muestra ventanas moteadas.
 - Sin tramo asignado: repetir el bake cambia los tiles lejanos (`l`) y `shore.bin`, sin cambios en la receta (visto en el tramo 7). Falta ver si es del motor.
-- Tramo 13: partir en dos el párrafo de "About" sobre los modelos (qué es estimado; de dónde salen los contornos). De paso (UX, tramo 7): explicar "the three parts of the block", usar para el banco el mismo nombre que la ficha y, en `text.buildingRest`, nombrarlo o no dar ejemplos. También (Código y UX, tramo 8): poner la glorieta entre las excepciones de "Each outline comes from OpenStreetMap", decir que el lado de su escalera es conocimiento local y que la frase general de la ficha sobre contorno y altura valga también para los modelos. También (UX y UI, tramo 9): dejar una parte propia para los museos y Turismo, en frases más simples (sin "hipped"; "measurements" en lugar de "measures"), sumarlos a la ficha y nombrar el predio en la primera frase del párrafo de árboles simulados.
 - Sin tramo asignado: el salón muestra alturas distintas en la ficha según dónde se toque (12, 11 y 7 m), y el buscador no lo encuentra por su nombre. Lo de las alturas pasa también en el banco (12 m, y 24 m en la torre).
 - Sin tramo asignado (UI, tramo 7): en la ochava del banco, la ventana redonda y el vidrio sobre la puerta se ven facetados de cerca.
 - `cities/trelew/bake/models.py` (Código, tramo 7): `facade.along` en lugar de `at(1, 0) - at(0, 0)` se probó en el tramo 8 y cambia triángulos del techo del banco, ya aprobado. Queda como está (`:630` y `:672`), salvo que se vuelvan a aprobar capturas del banco.
 - Motor, sin tocar por ahora: la ficha de un edificio solo se abre con clic o toque, no con teclado; y su texto chico (`--faint`), con la frase sobre los modelos simplificados que sumó el tramo 4, tiene contraste 3,2:1 a 3,5:1, pide 4,5:1 (AA).
 - Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Falta ver la causa.
 - Para completar en OpenStreetMap: el edificio de la esquina del Salón San David, que no figura.
-- Tramo 13: valorar una etiqueta o vista guardada del cementerio, que hoy no muestra su nombre.
-- Tramo 13: al sumar la fuente de árboles a `text.credits` con enlace, sacar la URL larga de `text.more`. De paso, decir en palabras simples lo de "The map engine", nombrar también cementerios y campos de golf, y contar en `text.form` que hay árboles simulados.
 - `CLAUDE.md`, sección "Checks": aclarar que "no se agregan scripts" no alcanza a la receta propia de `cities/trelew/`, ya aprobada.
 - Motor, sin tocar por ahora: contraste bajo del texto `.quiet` (3,2:1 a 3,5:1, pide 4,5:1), línea de estado encima de "About" en móvil y versiones sin fijar en `tools/bake/requirements.txt`.
 - `cities/trelew/tests/trelew.test.ts`, escenario 8: el test admite hoy `bake`, `bake.json`, `bake.sh`, `city.json`, `registry` y `tests`, y busca claves en una lista de archivos; actualizarlo cuando se sumen archivos legítimos (`areas.geojson` ya está, tramo 11). Cada tramo de la etapa 1 suma lo que agrega.
 - La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`).
 - Sin tarjeta gráfica, el motor ofrece un video de la ciudad y Trelew no tiene (`cities/trelew/static/media/`).
-- `airport.geoidM` sigue en 0. Entra en el tramo 13 de la etapa 1.
 - Tramo 15, catedral (capturas aprobadas el 2026-12-26): las aberturas en arco del octógono de la torre salen lisas. La foto las tiene y la spec no las pide.
 - Tramo 15, catedral (capturas aprobadas el 2026-12-26): las ventanas chicas de la torre y de los cuerpos bajos laterales. La foto las muestra y la spec no las pide.
 - Tramo 15, catedral (UI): los arcos de las puertas salen en punta y en la foto son de medio punto (se podría probar con volumen, como los pares de ventanas); las cruces, marrón claro, casi se pierden contra el fondo y en la foto son oscuras. Cambian lo aprobado: solo con capturas nuevas.
 - Tramo 15, catedral (UX y UI): la etiqueta del mapa y la búsqueda dicen "Maria Auxiliadora", sin tilde, y la ficha "Catedral María Auxiliadora"; buscar "catedral" no la encuentra. Falta ver si se puede igualar sin tocar el motor.
 - Tramo 15, catedral (UI): la ficha dice 11 m en la nave y 20 m en la torre, como ya pasa en el salón y el banco.
-- Tramo 15, textos de la catedral en `registry/map.json` y "About": las dos propuestas de la revisión de la vuelta 1, si no entran antes. Al partir el párrafo de "About" (tramo 13), darle a la catedral una parte propia.
 - Sin tramo asignado (Código, tramo 15), `cities/trelew/bake/models.py`: un ayudante para el círculo que comparten el rosetón (`:1220`) y `_disc` (`:793`). `_disc` lo usan modelos aprobados: solo con bake y comparación de tiles.
 - Motor, sin tocar por ahora (UI, tramo 10): las etiquetas de calles (`web/src/style.css:25`), de 11 px y semitransparentes, dependen de su sombra para leerse de día.
 - Motor, sin tocar por ahora (UX, tramo 10): la leyenda de "About" solo da autos, ventanas encendidas y faroles como ejemplos de "Simulated"; no ayuda a entender por qué unos techos figuran así.
-- Tramo 13 (UX, tramo 10), `cities/trelew/registry/map.json:123`: el enlace "Documentation" de "Turquoise roofs in one sector" lleva a la wiki de OpenStreetMap sobre calles y no explica los techos. Apuntarlo a algo que explique el sector o sus límites.
 - Sin tramo asignado (Código, tramo 10), `cities/trelew/bake/roofs.py:59`: si una casa del sector falta en un tile lejano (`l`), pasa sin aviso, también una de más de 320 m², que el motor sí puede guardar. Hoy no hay ninguna (la mayor tiene 311 m²).
 
 ## Propuesta de commit (tramo 2)
