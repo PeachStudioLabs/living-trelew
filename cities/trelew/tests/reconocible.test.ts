@@ -1063,7 +1063,7 @@ describe('Escenario 28: lo estimado se dice estimado', () => {
   it('"About" lo dice en inglés', () => {
     const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
     expect(about).toMatch(/Salón San David[^.]*heights, shape and colours are estimated from photos and local knowledge/);
-    expect(about).toMatch(/outline comes from OpenStreetMap, except[^.]*front[^.]*estimated/);
+    expect(about).toMatch(/Each of these outlines comes from OpenStreetMap, except[^.]*front[^.]*estimated/);
   });
 });
 
@@ -1439,8 +1439,8 @@ describe('Escenario 28: la capilla y la municipalidad también se dicen estimada
     expect(more).toContain('near Juan Manuel de Rosas street');
   });
 
-  it('la ficha pone a los tres como ejemplo de modelos simplificados', () => {
-    expect(about().buildingRest).toMatch(/such as the Salón San David, the Capilla Tabernacl and the Municipalidad, are simplified models/);
+  it('la ficha habla de modelos simplificados sin dar ejemplos', () => {
+    expect(about().buildingRest).toMatch(/Some buildings and landmarks are simplified models, with estimated shapes and heights: see About\./);
   });
 
   it('cada valor de los modelos dice su origen y que es estimado', () => {
@@ -1676,8 +1676,8 @@ describe('Escenario 28: el banco también se dice estimado', () => {
     expect(r.coverage).toContain('Banco de la Nación');
     expect(r.limitations).toMatch(/limits between[^.]*Banco de la Nación[^.]*estimated[^.]*local knowledge[^.]*not measurements/i);
     const more: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
-    expect(more).toMatch(/Banco de la Nación[^.]*simplified models[^.]*estimated from photos and local knowledge/);
-    expect(more).toMatch(/limits between[^.]*Banco de la Nación[^.]*estimated/);
+    expect(more).toMatch(/Banco Nación[^.]*simplified models[^.]*estimated from photos and local knowledge/);
+    expect(more).toMatch(/limits between[^.]*Banco Nación[^.]*estimated/);
   });
 
   it('los límites entre las partes figuran como conocimiento local, no como medidas', () => {
@@ -1963,7 +1963,7 @@ describe('Escenario 28: la glorieta también se dice estimada', () => {
     const r = JSON.parse(read(join(CITY_DIR, 'registry', 'map.json'))).find((x: { id: string }) => x.id === 'modelled-buildings');
     expect(r.coverage).toContain('La Glorieta');
     expect(r.limitations).toMatch(/Glorieta[^.]*position[^.]*paths[^.]*OpenStreetMap/);
-    expect(r.limitations).toMatch(/size and the direction of its stairs are estimated/);
+    expect(r.limitations).toMatch(/size is estimated, and the side its stairs face is local knowledge/);
     const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
     expect(about).toMatch(/Glorieta[^.]*centre of the paths[^.]*size[^.]*estimated/);
   });
@@ -2385,7 +2385,7 @@ describe('Escenario 28: los museos también se dicen estimados', () => {
       expect(text).toMatch(/front of (each|the two) museums?[^.]*local knowledge/i);
       expect(text).toMatch(/windows[^.]*second gable[^.]*estimated/i);
       expect(text).toMatch(/Dirección de Turismo[^.]*outline and name[^.]*OpenStreetMap/i);
-      expect(text).toMatch(/front faces Mitre[^.]*roof is hipped[^.]*local knowledge[^.]*estimated without a photo/i);
+      expect(text).toMatch(/front faces Mitre[^.]*roof slopes on all four sides[^.]*local knowledge[^.]*estimated without a photo/i);
       expect(text).toMatch(/doors[^.]*Artes Visuales[^.]*Dirección de Turismo[^.]*estimated/i);
     }
   });
@@ -3239,7 +3239,7 @@ print(json.dumps(int((distance > 1).sum())))
     expect(r.coverage).toMatch(/36/);
     expect(r.limitations).toMatch(/Centro.*Presidente Dr\. Raúl Ricardo Alfonsín/);
     const about: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).text.more.join(' ');
-    expect(about).toMatch(/neighbourhood outlines.*approximate.*not official (limits|boundaries).*local knowledge/i);
+    expect(about).toMatch(/neighborhood outlines.*approximate.*not official (limits|boundaries).*local knowledge/i);
     expect(about).not.toMatch(/closest to Plaza Independencia/);
   });
 });
@@ -3749,7 +3749,7 @@ describe('Escenario 45: lo estimado del Centro Astronómico se dice estimado', (
     expect(r.coverage).toContain('Centro Astronómico');
     for (const text of [r.limitations, about]) {
       expect(text).toMatch(/Centro Astronómico is a simplified model[^.]*heights, shape and colours are estimated from photos and local knowledge/);
-      expect(text).toMatch(/outline and name[^.]*Centro Astronómico[^.]*OpenStreetMap|Centro Astronómico[^.]*outline and name[^.]*OpenStreetMap/);
+      expect(text).toMatch(/Centro Astronómico is a simplified model[^.]*\. Its outline and name come from OpenStreetMap/);
       expect(text).toMatch(/which side is its front is estimated/i);
     }
   });
@@ -4109,9 +4109,9 @@ describe('Escenario 45: lo estimado del Centro de Encuentro se dice estimado', (
     expect(r.coverage).toContain('Centro de Encuentro Trelew Laguna');
     for (const text of [r.limitations, about]) {
       expect(text).toMatch(/Centro de Encuentro Trelew Laguna is a simplified model[^.]*heights, shapes? and colours are estimated/);
-      expect(text).toMatch(/outline of the Centro de Encuentro[^.]*estimated[^.]*modified version[^.]*Google Open Buildings \(CC BY 4\.0/);
-      expect(text).toMatch(/Google Open Buildings \(CC BY 4\.0.{0,60}\) through Overture Maps, and which part of the building each detection is/);
-      expect(text).toMatch(/name of the Centro de Encuentro[^.]*local knowledge/);
+      expect(text).toMatch(/Centro de Encuentro Trelew Laguna is a simplified model[^.]*\. Its outline is estimated[^.]*modified version[^.]*Google Open Buildings \(CC BY 4\.0/);
+      expect(text).toMatch(/Google Open Buildings \(CC BY 4\.0.{0,60}\) through Overture Maps, and we decided which part of the building each detected shape corresponds to/);
+      expect(text).toMatch(/Its name is local knowledge/);
       expect(text).toMatch(/curved body and the cream ring[^.]*no open source[^.]*place, shape and size are estimated by eye/);
     }
   });
@@ -4559,5 +4559,109 @@ describe('Escenario 50: el nombre aparece y lo estimado se dice estimado', () =>
     // de punta a punta, por el eje que va de la cabeza (al sur) a la cola
     for (let s = -3.5; s <= 3.5; s += 1)
       expect(own.some(({ box }) => box[0] <= 917.4 && 917.4 <= box[2] && box[1] <= 273.2 + s && 273.2 + s <= box[3]), `a ${s} m del centro`).toBe(true);
+  });
+});
+
+const cityFile = () => JSON.parse(read(join(CITY_DIR, 'city.json')));
+const records = (): { id: string; [key: string]: any }[] => JSON.parse(read(join(CITY_DIR, 'registry', 'map.json')));
+const record = (id: string) => records().find((r) => r.id === id)!;
+type View = { x: number; z: number; dist: number; az: number; tilt: number };
+const views = (): [string, View][] => cityFile().places;
+
+// lugares aprobados, más la escultura (tramo 19) y el cementerio
+const PLACES = ['Plaza Independencia', 'Museo Paleontológico Egidio Feruglio', 'Museo Regional Pueblo de Luis', 'Teatro Español', 'Salón San David',
+  'Laguna Chiquichano', 'Escultura de dinosaurio (Carnotaurus)', 'Cementerio Municipal', 'Capilla Moria', 'Shopping Portal Trelew', 'Puente Hendre', 'Aeropuerto', 'Whole city'];
+
+describe('Escenario 13: vistas guardadas válidas', () => {
+  it('están los lugares aprobados, sin nombres repetidos ni una vista "Centre" que se confunda con el barrio', () => {
+    expect(views().map(([name]) => name).sort()).toEqual([...PLACES].sort());
+  });
+  it('cada uno tiene x, z, dist, az y tilt numéricos, cae dentro de "bounds" y respeta los límites de la cámara', () => {
+    const { places, bounds, center } = cityFile();
+    const M_LAT = 111132, M_LON = 111320 * Math.cos((center.lat * Math.PI) / 180);
+    for (const [name, v] of places as [string, View][]) {
+      for (const key of ['x', 'z', 'dist', 'az', 'tilt'] as const) expect(Number.isFinite(v[key]), `${name}: ${key}`).toBe(true);
+      const lat = center.lat - v.z / M_LAT, lon = center.lon + v.x / M_LON;
+      expect(lat > bounds.south && lat < bounds.north && lon > bounds.west && lon < bounds.east, name).toBe(true);
+      expect(v.dist >= 220 && v.dist <= 130000, `${name}: dist`).toBe(true);
+      expect(v.tilt >= 12 && v.tilt <= 89, `${name}: tilt`).toBe(true);
+    }
+  });
+  it('la escultura se ve de perfil y a la distancia mínima del motor', () => {
+    const [, v] = views().find(([name]) => name === 'Escultura de dinosaurio (Carnotaurus)')!;
+    const bearing = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).dinosaurio.frontBearing.value;
+    expect(v.dist).toBe(220);
+    // centrada en la escultura: z va hacia el sur, así que un lugar al norte del centro es negativo
+    const { position } = JSON.parse(read(join(CITY_DIR, 'bake', 'models.json'))).dinosaurio, { center } = cityFile();
+    expect(Math.abs(v.x - (position.lon - center.lon) * 111320 * Math.cos((center.lat * Math.PI) / 180))).toBeLessThan(20);
+    expect(Math.abs(v.z + (position.lat - center.lat) * 111132)).toBeLessThan(20);
+    expect(Math.abs(Math.cos(((v.az - bearing) * Math.PI) / 180))).toBeLessThan(0.01);
+  });
+});
+
+describe('Escenario 16: créditos completos', () => {
+  it('"by" es The Peach Studio y se mantienen los créditos del motor', () => {
+    expect(cityFile().by).toEqual({ name: 'The Peach Studio', url: 'https://the-peach-studio.com' });
+    expect(cityFile().credit).not.toBe(false);
+  });
+  it('los créditos enlazan OpenStreetMap y adsb.fi y nombran el resto de las fuentes', () => {
+    const credits: (string | [string, string])[] = cityFile().text.credits;
+    const links = credits.filter(Array.isArray).map((c) => c[1]);
+    for (const url of ['https://www.openstreetmap.org/copyright', 'https://adsb.fi/', 'https://creativecommons.org/licenses/by/4.0/']) expect(links).toContain(url);
+    const text = credits.map((c) => (typeof c === 'string' ? c : c[0])).join('');
+    for (const name of ['OpenStreetMap', 'Overture', 'Terrain Tiles', 'Meta and WRI', 'adsb.lol', 'Open-Meteo']) expect(text).toContain(name);
+  });
+  it('la URL de la licencia de los árboles va en el enlace de los créditos y no suelta en "About"', () => {
+    const tree = cityFile().text.more.find((t: string) => t.includes('Meta and WRI'));
+    expect(tree).not.toContain('https://');
+  });
+});
+
+describe('Escenario 17: altura del geoide con fuente', () => {
+  it('es la ondulación EGM96 del aeropuerto, en metros enteros y con su signo', () => {
+    // 13,24 m calculados con egm96-universal 1.2.1; el mismo método da -28 en Boston y -22 en Seattle
+    expect(cityFile().airport.geoidM).toBe(13);
+  });
+  it('registry/map.json indica modelo, herramienta y fecha', () => {
+    const r = record('airport-geoid');
+    expect(r.dataType).toContain('EGM96');
+    expect(r.provider).toContain('egm96-universal 1.2.1');
+    expect(r.tested.at).toBe('2026-12-29');
+  });
+});
+
+describe('Tramo 13: pendientes de textos', () => {
+  const about = (): string[] => cityFile().text.more;
+  const about1 = (pattern: RegExp) => about().filter((t) => pattern.test(t));
+
+  it('"About" separa lo estimado de cada modelo de la procedencia de los contornos, con parte propia para museos y catedral', () => {
+    const [models] = about1(/^The Salón San David/), [outlines] = about1(/^Each of these outlines comes from OpenStreetMap/);
+    expect(models).toContain('three parts');
+    expect(models).not.toMatch(/Museo|Catedral|Each of these outlines/);
+    expect(outlines).toMatch(/Glorieta/);
+    expect(about1(/^The Museo Municipal de Artes Visuales/)).toHaveLength(1);
+    expect(about1(/^The Catedral María Auxiliadora is a simplified model/)).toHaveLength(1);
+  });
+  it('el párrafo de árboles simulados nombra el predio en su primera frase', () => {
+    expect(about1(/simulated/)[0].split('. ')[0]).toMatch(/Artes Visuales.*Dirección de Turismo/);
+  });
+  it('la altura de la escultura se explica con su base', () => {
+    expect(about1(/dinosaur/)[0]).toMatch(/height[^.]*includes the stone base/i);
+  });
+  it('"form" avisa que hay árboles simulados', () => {
+    expect(cityFile().text.form).toMatch(/trees[^.]*simulated/i);
+  });
+  it('no quedan las frases que se entendían mal, ni dos grafías de "neighborhood"', () => {
+    const shown = [...about(), ...records().flatMap((r) => [r.name, r.coverage, r.dataType, r.limitations])].join(' ');
+    expect(shown).not.toMatch(/is our reading|as is that one of them|hipped|neighbourhood|\bmeasures\b/i);
+  });
+  it('el registro de barrios dice que dos de los seis armados solo se unieron', () => {
+    expect(record('neighbourhoods').dataType).toMatch(/30 as they are, 2 only joined and 4 cut/);
+  });
+  it('la documentación de la escultura y de los techos apunta a archivos propios que existen', () => {
+    for (const [id, file] of [['dinosaur-sculpture', 'cities/trelew/bake/models.json'], ['turquoise-roofs', 'cities/trelew/bake/roofs.json']]) {
+      expect(record(id).docs).toBe(`https://github.com/PeachStudioLabs/living-trelew/blob/main/${file}`);
+      expect(existsSync(join(ROOT, file))).toBe(true);
+    }
   });
 });

@@ -112,14 +112,14 @@
    "at": "2026-12-23",
    "result": "Written on the near, middle and far building tiles and read back with the engine's decoder."
   },
-  "limitations": "Heights, shapes and colours are estimated from photos and local knowledge; they are not measurements. The front of the Salón San David and its join with the rear block are estimated: they extend the box around two building detections to the line of the rear block's facade, a modified version of the CC BY 4.0 data. The rest of its outline is from OpenStreetMap, and its name is local knowledge. The outlines and names of the Capilla Tabernacl and the Municipalidad de Trelew are from OpenStreetMap; the cut corner at the front of the Municipalidad is estimated, because OpenStreetMap draws that corner square. The outline, cut corner and name of the Banco de la Nación are from OpenStreetMap; the limits between the corner body, the small body and the low rear of the Banco de la Nación are estimated from local knowledge and are not measurements. La Glorieta takes its position from the paths of Plaza Independencia in OpenStreetMap: it stands at the centre of the circle they draw, not on the outline OpenStreetMap has for it; its size and the direction of its stairs are estimated, and the trees that would go through it or hide its front are left out. The outlines and names of the two museums are from OpenStreetMap. Which side is the front of each museum is local knowledge, although its exact angle is estimated. Their shape, sizes and colours, their windows, the second gable of the Museo de Artes Visuales and the door of the Museo Regional are estimated. Of the Dirección de Turismo only the outline and name come from OpenStreetMap; that its front faces Mitre street and that its roof is hipped is local knowledge, and its heights, measures and openings are estimated without a photo. The doors of the Museo de Artes Visuales and of the Dirección de Turismo are estimated. The trees that would go through these three buildings or hide their fronts are left out. The Catedral María Auxiliadora is one wing of a block that OpenStreetMap draws as a single building, without a name, around a courtyard; its front and west side are from that outline and its name from a point of OpenStreetMap. Which part of the block is the cathedral, the two cuts that separate it and its tower are estimated, and so are its shape, sizes and colours. The rest of the block keeps the height, material and colour it had. The Estadio de Huracán and Estadio de Racing grandstands are simplified models: their heights, shapes and colours are estimated from photos and local knowledge. The outlines of the grandstands, and of the pitches they face, come from OpenStreetMap; their names are local knowledge, as is that one of them is a grandstand, which OpenStreetMap draws only as a building. That they are white with red details is local knowledge; where the red stripe goes on the ones without a roof is estimated. The Centro Astronómico is a simplified model: its heights, shape and colours are estimated from photos and local knowledge. The outline and name of the Centro Astronómico are from OpenStreetMap, and which side is its front is estimated: the side of the outline away from the lake. The Centro de Encuentro Trelew Laguna is a simplified model: its heights, shapes and colours are estimated from photos and local knowledge. The outline of the Centro de Encuentro is estimated, a modified version of data from Google Open Buildings (CC BY 4.0) through Overture Maps, and which part of the building each detection is, is our reading. The name of the Centro de Encuentro is local knowledge. The curved body and the cream ring are in no open source: their place, shape and size are estimated by eye."
+  "limitations": "Heights, shapes and colours are estimated from photos and local knowledge; they are not measurements. The front of the Salón San David and its join with the rear block are estimated: they extend the box around two building detections to the line of the rear block's facade, a modified version of the CC BY 4.0 data. The rest of its outline is from OpenStreetMap, and its name is local knowledge. The outlines and names of the Capilla Tabernacl and the Municipalidad de Trelew are from OpenStreetMap; the cut corner at the front of the Municipalidad is estimated, because OpenStreetMap draws that corner square. The outline, cut corner and name of the Banco de la Nación are from OpenStreetMap; the limits between the corner body, the small body and the low rear of the Banco de la Nación are estimated from local knowledge and are not measurements. La Glorieta takes its position from the paths of Plaza Independencia in OpenStreetMap: it stands at the centre of the circle they draw, not on the outline OpenStreetMap has for it; its size is estimated, and the side its stairs face is local knowledge, and the trees that would go through it or hide its front are left out. The outlines and names of the two museums are from OpenStreetMap. Which side is the front of each museum is local knowledge, although its exact angle is estimated. Their shape, sizes and colours, their windows, the second gable of the Museo de Artes Visuales and the door of the Museo Regional are estimated. Of the Dirección de Turismo only the outline and name come from OpenStreetMap; that its front faces Mitre street and that its roof slopes on all four sides is local knowledge, and its heights, measurements and openings are estimated without a photo. The doors of the Museo de Artes Visuales and of the Dirección de Turismo are estimated. The trees that would go through these three buildings or hide their fronts are left out. The Catedral María Auxiliadora is one wing of a block that OpenStreetMap draws as a single building, without a name, around a courtyard; its front and west side are from that outline. The point of OpenStreetMap inside it is called Maria Auxiliadora, and that it is the cathedral is local knowledge. Which part of the block is the cathedral, the two cuts that separate it and its tower are estimated, and so are its shape, sizes and colours. The rest of the block keeps the height, material and colour it had. The Estadio de Huracán and Estadio de Racing grandstands are simplified models: their heights, shapes and colours are estimated from photos and local knowledge. The outlines of the grandstands, and of the pitches they face, come from OpenStreetMap; their names are local knowledge. OpenStreetMap shows one of these grandstands only as a building; that it is a grandstand is local knowledge. That they are white with red details is local knowledge; where the red stripe goes on the ones without a roof is estimated. The Centro Astronómico is a simplified model: its heights, shape and colours are estimated from photos and local knowledge. Its outline and name come from OpenStreetMap, and which side is its front is estimated: the side of the outline away from the lake. The Centro de Encuentro Trelew Laguna is a simplified model: its heights, shapes and colours are estimated from photos and local knowledge. Its outline is estimated, a modified version of data from Google Open Buildings (CC BY 4.0) through Overture Maps, and we decided which part of the building each detected shape corresponds to. Its name is local knowledge. The curved body and the cream ring are in no open source: their place, shape and size are estimated by eye."
  },
  {
   "id": "dinosaur-sculpture",
   "name": "Dinosaur sculpture by the lagoon",
   "provider": "Living Trelew (its own model)",
   "category": "map",
-  "docs": "https://wiki.openstreetmap.org/wiki/Tag:tourism%3Dartwork",
+  "docs": "https://github.com/PeachStudioLabs/living-trelew/blob/main/cities/trelew/bake/models.json",
   "endpoint": "cities/trelew/bake/models.py",
   "dataType": "Simplified 3D model built from the values in bake/models.json",
   "coverage": "The dinosaur sculpture by the Laguna Chiquichano",
@@ -142,7 +142,7 @@
   "name": "Turquoise roofs in one sector",
   "provider": "Living Trelew (local knowledge)",
   "category": "map",
-  "docs": "https://wiki.openstreetmap.org/wiki/Key:highway",
+  "docs": "https://github.com/PeachStudioLabs/living-trelew/blob/main/cities/trelew/bake/roofs.json",
   "endpoint": "cities/trelew/bake/roofs.py",
   "dataType": "Roof colour of the buildings under 500 m² whose centre is inside the sector of bake/roofs.json",
   "coverage": "The blocks between Donald Borsella, San David and Mario Abel Amaya, with the ones across Mario Abel Amaya and next to Manuel Porcel de Peralta",
@@ -162,13 +162,13 @@
  },
  {
   "id": "neighbourhoods",
-  "name": "Neighbourhood outlines and names",
+  "name": "Neighborhood outlines and names",
   "provider": "OpenStreetMap contributors",
   "category": "map",
   "docs": "https://wiki.openstreetmap.org/wiki/Tag:boundary%3Dadministrative",
   "endpoint": "cities/trelew/areas.geojson",
-  "dataType": "GeoJSON polygons of 36 neighbourhoods, from OpenStreetMap boundary relations: 30 as they are and 6 joined or cut along OpenStreetMap streets",
-  "coverage": "36 neighbourhoods. Los Olmos, San José, Los Sauces and 12 de Octubre are inside others; Las Margaritas, Los Paraísos, Los Mimbres, Los Pinos and Los Teros are left without outline to save weight, and Bryn Gwyn, Treorki and Área Geográfica 32 reach past the map",
+  "dataType": "GeoJSON polygons of 36 neighborhoods, from OpenStreetMap boundary relations: 30 as they are, 2 only joined and 4 cut along OpenStreetMap streets, three of them also joined",
+  "coverage": "36 neighborhoods. Los Olmos, San José, Los Sauces and 12 de Octubre are inside others; Las Margaritas, Los Paraísos, Los Mimbres, Los Pinos and Los Teros are left without outline to save weight, and Bryn Gwyn, Treorki and Área Geográfica 32 reach past the map",
   "auth": "none",
   "pricing": "free",
   "rateLimit": "not applicable",
@@ -181,6 +181,29 @@
    "at": "2026-12-27",
    "result": "Read from the OpenStreetMap extract; the source and the adjustment of each outline are written in the file."
   },
-  "limitations": "The outlines are approximate: they are not official limits and no official source was checked. Which relations are joined and along which streets two of them are cut is local knowledge. Every line comes from OpenStreetMap. Centro is the name used here for the neighbourhood OpenStreetMap calls Presidente Dr. Raúl Ricardo Alfonsín. The map engine treats only these outlines as built-up town, which changes estimated street lamps, wall materials and some heights."
+  "limitations": "The outlines are approximate: they are not official limits and no official source was checked. Which relations are joined and along which streets two of them are cut is local knowledge. Every line comes from OpenStreetMap. Centro is the name used here for the neighborhood OpenStreetMap calls Presidente Dr. Raúl Ricardo Alfonsín. The map engine treats only these outlines as built-up town, which changes estimated street lamps, wall materials and some heights."
+ },
+ {
+  "id": "airport-geoid",
+  "name": "Geoid height at Trelew airport",
+  "provider": "EGM96 geoid model, read with egm96-universal 1.2.1",
+  "category": "map",
+  "docs": "https://github.com/nicolas-van/egm96-universal",
+  "endpoint": "cities/trelew/city.json",
+  "dataType": "EGM96 geoid undulation at SAVT (-43.2105, -65.2703), in whole metres: 13 (13.24 before rounding)",
+  "coverage": "One point, Trelew airport. It corrects the height at which aircraft are drawn",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not applicable",
+  "updateFrequency": "a fixed value, computed once outside the repository",
+  "observedLatency": null,
+  "license": "EGM96 is published by the US National Geospatial-Intelligence Agency and NASA as public data. The egm96-universal tool is MIT licensed and is not included in this repository.",
+  "class": "static",
+  "status": "baked",
+  "tested": {
+   "at": "2026-12-29",
+   "result": "13.24 m at SAVT. The same method gives -28 at Boston and -22 at Seattle, as their city files do."
+  },
+  "limitations": "A single value for the whole map, rounded to the metre."
  }
 ]
