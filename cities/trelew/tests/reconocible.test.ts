@@ -2893,7 +2893,7 @@ describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
   const files = (...args: string[]) => git(...args).split('\n').filter(Boolean);
-  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'nuevo/centro-astronomico', WALL_BRANCH, RUST_BRANCH, 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'contenido/descripcion-trelew'];
+  const branches = ['nuevo/arboles-trelew', 'mejora/edificios-faltantes', 'nuevo/lineas-de-canchas', 'nuevo/salon-san-david', 'nuevo/capilla-y-municipalidad', ROOF_BRANCH, 'nuevo/banco-nacion', 'nuevo/glorieta', 'nuevo/museos', 'nuevo/catedral', 'mejora/techos-turquesa', 'nuevo/barrios-trelew', 'nuevo/estadios', 'nuevo/centro-astronomico', WALL_BRANCH, RUST_BRANCH, 'mejora/materiales-edificios', 'contenido/vistas-y-creditos', 'arreglo/calles-sin-cortes', 'contenido/descripcion-trelew'];
   const skip = !branches.includes(branch);
   const changed = () => [...files('diff', '--name-only', base()), ...files('ls-files', '--others', '--exclude-standard').filter((f) => !f.startsWith('revisiones/'))]; // informes locales de revisión
 
@@ -4663,5 +4663,284 @@ describe('Tramo 13: pendientes de textos', () => {
       expect(record(id).docs).toBe(`https://github.com/PeachStudioLabs/living-trelew/blob/main/${file}`);
       expect(existsSync(join(ROOT, file))).toBe(true);
     }
+  });
+});
+
+// Dos tiles de suelo inventados, con un terreno alabeado y calles armadas como las del motor: planas a lo ancho,
+// con un punto cada 24 m. Se escriben con el formato del motor y se les pasa el paso del pavimento.
+const pavingFixture = `
+import json, os, tempfile, shutil, numpy as np, shapely, mapbox_earcut as earcut, codec, pitches, paving
+ground = lambda x, n: 6 + 0.02 * np.asarray(x) + 0.9 * np.sin(np.asarray(x) / 23) * np.cos(np.asarray(n) / 17) + 0.03 * np.asarray(n)
+dry = shapely.box(0, 0, 2000, 300)  # más al norte no hay suelo: es agua
+def base_of(tx):
+    xs, ns = np.arange(tx * 1000, tx * 1000 + 1000.1, 31.25), np.arange(0, 312.6, 31.25)
+    v = np.array([(x, n) for n in ns for x in xs]); w = len(xs)
+    v[:, 1] = np.minimum(v[:, 1], 300)
+    t = [k for j in range(len(ns) - 1) for i in range(w - 1) for k in ((j * w + i, j * w + i + 1, (j + 1) * w + i + 1), (j * w + i, (j + 1) * w + i + 1, (j + 1) * w + i))]
+    return v, np.array(t)
+def ribbon(points, width, mat, info=0):
+    c = [np.array(points[0], float)]
+    for q in points[1:]:
+        a, d = c[-1], np.array(q, float) - c[-1]; k = max(1, int(np.ceil(np.hypot(*d) / 24)))
+        c += [a + d * j / k for j in range(1, k + 1)]
+    c = np.array(c); u = np.diff(c, axis=0); u /= np.hypot(*u.T)[:, None]
+    nrm = np.column_stack([-u[:, 1], u[:, 0]]); m = np.vstack([nrm[:1], nrm]) + np.vstack([nrm, nrm[-1:]]); m /= np.hypot(*m.T)[:, None]
+    along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(c, axis=0).T))])
+    v, a, t = [], [], []
+    for p, side, s in zip(c, m, along):
+        z = float(ground(*p))
+        v += [(*(p + side * width / 2), z, s), (*(p - side * width / 2), z, s)]
+        a += [(mat, 0, round(width * 4), info), (mat, 255, round(width * 4), info)]
+    for k in range(len(c) - 1):
+        i = 2 * k; t += [(i + 1, i + 3, i), (i, i + 3, i + 2)]
+    return np.array(v), np.array(a), np.array(t)
+def flat(shape, mat, dz=0.05):  # parque o riel: superficies que el paso no toca
+    v = np.array(shape.exterior.coords)[:-1]
+    t = earcut.triangulate_float64(v, np.array([len(v)], 'u4')).reshape(-1, 3)
+    return np.column_stack([v, ground(v[:, 0], v[:, 1]) + dz, np.zeros(len(v))]), np.tile((mat, 128, 0, 7), (len(v), 1)), t
+def pack(parts, ox, on):
+    p, a, t, count = [], [], [], 0
+    for v, at, tri in parts:
+        p.append(np.column_stack([np.round((v[:, 0] - ox) * 16), np.round(v[:, 2] * 16), -np.round((v[:, 1] - on) * 16), np.round(v[:, 3] * 4)]).astype('i2'))
+        a.append(np.asarray(at, 'u1')); t.append(np.asarray(tri) + count); count += len(v)
+    return np.concatenate(p), np.concatenate(a), np.concatenate(t).reshape(-1).astype('u2')
+def write(out, kind, name, tx, size, roads):
+    ox, on = tx * size + size / 2, size / 2
+    v, t = base_of(tx)
+    bv = np.column_stack([v, ground(v[:, 0], v[:, 1]), np.zeros(len(v))])
+    bp, ba, bi = pack([(bv, np.tile((0, 128, 0, 0), (len(v), 1)), t)], ox, on)
+    op, oa, oi = pack(roads, ox, on)
+    codec.write(f'{out}/{kind}/{name}.bin', {}, {'bp': bp, 'ba': ba, 'bi': bi, 'op': op, 'oa': oa, 'oi': oi})
+def city():
+    out = tempfile.mkdtemp(); os.makedirs(out + '/g'); os.makedirs(out + '/f')
+    # tile 0: un parque, veredas y calles (una cruza el borde, otra corre pegada a él y otra se mete en el agua) y un riel
+    write(out, 'g', '0_0', 0, 1000, [flat(shapely.box(940, 40, 990, 90), 1),
+        ribbon([(900, 100), (1000, 100)], 13, 27), ribbon([(997, 30), (997, 200)], 9.6, 27),
+        ribbon([(900, 100), (1000, 100)], 8, 30, 2), ribbon([(997, 30), (997, 200)], 6, 30, 2),
+        ribbon([(400, 250), (400, 340)], 6, 30, 2), flat(shapely.box(800, 150, 1000, 153), 35, 0.1)])
+    # tile 1: la continuación, y una ruta que corre junto al borde
+    write(out, 'g', '1_0', 1, 1000, [ribbon([(1000, 100), (1100, 100)], 13, 27), ribbon([(1000, 100), (1100, 100)], 8, 30, 2),
+        ribbon([(1004, 30), (1004, 200)], 9, 32, 2)])
+    write(out, 'f', '0_0', 0, 4000, [ribbon([(100, 100), (900, 130)], 12, 30, 2)])
+    return out
+def centre(name, size):
+    return tuple(int(v) * size + size / 2 for v in name.split('_'))
+def names(out, kind):
+    return sorted(f.split('.')[0] for f in os.listdir(f'{out}/{kind}') if f.endswith('.gz'))
+def read(out, kind, name, size):
+    s = pitches.read_tile(f'{out}/{kind}/{name}.bin')[1]
+    if 'op' not in s: return s, np.zeros((0, 3)), np.zeros((0, 3), int)
+    ox, on = centre(name, size)
+    p = s['op'].astype(float); v = np.column_stack([p[:, 0] / 16 + ox, -p[:, 2] / 16 + on, p[:, 1] / 16])
+    return s, v, s['oi'].reshape(-1, 3).astype(int)
+# calzadas, veredas y senderos: el motor les pone ancho, a diferencia de las superficies (17 es plaza y peatonal)
+PAVED = (17, 27, 28, 29, 30, 31, 32)
+def paved(out, kind, name, size):
+    s, v, t = read(out, kind, name, size)
+    if not len(t): return np.zeros((0, 3, 3)), t[:, 0], t, t
+    a = s['oa'][t[:, 0]]
+    t = t[np.isin(a[:, 0], PAVED) & (a[:, 2] > 0)]
+    t = t[shapely.area(shapely.polygons(v[t][:, :, :2])) > 0.02]
+    return v[t], s['oa'][t, 0][:, 0], s['oa'][t, 1], s['op'][t, 3]
+def plane(tri, x, n):
+    return pitches._plane(tri, x, n)
+def gaps(out, kind, size):  # alturas sobre el suelo de todo el pavimento, en todos sus puntos (exacto, no por muestreo)
+    base = np.concatenate([pitches._triangles(pitches.read_tile(f'{out}/{kind}/{m}.bin')[1], *centre(m, size)) for m in names(out, kind)])
+    road = np.concatenate([paved(out, kind, m, size)[0] for m in names(out, kind)])
+    gs, rs = shapely.polygons(base[:, :, :2]), shapely.polygons(road[:, :, :2])
+    q, k = shapely.STRtree(gs).query(rs, predicate='intersects')
+    pieces = shapely.intersection(rs[q], gs[k]); real = shapely.area(pieces) > 0.01
+    c, w = shapely.get_coordinates(pieces[real], return_index=True)
+    q, k = q[real][w], k[real][w]
+    d = plane(np.moveaxis(road[q], 0, -1), c[:, 0], c[:, 1]) - plane(np.moveaxis(base[k], 0, -1), c[:, 0], c[:, 1])
+    return float(d.min()), float(d.max()), len(road)
+`;
+const paving = (script: string) => python(`${pavingFixture}\n${script}`);
+
+describe('Escenario 51: el terreno no tapa el pavimento', () => {
+  it.skipIf(!existsSync(PY))('queda sobre el suelo en todo su ancho, a 0,3 m como máximo de cerca y a 1 m de lejos, y repetir da lo mismo', () => {
+    const r = paving(`
+out = city(); before = [gaps(out, 'g', 1000), gaps(out, 'f', 4000)]
+again = tempfile.mkdtemp(); shutil.copytree(out, again, dirs_exist_ok=True)
+paving.lay(out); paving.lay(again)
+same = all(open(f'{out}/{f}', 'rb').read() == open(f'{again}/{f}', 'rb').read() for f in ('g/0_0.bin.gz', 'g/1_0.bin.gz', 'f/0_0.bin.gz'))
+# donde se tocan dos triángulos del mismo material, cuánto difieren sus alturas
+step = 0.0
+for name in ('0_0', '1_0'):
+    tri, mat, _, _ = paved(out, 'g', name, 1000)
+    shapes = shapely.polygons(tri[:, :, :2]); tree = shapely.STRtree(shapes)
+    pts = np.concatenate([tri[:, i] + (tri[:, (i + 1) % 3] - tri[:, i]) * f for i in range(3) for f in (0, 0.25, 0.5, 0.75)])
+    owner = np.concatenate([np.arange(len(tri))] * 12)
+    q, k = tree.query(shapely.points(pts[:, :2]), predicate='dwithin', distance=0.001)
+    q, k = q[mat[owner[q]] == mat[k]], k[mat[owner[q]] == mat[k]]
+    z = np.array([plane(tri[j], pts[i, 0], pts[i, 1]) for i, j in zip(q, k)])
+    step = max(step, float(np.abs(z - pts[q, 2]).max()))
+# el extremo sobre el agua se conserva, con su altura
+tri = paved(out, 'g', '0_0', 1000)[0]; wet = tri.reshape(-1, 3); wet = wet[(abs(wet[:, 0] - 400) < 5) & (wet[:, 1] > 330)]
+print(json.dumps({'before': before, 'after': [gaps(out, 'g', 1000), gaps(out, 'f', 4000)], 'same': same, 'step': step,
+  'wet': len(wet), 'wet_off': float(np.abs(wet[:, 2] - ground(400, wet[:, 1])).max()) if len(wet) else -1}))
+`);
+    // control: antes del paso el suelo sí lo tapaba
+    for (const [low] of r.before) expect(low).toBeLessThan(-0.06);
+    const [[nearLow, nearHigh], [farLow, farHigh]] = r.after;
+    expect(nearLow).toBeGreaterThan(0);
+    expect(nearHigh).toBeLessThanOrEqual(0.3);
+    expect(farLow).toBeGreaterThan(0);
+    expect(farHigh).toBeLessThanOrEqual(1);
+    expect(r.step).toBeLessThanOrEqual(0.22);
+    expect(r.wet).toBeGreaterThan(0);
+    expect(r.wet_off).toBeLessThan(0.3);
+    expect(r.same).toBe(true);
+  });
+
+  it('bake.sh corre paving.py después de roofs.py y antes de codec.py', () => {
+    const src = read(RECIPE);
+    expect(src.indexOf('bake/paving.py')).toBeGreaterThan(src.indexOf('bake/roofs.py'));
+    expect(src.indexOf('bake/paving.py')).toBeLessThan(src.indexOf('$B/codec.py "$OUT"'));
+  });
+});
+
+describe('Escenario 51: entre dos triángulos de una calle no queda una rendija', () => {
+  it.skipIf(!existsSync(PY))('donde uno se corta, su vecino comparte los mismos puntos del borde', () => {
+    const r = paving(`
+out = tempfile.mkdtemp(); os.makedirs(out + '/g'); os.makedirs(out + '/f')
+road = ribbon([(100, 60), (400, 190), (700, 120)], 9, 30, 2)
+write(out, 'g', '0_0', 0, 1000, [road])
+write(out, 'f', '0_0', 0, 4000, [road])
+paving.lay(out)
+tri = paved(out, 'g', '0_0', 1000)[0]
+points = np.unique(tri.reshape(-1, 3), axis=0)
+loose = 0
+sides = [(t[i], t[(i + 1) % 3]) for t in tri for i in range(3)]
+used = {(tuple(a), tuple(b)) for a, b in sides}
+# solo los lados largos que no comparte ningún otro triángulo: ahí se ve la rendija. En los de menos de 1 m son puntos sueltos
+for a, b in (s for s in sides if (tuple(s[1]), tuple(s[0])) not in used and np.hypot(*(s[1][:2] - s[0][:2])) > 1):
+    d = b[:2] - a[:2]; f = (points[:, :2] - a[:2]) @ d / (d @ d)
+    off = np.hypot(*(points[:, :2] - a[:2] - f[:, None] * d).T)
+    ends = np.minimum(np.hypot(*(points[:, :2] - a[:2]).T), np.hypot(*(points[:, :2] - b[:2]).T))
+    loose += int(((off < 0.05) & (ends > 0.1) & (f > 0) & (f < 1)).sum())
+print(json.dumps({'triangles': len(tri), 'loose': loose, 'gaps': gaps(out, 'g', 1000)}))
+`);
+    expect(r.triangles).toBeGreaterThan(30);
+    expect(r.loose).toBe(0);
+    expect(r.gaps[0]).toBeGreaterThan(0);
+    expect(r.gaps[1]).toBeLessThanOrEqual(0.3);
+  });
+});
+
+describe('Escenario 52: el pavimento sigue entero al pasar de un tile a otro', () => {
+  it.skipIf(!existsSync(PY))('en la franja del borde los dos tiles dibujan el mismo material encima, y ninguna vereda tapa una calzada', () => {
+    const r = paving(`
+out = city(); paving.lay(out)
+def top(name, pts):
+    s, v, t = read(out, 'g', name, 1000); tri = v[t]; mat = s['oa'][t[:, 0], 0].astype(int)
+    keep = np.isin(mat, PAVED); tri, mat = tri[keep], mat[keep]
+    q, k = shapely.STRtree(shapely.polygons(tri[:, :, :2])).query(shapely.points(pts), predicate='intersects')
+    last = np.full(len(pts), -1); np.maximum.at(last, q, k)
+    return np.where(last >= 0, mat[last], -1)
+grid = lambda a, b: np.array([(x, n) for x in np.arange(a, b, 0.25) + 0.013 for n in np.arange(20, 210, 0.25) + 0.017])
+lap = grid(999.1, 1000.9)
+a, b = top('0_0', lap), top('1_0', lap)
+west, east = top('1_0', grid(985, 998.9)), top('0_0', grid(1001.1, 1015))
+print(json.dumps({'differ': int((a != b).sum()), 'covered': int((a >= 0).sum()), 'mats': sorted(int(m) for m in set(a)),
+  'past': [int((west >= 0).sum()), int((east >= 0).sum())]}))
+`);
+    expect(r.covered).toBeGreaterThan(0);
+    // al cortar, los puntos se redondean a 6 cm: puede quedar una rendija de milímetros entre dos triángulos
+    expect(r.differ / r.covered).toBeLessThan(0.0002);
+    // en la franja mandan las calzadas de las que corren al lado, también sobre las veredas del vecino
+    expect(r.mats).toEqual(expect.arrayContaining([30, 32]));
+    expect(r.mats).not.toContain(27);
+    expect(r.past).toEqual([0, 0]);
+  });
+});
+
+describe('Escenario 53: solo cambia el pavimento', () => {
+  it.skipIf(!existsSync(PY))('conserva el suelo, lo que no es pavimento, el contorno, el orden y las posiciones de las líneas', () => {
+    const r = paving(`
+out = city(); old = tempfile.mkdtemp(); shutil.copytree(out, old, dirs_exist_ok=True)
+paving.lay(out)
+def rest(d, name):
+    s, v, t = read(d, 'g', name, 1000)
+    other = [np.concatenate([s['op'][i], s['oa'][i]], axis=None).tolist() for i in t if s['oa'][i[0], 0] not in PAVED]
+    return [s['bp'].tolist(), s['ba'].tolist(), s['bi'].tolist(), other]
+def outline(d):
+    return shapely.union_all([shapely.union_all(shapely.set_precision(shapely.polygons(paved(d, 'g', m, 1000)[0][:, :, :2]), 0.001)) for m in ('0_0', '1_0')])
+a, b = outline(old), outline(out)
+# el orden de dibujo: parque, veredas, calzadas de menor a mayor y el riel
+s, v, t = read(out, 'g', '0_0', 1000); order = s['oa'][t[:, 0], 0].tolist()
+runs = [m for i, m in enumerate(order) if i == 0 or m != order[i - 1]]
+# la posición a lo largo y a lo ancho en puntos sueltos de la calle que cruza
+def where(d, x, n):
+    tri, mat, across, along = paved(d, 'g', '0_0', 1000)
+    keep = mat == 30; tri, across, along = tri[keep], across[keep], along[keep]
+    hit = shapely.STRtree(shapely.polygons(tri[:, :, :2])).query(shapely.Point(x, n), predicate='intersects')
+    mix = lambda k, values: float(plane(np.column_stack([tri[k][:, :2], values[k].astype(float)]), x, n))
+    return [mix(hit[-1], across), mix(hit[-1], along) / 4]
+spots = [(905.3, 101.7), (933.1, 98.2), (961.9, 102.9), (988.4, 97.4)]
+print(json.dumps({'rest': [rest(old, m) == rest(out, m) for m in ('0_0', '1_0')], 'runs': runs,
+  'lost': a.difference(b.buffer(0.1)).area, 'extra': b.difference(a.buffer(0.1)).area,
+  'drift': [float(np.abs(np.subtract(where(old, *p), where(out, *p))).max()) for p in spots]}))
+`);
+    expect(r.rest).toEqual([true, true]);
+    expect(r.lost).toBeLessThan(0.5);
+    expect(r.extra).toBeLessThan(0.5);
+    expect(r.runs).toEqual([1, 27, 30, 32, 35]);
+    for (const d of r.drift) expect(d).toBeLessThan(1.5);
+  });
+});
+
+describe('Escenario 55: la receta no alcanza o la causa es otra', () => {
+  it.skipIf(!existsSync(PY))('el puente queda como estaba y el hueco entre dos calles sigue abierto: no se inventa calle', () => {
+    const r = paving(`
+out = tempfile.mkdtemp(); os.makedirs(out + '/g'); os.makedirs(out + '/f')
+roads = [ribbon([(100, 60), (200, 60)], 8, 30, 2), ribbon([(203, 60), (300, 60)], 8, 30, 2)]  # 3 m de hueco, como en los datos
+write(out, 'g', '0_0', 0, 1000, roads)
+write(out, 'f', '0_0', 0, 4000, roads)
+# un tablero de puente, con su escalón sobre el suelo, en la sección que el motor usa para los puentes
+s = pitches.read_tile(out + '/g/0_0.bin')[1]
+deck = ribbon([(400, 60), (460, 60)], 8, 30, 2); deck[0][:, 2] += 0.65
+s['sp'], s['sa'], s['si'] = pack([deck], 500, 500)
+codec.write(out + '/g/0_0.bin', {}, s)
+bridge = lambda: [pitches.read_tile(out + '/g/0_0.bin')[1][k].tolist() for k in ('sp', 'sa', 'si')]
+def covered(x):
+    tri = paved(out, 'g', '0_0', 1000)[0]
+    return bool(shapely.intersects(shapely.polygons(tri[:, :, :2]), shapely.Point(x, 60)).any())
+before = [bridge(), covered(199), covered(201.5), covered(204)]
+paving.lay(out)
+print(json.dumps({'same': bridge() == before[0], 'before': before[1:], 'after': [covered(199), covered(201.5), covered(204)]}))
+`);
+    expect(r.same).toBe(true);
+    // las dos calles siguen ahí y entre ellas no aparece pavimento
+    expect(r.before).toEqual([true, false, true]);
+    expect(r.after).toEqual([true, false, true]);
+  });
+
+  it.skipIf(branch !== 'arreglo/calles-sin-cortes')('el arreglo no toca el motor', () => {
+    const engine = ['server', 'shared', 'web/src', 'tools'];
+    expect(git('diff', '--name-only', base(), '--', ...engine)).toBe('');
+    expect(git('ls-files', '--others', '--exclude-standard', '--', ...engine)).toBe('');
+  });
+});
+
+describe.skipIf(!baked)('Tramo 20 en el mapa generado', () => {
+  it.skipIf(!existsSync(PY))('Escenario 51: en toda la ciudad el pavimento queda sobre el suelo, a 0,3 m de cerca y a 1 m de lejos', { timeout: 900_000 }, () => {
+    const [near, far] = paving(`
+OUT = ${JSON.stringify(tiles)}
+print(json.dumps([gaps(OUT, 'g', 1000), gaps(OUT, 'f', 4000)]))
+`);
+    for (const [[low, high, triangles], most, least] of [[near, 0.3, 300_000], [far, 1, 5000]] as const) {
+      expect(triangles).toBeGreaterThan(least);
+      expect(low).toBeGreaterThan(0);
+      expect(high).toBeLessThanOrEqual(most);
+    }
+  });
+
+  it('Escenario 54: los tiles comprimidos no pasan de 9.526.536 bytes, un 25 % más que antes', () => {
+    let total = 0;
+    for (const k of ['g', 'f', 'b', 'm', 'l', 't']) {
+      for (const f of readdirSync(join(tiles, k)).filter((n) => n.endsWith('.gz'))) total += readFileSync(join(tiles, k, f)).length;
+    }
+    expect(total).toBeLessThanOrEqual(9_526_536);
   });
 });

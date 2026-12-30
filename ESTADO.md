@@ -1,6 +1,6 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18; y los tres del tramo 17 del 2026-12-28). Ajuste del tramo 19, aprobado el 2026-12-28
+**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18; y los tres del tramo 17 del 2026-12-28). Ajuste del tramo 19, aprobado el 2026-12-28, y del tramo 20, aprobado el 2026-12-29
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -20,11 +20,16 @@
 | 16 | Centro Astronómico con forma propia: va después del 12 | mergeado (PR #16) |
 | 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | mergeado (PR #17) |
 | 19 | Escultura de dinosaurio junto a la laguna Chiquichano y un color óxido en el motor: va antes del 13 | mergeado (PR #18) |
-| 13 | Vistas, créditos y aeropuerto | en PR |
+| 13 | Vistas, créditos y aeropuerto | mergeado (PR #19) |
+| 20 | Calles, rutas, veredas y senderos sin cortes, en toda la ciudad: va antes del 14 | en PR |
 | 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
 | 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
 
-**Siguiente paso:** tramo 14 cuando se mergee el PR del tramo 13. La persona responsable aprobó el commit y el PR; sus decisiones están en "Decisiones sobre el tramo 13 (2026-12-29)". El tramo 19 se mergeó (PR #18) y sus chequeos manuales salieron bien.
+**Siguiente paso:** tramo 14 cuando se mergee el PR del tramo 20. La persona responsable aprobó las capturas, el commit y el PR el 2026-12-30. El 18 sigue esperando fotos.
+
+**Ajuste del tramo 20, aprobado por la persona responsable el 2026-12-29:** arreglo C, senderos incluidos, tope de peso del 25 % y el escalón de los puentes fuera. Se acepta por toda la ciudad, de cerca y de lejos: las zonas nombradas son ejemplos. El arreglo se construyó ese día (ver "Tramo 20 de la etapa 1"); las tablas de la medición previa están en "Resultados" de la spec. Los autos con volumen salen de la etapa (ver "Pendientes").
+
+**Tramo 13, cerrado y mergeado (PR #19):** las decisiones están en "Decisiones sobre el tramo 13 (2026-12-29)". El tramo 19 se mergeó (PR #18) y sus chequeos manuales salieron bien.
 
 **Tramo 17, cerrado y mergeado (PR #17):** el 2026-12-28 la persona responsable aprobó las capturas del tramo 17 (escenario 32), el diff del motor (escenario 44, 2 líneas) y el commit, sin pedir más cambios.
 
@@ -73,6 +78,127 @@
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
+
+## Tramo 20 de la etapa 1: calles sin cortes (2026-12-29, rama `arreglo/calles-sin-cortes`)
+**Estado:** en PR. Capturas aprobadas el 2026-12-30.
+
+**Escenarios:** 5, 20 y 51 a 55 con tests. El 32 (capturas) es de revisión manual.
+
+**Hecho:** paso nuevo `cities/trelew/bake/paving.py`, después de `roofs.py`. Apoya el pavimento 9 cm sobre el suelo (25 cm de lejos), corta solo lo que sigue tapado o flota más de 0,3 m (1 m de lejos) y cada tile dibuja lo que el pavimento de sus vecinos mete en él, hasta 1 m del borde. Sin cambios en el motor.
+
+**Más allá de lo simulado en la spec**
+- Un triángulo entero que toca a uno cortado recibe sus puntos del borde. Sin esto se veían líneas punteadas de suelo sobre el asfalto.
+- Del pavimento de un vecino no se repite lo que el propio del mismo material ya tapa, para no pasar el tope de peso.
+- Las calles peatonales (material de plaza, con ancho) también se apoyan.
+
+**Archivos (5):** `cities/trelew/bake/paving.py` (nuevo), `cities/trelew/bake.sh`, `cities/trelew/tests/reconocible.test.ts`, la spec y `ESTADO.md`.
+
+**Tests agregados:** escenarios 51 (altura, rendijas, orden en `bake.sh` y mapa entero), 52, 53 y 54.
+
+**Medido sobre el mapa generado (escenario 51)**
+
+| | Pavimento sobre el suelo | Debajo del suelo |
+|---|---|---|
+| De cerca, todos sus puntos | entre 0 y 0,30 m | nada |
+| De lejos, todos sus puntos | entre 0 y 1,00 m | nada |
+
+- Con puntos cada 2 m (11,57 millones de m²) y cada 0,5 m en las cuatro zonas: 0 % tapado. Antes: 49,4 % debajo y 22,5 % por más de 6 cm.
+- Uniones entre tiles (52): puntos cada 25 cm en todos los bordes. Los 2.023 que difieren están a 7 cm o menos de un borde de calle. Antes había 42.088 m² disputados; ahora, 664 m² según la medición por muestreo.
+- Solo cambia el pavimento (53): suelo, lo que no es pavimento, `height`, `shapes`, `places` y los tiles `b`, `m` y `t`, iguales al mapa de antes. Contorno del pavimento: 0 m² perdidos o sumados con 0,1 m de tolerancia. `shore` cambia solo la cabecera de gzip y 4 tiles `l` difieren, como al repetir el bake. Dos bakes seguidos dan los mismos tiles `g` y `f`.
+
+**Peso (escenario 54)**
+
+| | Antes | Después |
+|---|---|---|
+| Tiles comprimidos (bytes) | 7.621.229 | 9.419.675 (+23,6 %; tope 9.526.536) |
+| Carpeta del mapa completa (bytes) | 7.934.426 | 9.732.892 |
+| Tiles `g` comprimidos | 3.372.655 | 5.126.818 |
+| Tiles `f` comprimidos | 267.837 | 312.126 |
+| Triángulos de los tiles de cerca | 1.058.936 | 1.276.691 |
+| Memoria de los tiles de cerca (bytes) | 28.593.720 | 29.712.594 |
+
+- Sube más que el 18 % simulado y queda a 107 KB del tope.
+- El bake tarda unos 2 min 40 s (antes, menos de 2).
+
+**Capturas** (fuera del repo): los 11 encuadres de la spec, antes y después. Como las primeras salieron con distinto clima (datos en vivo), hay un segundo juego sin datos en vivo, con el mismo cielo en las dos.
+- Teatro Español, Salón San David, canchas, rotonda, Ruta 3, barrios y vista de lejos: sin bordes mordidos ni pedazos que falten; no se ve suelo entre triángulos.
+- Puente Hendre: sin cambios, el tablero no se toca. Su escalón queda como estaba.
+- Las manchas punteadas sobre algunos autos ya estaban antes: son del motor.
+
+**Posibles rendijas:** al redondear a 6 cm puede quedar una de unos milímetros entre dos triángulos, o de pocos centímetros en lados de menos de 1 m. No se ven en las capturas.
+
+**Revisión manual pendiente** (escenario 32)
+- Recorrer la ciudad de cerca y girando la cámara, en un equipo con tarjeta gráfica y en un teléfono real: las capturas son una muestra y se hicieron con dibujo por software, sin versión de 375 px.
+- Que el mapa no se sienta más lento en el teléfono.
+
+**Comprobado:** typecheck ok; trelew 316 pasan y 5 saltados, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. Sin `scripts/check.sh`.
+
+**Propuesta de commit**
+```
+Arreglo: calles, veredas y senderos sin cortes en toda la ciudad
+
+Por qué: el terreno tapaba parte del pavimento y las calles se veían mordidas. Ahora se apoya en el suelo real.
+Zonas: paso nuevo cities/trelew/bake/paving.py, bake.sh y tests. El motor no cambia. El mapa pasa de 7,6 a 9,4 MB de tiles.
+Cómo se probó: typecheck, tests y build de las tres ciudades; medición en toda la ciudad y capturas antes y después. Falta un teléfono real.
+```
+
+## Revisión del tramo 20 de la etapa 1, vuelta 1 (2026-12-29)
+Decisión: **aprobado**, sin bloqueantes. Código y UI aprobaron. Bloqueantes descartados: ninguno.
+
+**Resuelto en la revisión:** se quitó de los checks de la vuelta 1 la ruta local que avisaron los checks y Código. No queda otra en el diff.
+
+**Ruta:** `PR`, 5 archivos, ninguno del motor.
+
+**Propuesta de commit:** revisada, vale como está (en la sección "Tramo 20 de la etapa 1"). Agregar los 5 archivos por nombre: `revisiones/` no entra.
+
+**Revisiones manuales pendientes**, también para la descripción del PR
+- Escenario 32: que la persona responsable apruebe las capturas de antes y después.
+- Recorrer la ciudad de cerca y girando la cámara, en un equipo con tarjeta gráfica y en un teléfono real (375 px), y que el mapa no se sienta más lento.
+- Escenario 51, rendijas: el máximo de 0,22 m entre triángulos que se tocan se comprobó en tiles inventados, no en el mapa generado. En el mapa sí se midió que todo el pavimento queda entre 0 y 0,30 m sobre el suelo, así que ese desnivel no puede pasar de 0,30 m. En las capturas no se ven rendijas.
+
+**A "Pendientes"** (pasados hoy): cuatro sugerencias de Código y una observación de UI.
+
+## Correcciones del tramo 20 de la etapa 1, para la vuelta 2 de checks (2026-12-29)
+- Escenario 55 con dos tests: el tablero de un puente queda igual y el hueco entre dos calles sigue abierto; el motor no cambia.
+- La rama `arreglo/calles-sin-cortes` entra en la lista del escenario 20, que ya no se salta.
+- Sin cambios en la receta ni en el mapa. Solo `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`.
+- Verificado: typecheck ok; trelew 320 pasan y 3 saltados, boston 64 (4 saltados) y seattle 54 (2 saltados), los dos últimos con `TILES_DIR` vacío; build ok en las tres. No hay linter. La propuesta de commit no cambia.
+
+## Checks del tramo 20 de la etapa 1, vuelta 2 (2026-12-29)
+Resultado: **ok**. Fallos: 0. Avisos: 3. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (autorizado por la persona responsable). Betterleaks 2.0.3, instalado fuera del repo. Sin `npm ci`: el diff no toca dependencias.
+
+- Typecheck (`CITY=trelew`, `CITY=boston` y `CITY=seattle`): ok.
+- Tests: trelew 320 pasan y 3 saltados (escenarios 29, 44 y 49, que solo corren en su rama); boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos últimos con `TILES_DIR` apuntando a una carpeta vacía fuera del repo). Los de medición del escenario 51 corrieron, porque el mapa y el entorno Python están presentes.
+- Build: ok con `CITY=trelew`, `CITY=boston` y `CITY=seattle`.
+- Claves: Betterleaks sobre el diff contra `main` más `paving.py`: sin hallazgos. Se verificó que el escáner detecta una clave de prueba. No hay `.env` en el diff ni en la carpeta del repo. Sin valores escritos a mano en líneas agregadas con nombres `password`, `pass`, `secret` o `token`.
+- Alcance: 5 archivos (`cities/trelew/bake.sh`, `cities/trelew/bake/paving.py`, `cities/trelew/tests/reconocible.test.ts`, la spec y `ESTADO.md`). Ningún archivo del motor ni de otra ciudad. Sin variables de entorno nuevas. Ruta `PR`, como marca la spec.
+- Tests existentes: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`: 280 líneas agregadas y 1 quitada. La quitada es la lista `branches` del escenario 20, que ahora incluye `arreglo/calles-sin-cortes`; la spec no lo detalla. Ningún test nuevo salta ni aísla tests, salvo los `skipIf` que dependen del mapa o del entorno Python.
+- Cobertura: escenarios 5, 20 y 51 a 55 con test por nombre. El 55 tiene un solo test, con sus dos afirmaciones (puente y hueco), dentro de su bloque "Escenario 55". El 32 es de revisión manual.
+- Revisores de la spec: Código y UI.
+
+**Avisos**
+- `ESTADO.md`, sección "Checks del tramo 20 de la etapa 1, vuelta 1", línea "Resultado": tiene una ruta local del entorno de trabajo. El repo es público y el diff no debe llevar información privada: conviene quitarla, como se hizo en el tramo 13. Quitada en la revisión, vuelta 1.
+- La tabla decía "checks fallidos, vuelve al Builder" para el tramo 20; ya se actualizó.
+- La propuesta de commit no cambia y su primera línea tiene 64 caracteres (tipo `Arreglo`).
+
+## Checks del tramo 20 de la etapa 1, vuelta 1 (2026-12-29)
+Resultado: **fallo** (1 fallo, 1 aviso). Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (autorizado por la persona responsable). Betterleaks 2.0.3, instalado fuera del repo. Sin `npm ci`: el diff no toca dependencias.
+
+**Fallos**
+- **Cobertura.** El escenario 55 de la spec no tiene test con su nombre en el título (`grep "Escenario 55"` no encuentra nada en `cities/trelew/tests/reconocible.test.ts`). No está anotado como revisión manual; ESTADO solo dice que "no hizo falta aplicarlo". Opciones para el Builder: agregar un test con su nombre, o anotarlo en la spec como revisión manual si la persona responsable lo decide.
+
+**Avisos**
+- El test de alcance del escenario 20 (`cities/trelew/tests/reconocible.test.ts`, describe "Escenario 20", línea 2892) se saltó en esta rama: la lista `branches` no incluye `arreglo/calles-sin-cortes`. El alcance se verificó a mano: los cinco archivos están en `cities/trelew/`, `specs/` o `ESTADO.md`, y no hay `.env`, mapas, descargas, imágenes ni claves. Conviene agregar la rama a esa lista.
+- La propuesta de commit de este tramo se revisó y vale como está (64 caracteres, tipo `Arreglo`). Los revisores de Código y UI corren con la vuelta 2 si el Builder cambia algo.
+
+**Verificado**
+- Typecheck (npm y `CITY=trelew`, `CITY=boston`): ok.
+- Tests: trelew 316 pasan y 5 saltados (sin `TILES_DIR`; los saltados son los del escenario 20 y los de otras ciudades, ya descritos); boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados (los dos con `TILES_DIR` vacío). Con `.geo/venv-world` presente, corren los tests de medición del escenario 51.
+- Build: ok con `CITY=trelew`, `CITY=boston` y `CITY=seattle`.
+- Claves: Betterleaks 2.0.3 sobre el diff contra `main` más el archivo nuevo: sin hallazgos. No hay `.env` en el diff; `.env.example` no cambia. Sin valores escritos a mano en líneas agregadas con nombres `password`, `pass`, `secret` o `token`.
+- Alcance: 5 archivos (`cities/trelew/bake.sh`, `cities/trelew/bake/paving.py`, `cities/trelew/tests/reconocible.test.ts`, la spec y `ESTADO.md`). Ningún archivo del motor. Ninguna variable de entorno nueva. Ruta `PR`, como marca la spec.
+- Tests existentes: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`; solo tiene líneas agregadas (246), ninguna quitada, y ningún test nuevo salta ni aísla tests.
+- Cobertura: escenarios 5, 20 y 51 a 54 con tests por nombre. El 32 es de revisión manual. El 55, ver fallo.
 
 ## Decisiones sobre el tramo 13 (2026-12-29)
 De la persona responsable. Cierran lo que las secciones siguientes dan por abierto, salvo adsb.fi.
@@ -3079,6 +3205,11 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Calles (Código, tramo 20): la spec pide listar aquí los huecos de OpenStreetMap y falta la lista. La medición dio 39 avisos de extremos a entre 0,3 y 15 m de otra calle, sin confirmar que sean cortes reales. Revisarlos y anotar los que lo sean, con su lugar.
+- Calles (Código, tramo 20): medir en el mapa generado, y no solo en tiles inventados, el desnivel máximo de 0,22 m entre triángulos que se tocan (`cities/trelew/tests/reconocible.test.ts`, escenario 51).
+- Interno (Código, tramo 20): `cities/trelew/bake/paving.py` repite el filtro y la triangulación de `pitches._drape`, y dos veces la línea que orienta los triángulos; unificar. Y aclarar en `box(tx, ty, size)` (`:214`) que el tercer argumento es un margen.
+- Motor, sin confirmar (UI, tramo 20): de noche, en la vista "Teatro Español", se ve una cuña oscura sobre la calzada iluminada, junto a la plaza. Antes había una más chica en el mismo lugar. Parece de la iluminación del motor; falta aislar la causa.
+- Motor, fuera de esta etapa (2026-12-29): autos con volumen. La persona responsable prefiere no tocar el motor, para no arriesgar que acepten Trelew en el mapa mundial. Los planos siguen como hoy. Si se retoma: consultarlo antes con el proyecto original; opción por ciudad en `city.json`, apagada por defecto; unas 100 a 140 líneas en 7 archivos (estimado por lectura); solo de cerca. Acepta que se crucen en las esquinas, como ahora.
 - Motor (UI, tramo 13), `.mast .by` en `web/src/style.css`: la línea "by The Peach Studio" tiene contraste 1,9:1 a 6,0:1 según la vista, por debajo de 4,5:1 (AA) en 12 de las 13. Aceptado como incumplimiento conocido (2026-12-29). Idea: una spec corta para el motor.
 - Sin tramo asignado (tramo 13): mejorar la vista del Cementerio Municipal.
 - Motor, sin tocar por ahora (UX, tramo 13): al elegir un lugar en móvil, "Places" queda abierto y tapa el mapa (`web/src/ui/app.ts:214`), igual que con los barrios (tramo 11); al cerrar el panel, el foco no vuelve a su botón (`:174`).
@@ -3125,7 +3256,7 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - Sin tramo asignado (UI, tramo 7): en la ochava del banco, la ventana redonda y el vidrio sobre la puerta se ven facetados de cerca.
 - `cities/trelew/bake/models.py` (Código, tramo 7): `facade.along` en lugar de `at(1, 0) - at(0, 0)` se probó en el tramo 8 y cambia triángulos del techo del banco, ya aprobado. Queda como está (`:630` y `:672`), salvo que se vuelvan a aprobar capturas del banco.
 - Motor, sin tocar por ahora: la ficha de un edificio solo se abre con clic o toque, no con teclado; y su texto chico (`--faint`), con la frase sobre los modelos simplificados que sumó el tramo 4, tiene contraste 3,2:1 a 3,5:1, pide 4,5:1 (AA).
-- Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Falta ver la causa.
+- Calles cortadas o con tramos desalineados junto a la cancha del sudeste y al norte de las de Victoriano Ayuso: ya estaban antes del tramo 3. Causa medida el 2026-12-29; corregido en el tramo 20, a confirmar en sus capturas.
 - Para completar en OpenStreetMap: el edificio de la esquina del Salón San David, que no figura.
 - `CLAUDE.md`, sección "Checks": aclarar que "no se agregan scripts" no alcanza a la receta propia de `cities/trelew/`, ya aprobada.
 - Motor, sin tocar por ahora: contraste bajo del texto `.quiet` (3,2:1 a 3,5:1, pide 4,5:1), línea de estado encima de "About" en móvil y versiones sin fijar en `tools/bake/requirements.txt`.

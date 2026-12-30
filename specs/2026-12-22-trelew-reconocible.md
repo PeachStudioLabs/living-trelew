@@ -1,7 +1,14 @@
 # Etapa 1: que se reconozca Trelew
 
 Estado: aprobada
-Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25, el 2026-12-26, el 2026-12-27 y el 2026-12-28
+Fecha: 2026-12-22, ajustada el 2026-12-23, el 2026-12-25, el 2026-12-26, el 2026-12-27, el 2026-12-28 y el 2026-12-29
+
+**Ajuste del tramo 20 (2026-12-29), aprobado por la persona responsable ese día**
+- Calles, rutas, veredas y senderos sin cortes en toda la ciudad, con la receta propia y sin tocar el motor.
+- Orden: 20 y después 14. El 18 sigue esperando fotos.
+- La medición de la ciudad está hecha: la causa supuesta es real, pero no la principal. El arreglo elegido suma cerca de un 18 % de peso, según una simulación, con un tope del 25 %.
+- Los autos con volumen salen de esta etapa, para no tocar el motor. Quedan en "Pendientes" de `ESTADO.md`; los planos siguen como hoy.
+- Todo está en "Calles sin cortes (tramo 20)", los escenarios 51 a 55, el tramo 20 y la sección 9. Cambian, solo para incluirlo, "No incluye" y el escenario 32. Los tramos cerrados no cambian.
 
 **Ajuste del tramo 19 (2026-12-28), aprobado por la persona responsable ese día, con las cinco propuestas de la sección 9**
 - Suma la escultura de dinosaurio de la orilla de la laguna Chiquichano, un Carnotaurus sastrei, como figura simplificada de diseño propio sobre una base de piedra.
@@ -140,14 +147,15 @@ También cambian esta spec y `ESTADO.md`.
 **Crédito:** The Peach Studio, https://the-peach-studio.com. Se mantienen los de Living Boston, Living World y las fuentes.
 
 **No incluye**
-- Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades. Las únicas excepciones son las de los tramos 6 y 17.
+- Cambios en `server/`, `shared/`, `web/src/`, `tools/` ni en otras ciudades. Las únicas excepciones son las de los tramos 6, 17 y 19.
+- Autos con volumen: hacen falta cambios en el motor (decidido el 2026-12-29).
 - En los cuatro lugares nuevos: tribunas interiores, asientos, vestuarios, torres de luz, cercos, autos, antenas, juegos, senderos y carteles. En el Centro de Encuentro, tampoco los galpones del este ni la explanada del norte.
 - Mandar el cambio del motor al proyecto original: si conviene, se decide aparte.
 - Líneas y arcos en las demás canchas de la ciudad.
 - Las construcciones que comparten contorno con la catedral, alrededor del patio: conservan su aspecto actual.
 - Réplicas exactas: los edificios con forma propia son modelos simplificados, con medidas estimadas. No llevan carteles, escudos, molduras ni herrajes calados.
 - Cambiar la torre de 11 pisos vecina al Salón San David (way 841980685). En los datos se llama "San David", pero no es el salón.
-- Corregir el terreno fuera de las tres canchas, o el modo en que el motor apoya las demás superficies.
+- Corregir el terreno fuera de las tres canchas, o el modo en que el motor apoya las demás superficies. Excepción: el pavimento, en el tramo 20.
 - Copiar el contorno de una cancha de una captura, o dibujar canchas que no salgan de OpenStreetMap ni de una detección abierta confirmada (escenario 24).
 - Quitar edificios por regla automática, o revisar los 43 grandes sin confirmar.
 - El color casa por casa: el techo turquesa se aplica a un sector entero.
@@ -503,6 +511,73 @@ Todo se ubica por identificador. Las imágenes solo sirven para reconocer qué e
 - En el tramo 2 se vio que el suelo base queda en algunos puntos unos 20 cm por encima de la superficie de las tres canchas: se ven mordidas y las líneas saldrían cortadas.
 - **Propuesta (pregunta 4):** resolverlo en el tramo 3, solo dentro de `cities/trelew/`. El paso propio reescribe la superficie de esas tres canchas en el tile de suelo para que acompañe al suelo base sin quedar debajo. Es una lectura del código, sin probar.
 - Si no alcanza, el Builder para y la persona responsable decide con capturas (escenario 35). No se toca el motor.
+
+### Calles sin cortes (tramo 20)
+**El criterio de aceptación es toda la ciudad, de cerca y de lejos.** Las cuatro zonas nombradas son ejemplos: la persona responsable aclaró que el defecto se ve en prácticamente todo el mapa, en mayor o menor medida, y la medición lo confirma. Que se vean bien esas zonas no alcanza.
+
+**Por qué se ven cortadas.** Mecanismo leído en el código y medido sobre el mapa actual (2026-12-29).
+
+| Causa | Qué hace el motor | Estado |
+|---|---|---|
+| **Calle plana a lo ancho, y puntos cada 24 m como máximo** | `ribbon` (`bake.py`) toma la altura solo en el eje y la repite en los dos bordes. Si el terreno baja hacia un lado, el borde alto queda enterrado | **confirmada, la principal de cerca:** el 65 % de lo tapado más de 6 cm lo seguiría estando sin el efecto de los triángulos |
+| Triángulos distintos (la supuesta) | El suelo se divide en celdas de 31,25 m, cada una en dos triángulos. La calle sigue el relieve sin esa división | **confirmada, secundaria de cerca:** el 30 % lo tapan los triángulos por sí solos. De lejos es la principal, con el 81 % |
+| Unión entre tiles | Media calle, o el remate de la vereda, puede caer sobre el tile vecino. Los dos se dibujan sin un orden fijo, y uno puede tapar al otro según la vista | **confirmada, localizada:** 42.088 m², un 0,4 %. En el Teatro Español, 135 m²; en las otras tres zonas, nada |
+| Puentes | El tablero empieza 0,65 m por encima de la calle, sin rampa (`profile`). Hay 94 vías con puente | el escalón está en el código; falta ver si se nota |
+| Cruces | Primero se dibujan las veredas y después las calles, de menor a mayor. El pavimento no se tapa a sí mismo por altura | no se espera un corte; no se midió aparte |
+| Datos de OpenStreetMap | Un hueco en los datos se ve como corte | **descartada en las cuatro zonas.** En la ciudad hay 39 avisos de extremos a entre 0,3 y 15 m de otra calle; en los 25 listados, 3 están repetidos. Pueden ser cortes reales. No hay túneles |
+
+Los porcentajes de las dos primeras causas no suman 100: en algunos puntos valen las dos y en otros solo su suma.
+
+- El motor acerca un poco el pavimento a la cámara para que no lo tape el suelo. Por cálculo, a 220 m, con 30° de inclinación y una imagen de 900 px de alto, eso perdona unos 19 cm; con el doble de resolución, la mitad; desde arriba, casi nada. Por eso un mismo punto puede verse bien desde un ángulo y mordido desde otro.
+
+**Resultados.** Puntos cada 2 m en la ciudad, cada 0,5 m en las zonas y cada 8 m de lejos. Incluye calzadas, veredas y senderos.
+
+| Dónde | Pavimento (m²) | Debajo del suelo | Más de 6 cm | Más de 10 cm | Más de 20 cm | Máximo |
+|---|---|---|---|---|---|---|
+| **Toda la ciudad, de cerca** | 11.553.032 | 49,4 % | 22,5 % | 12,7 % | 3,0 % | 148 cm |
+| Teatro Español | 12.333 | 52,8 % | 31,7 % | 19,7 % | 3,8 % | 40 cm |
+| Salón San David | 10.740 | 48,4 % | 30,0 % | 21,7 % | 8,0 % | 69 cm |
+| Cancha del sudeste | 12.639 | 49,1 % | 21,7 % | 11,8 % | 1,7 % | 36 cm |
+| Norte de Victoriano Ayuso | 27.436 | 50,4 % | 24,9 % | 15,2 % | 4,1 % | 56 cm |
+| **Toda la ciudad, de lejos** | 2.057.856 | 52,5 % | 48,4 % | 46,0 % | 40,0 % | 390 cm |
+
+| Tipo, de cerca | Pavimento (m²) | Más de 6 cm | Más de 20 cm | Máximo |
+|---|---|---|---|---|
+| Vereda | 2.693.956 | 29,4 % | 6,0 % | 123 cm |
+| Sendero | 302.568 | 16,0 % | 1,0 % | 77 cm |
+| Servicio | 489.720 | 18,5 % | 1,8 % | 113 cm |
+| Calle | 7.162.800 | 20,4 % | 2,1 % | 112 cm |
+| Avenida | 470.700 | 22,2 % | 2,8 % | 63 cm |
+| Ruta | 433.288 | 25,2 % | 3,8 % | 148 cm |
+
+- Hoy también flota: el 3 % del pavimento de cerca está a más de 20 cm del suelo, con un máximo de 105 cm.
+- El defecto se ve en las capturas de antes del Teatro Español y del Salón San David.
+
+**Arreglos posibles.** Peso comprimido de los tiles de cerca que tienen pavimento, hoy 3,09 MB y 438.911 triángulos.
+
+| Arreglo | Peso | Triángulos | Resultado |
+|---|---|---|---|
+| A. Partir todo el pavimento con los triángulos del suelo | 14,49 MB | 1.354.717 | **descartado por peso** |
+| B. Solo reapoyar los puntos que ya existen | 3,29 MB | 438.911 | descartado: queda tapado hasta 95 cm y flota hasta 85 |
+| **C. Reapoyar los puntos y partir solo lo que siga tapado o flote más de 0,30 m** (elegido) | 4,42 MB | 598.663 | nada tapado en la simulación |
+| C con tope de 0,40 m | 4,19 MB | 562.148 | igual, pero flota más |
+| C con tope de 0,20 m | 5,37 MB | 754.206 | más pegado al suelo; pasa el tope de peso del 25 % |
+
+- **De lejos (tiles `f`):** el mismo arreglo, 25 cm por encima y con tope de 1 m. Pasa de 224 a 262 KB. Entra en el tramo, porque ahí el defecto es mayor.
+- **Total:** los tiles pesan hoy 7.621.229 bytes. El arreglo C suma unos 1,37 MB, un **18 %**. No cuenta las uniones entre tiles.
+- **Es una simulación:** no se generó ni se vio dibujada.
+
+**Cómo se hace el arreglo C**
+- Un paso nuevo en `bake/`, después de `roofs.py` y antes de `codec.py`. Cada punto del pavimento se apoya 9 cm por encima del triángulo real del suelo; con el redondeo de los tiles quedan entre 9 y 16 cm.
+- Lo que se parte queda en su lugar, para no cambiar el orden de dibujo, y conserva la posición a lo largo y a lo ancho, que el motor usa para las líneas, los faroles y los autos. Los puntos iguales se comparten.
+- **Uniones entre tiles:** cada tile dibuja también lo que el pavimento de sus vecinos mete en él y se pasa 1 m del borde, como las canchas de los estadios.
+- **Dos cuidados que la simulación no cubre:**
+  - Al partir se pierde lo que cae fuera del suelo del tile (el borde con el vecino, o una orilla). Esa parte se conserva.
+  - Donde un triángulo partido toca uno sin partir puede quedar un desnivel de hasta unos 21 cm, y por ahí verse una rendija de suelo. Se mide y se mira en las capturas.
+
+**¿Alcanza la receta?** Según la simulación, sí para la altura, sin tocar el motor. Para las uniones entre tiles es una lectura del código, sin probar.
+
+**No incluye:** mover o inventar calles, cerrar huecos que estén en OpenStreetMap (se listan en `ESTADO.md`), cambiar el suelo base, el relieve, los anchos ni los colores, ni rehacer los puentes: su escalón se mira en la captura del Puente Hendre y, si se nota, va aparte.
 
 ### Qué se puede completar sin tocar el motor
 `tools/bake.sh` (línea 11) usa `cities/<ciudad>/bake.sh` si existe, y `docs/NEW_CITY.md` (sección 2) lo prevé. Además, `tools/bake/world.sh` (líneas 20 y 21) reutiliza los datos intermedios que ya encuentra. Así, una receta propia puede descargar, completar esos datos y dejar que `world.sh` haga el resto.
@@ -904,6 +979,52 @@ Escenario 50: el nombre aparece y lo estimado se dice estimado
 ```
 También valen para este tramo el 20 (con `buildings.ts` como única excepción) y el 32, con antes y después. Son de revisión manual el parecido del 46, la aprobación del diff del 49 y las capturas.
 
+### Calles sin cortes en toda la ciudad (tramo 20)
+```
+Escenario 51: el terreno no tapa el pavimento
+  Dado el mapa generado con el paso nuevo
+  Cuando se comparan alturas cada 2 m en toda la ciudad y, además, cada 0,5 m en las cuatro zonas de ejemplo
+  Entonces en toda la ciudad, y no solo en esas zonas, calzadas, veredas y senderos quedan por encima del suelo base en todos los puntos, y a 0,3 m de él como máximo
+  Y en los tiles lejanos, medidos cada 8 m, también quedan por encima, y a 1 m como máximo
+  Y vale en todo el ancho, no solo en el eje
+  Y donde se tocan dos triángulos del mismo tramo de calle, sus alturas difieren 0,22 m o menos de cerca, y en las capturas no se ve suelo entre ellos
+  Y quedan fuera de esta regla los tableros de los puentes y lo que no tiene suelo debajo, que se conserva
+```
+```
+Escenario 52: el pavimento sigue entero al pasar de un tile a otro
+  Dado una calle que cruza el borde entre dos tiles, y otra que corre pegada a él
+  Cuando se genera el mapa
+  Entonces en cada punto de esas calles los dos tiles que lo cubren dibujan el mismo material encima
+  Y ninguna vereda tapa una calzada del tile vecino
+```
+```
+Escenario 53: solo cambia el pavimento
+  Dado el mapa de antes y el de después, hechos con los mismos datos
+  Cuando se comparan
+  Entonces suelo base, relieve, edificios, árboles, canchas con sus líneas y arcos, puentes y agua son iguales
+  Y si algo ya cambia al repetir el bake sin el paso nuevo, como los tiles l, se compara contra esa repetición
+  Y del pavimento cambian la altura y la división en triángulos, de cerca y de lejos
+  Y fuera de la franja que se suma en los bordes de los tiles, el contorno visto desde arriba, el tipo de vía y el orden de dibujo del pavimento no cambian, con 0,1 m de tolerancia
+  Y las líneas pintadas siguen en su lugar
+  Y ningún archivo del motor cambia, y repetir el bake da el mismo resultado
+```
+```
+Escenario 54: el peso se conoce y tiene tope
+  Dado el mapa de antes y el de después
+  Cuando se suma el peso de los tiles comprimidos
+  Entonces ESTADO.md dice los dos totales, la diferencia, los triángulos y la memoria que ocupan los tiles de cerca
+  Y el antes es 7.621.229 bytes
+  Y si el total sube más de un 25 % (pasa de 9.526.536 bytes), el Builder para y la persona responsable decide
+```
+```
+Escenario 55: la receta no alcanza o la causa es otra
+  Dado un corte que sigue a la vista, o que viene de un puente o de un hueco de OpenStreetMap
+  Cuando el Builder lo comprueba
+  Entonces no toca el motor ni inventa una calle
+  Y si es del motor, para y avisa con capturas
+  Y si es de los datos, lo anota en ESTADO.md con su lugar
+```
+
 ### Colores de techo
 ```
 Escenario 29: tintes nuevos, mínimos y sin efecto en otras ciudades
@@ -1045,10 +1166,10 @@ Escenario 18: no se puede consultar el geoide
 ### Descripción y control general
 ```
 Escenario 32: capturas antes del commit
-  Dado un tramo del 2 al 10, o el 12, 15, 16 o 17, terminado y con los checks en verde
+  Dado un tramo del 2 al 10, o el 12, 15, 16, 17 o 20, terminado y con los checks en verde
   Cuando se pide la aprobación
   Entonces la persona responsable recibe capturas propias de todo lo que cambió, de cerca y a media distancia, y del antes si ayuda a comparar
-  Y en los tramos 12, 16 y 17 el antes y el después van siempre, de cada edificio y desde el mismo ángulo
+  Y en los tramos 12, 16, 17 y 20 el antes y el después van siempre, de cada edificio o lugar y desde el mismo ángulo
   Y no hay commit hasta que las aprueba
   Y las correcciones de altura, forma o color que pida se aplican y se vuelven a mostrar
   Y las capturas no se suben al repositorio
@@ -1215,7 +1336,7 @@ Las fotos se usan para elegir entre los estilos del motor y no se suben. Con `la
 
 Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `ESTADO.md` y, si cambia, esta spec.
 
-**Orden:** 1 a 9, 15 (catedral), 10 y 11, ya mergeados. Después: 12, 16, 17, 13 y 14. El 18 entra cuando haya fotos de fachada y no frena a ninguno.
+**Orden:** 1 a 9, 15 (catedral), 10 y 11, ya mergeados. Después: 12, 16, 17, 19 y 13, también mergeados. Siguen el 20 y, al final, el 14. El 18 entra cuando haya fotos de fachada y no frena a ninguno.
 
 ### Tramo 1: comparar y sumar árboles (mergeado)
 - **Tipo:** `Nuevo`. **Rama:** `nuevo/arboles-trelew`.
@@ -1383,6 +1504,33 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 - **Commit:** `city.json`, `registry/map.json`, tests y `ESTADO.md`.
 - **Del tramo 19:** suma a "Places" una vista propia de la escultura, a la distancia mínima del motor (220 m) y de perfil.
 
+### Tramo 20: calles y rutas sin cortes, en toda la ciudad (aprobado el 2026-12-29)
+- **Tipo:** `Arreglo`. **Rama:** `arreglo/calles-sin-cortes`.
+- **Escenarios:** 5, 20, 32 y 51 a 55.
+- **Commit (5 archivos):** `bake.sh`, un archivo nuevo en `bake/`, `tests/reconocible.test.ts`, esta spec y `ESTADO.md`.
+- **Riesgo:** cambios visibles en la home. **Ruta:** `PR`. **Prueba en navegador:** sí.
+- **Revisores:** Código y UI. Seguridad no: no hay descargas, datos ni dependencias nuevas. UX no: no cambia nada que se use.
+- **Empieza por probar** el arreglo C en los tiles del Teatro Español y del Salón San David, y mirarlo dibujado: bordes, rendijas y la unión entre tiles del Teatro. Si ahí no se corrige, para antes de seguir con la ciudad.
+- **Capturas, antes y después, mismo ángulo.** Cámara en metros; `z` va hacia el sur:
+
+| Lugar | x | z | dist | az | tilt |
+|---|---|---|---|---|---|
+| Teatro Español (la vista de "Places") | 30 | 264 | 220 | 0 | 30 |
+| Salón San David (la vista de "Places") | 262 | 340 | 220 | 160 | 30 |
+| Cancha del sudeste | 3391 | 3758 | 420 | 20 | 45 |
+| Norte de Victoriano Ayuso | 1706 | -1420 | 520 | 0 | 45 |
+| Rotonda, en el norte, cerca de la Ruta Nacional 3 | 661 | -1939 | 520 | 0 | 50 |
+| Ruta de acceso: Ruta Nacional 3 | 3059 | -85 | 500 | 45 | 40 |
+| Puente Hendre (la vista de "Places") | 553 | 4901 | 260 | 60 | 32 |
+| Barrio San Martín, norte | 115 | -1348 | 450 | 20 | 45 |
+| Barrio Primera Junta, oeste | -1903 | 83 | 450 | 20 | 45 |
+| Barrio San Benito, sur | 2165 | 2619 | 450 | 20 | 45 |
+| De lejos, para los tiles `f` (apertura de teléfono) | 0 | 600 | 6800 | 20 | 32 |
+
+- Los tres barrios son calles residenciales comunes, repartidas por la ciudad. El punto es el de la etiqueta del barrio en el mapa. Sus encuadres no se probaron: si uno no muestra calles, se ajusta antes de sacar el "antes" y se anota. Los demás ya se probaron.
+- **Las capturas son una muestra:** lo que decide es el escenario 51, medido en toda la ciudad, de cerca y de lejos.
+- **Al terminar:** zip del mapa, que no se sube al repo, y peso antes y después.
+
 ### Tramo 14: descripción
 - **Tipo:** `Contenido`. **Rama:** `contenido/descripcion-trelew`.
 - **Escenarios:** 19 y 20.
@@ -1391,6 +1539,13 @@ Cada tramo se hace en una sesión y toca 10 archivos como máximo, contando `EST
 
 ## 9. Preguntas abiertas
 **De lo ya aprobado:** ninguna.
+
+**Del ajuste del tramo 20.** Contestadas por la persona responsable el 2026-12-29:
+1. **Alcance:** toda la ciudad, de cerca y de lejos. Las zonas que nombró eran ejemplos.
+2. **Arreglo:** el C, con los senderos peatonales incluidos.
+3. **Peso:** acepta cerca de un 18 % más, con tope del 25 % (1,9 MB). Si se pasa, se para y decide.
+4. **Escalón de los puentes:** queda fuera. Se mira en la captura del Puente Hendre y, si se nota, va aparte.
+5. **Autos con volumen:** salen de esta etapa, para no tocar el motor ni arriesgar que acepten Trelew en el mapa mundial.
 
 **Del ajuste del tramo 19.** Contestadas el 2026-12-28: se aceptaron las cinco propuestas.
 1. **¿Hacia dónde mira la cabeza?** Propuesta: al sur, hacia la laguna. Es una deducción; después se cambia con un solo número.
