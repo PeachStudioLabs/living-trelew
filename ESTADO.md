@@ -21,11 +21,11 @@
 | 17 | Centro de Encuentro Trelew Laguna y tres colores de pared en el motor: va después del 16 y empieza midiendo | mergeado (PR #17) |
 | 19 | Escultura de dinosaurio junto a la laguna Chiquichano y un color óxido en el motor: va antes del 13 | mergeado (PR #18) |
 | 13 | Vistas, créditos y aeropuerto | mergeado (PR #19) |
-| 20 | Calles, rutas, veredas y senderos sin cortes, en toda la ciudad: va antes del 14 | en PR |
-| 14 | Descripción en inglés, con texto a aprobar al final | pendiente |
+| 20 | Calles, rutas, veredas y senderos sin cortes, en toda la ciudad: va antes del 14 | mergeado (PR #20) |
+| 14 | Descripción en inglés, con texto a aprobar al final | en PR |
 | 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
 
-**Siguiente paso:** tramo 14 cuando se mergee el PR del tramo 20. La persona responsable aprobó las capturas, el commit y el PR el 2026-12-30. El 18 sigue esperando fotos.
+**Siguiente paso:** cuando se mergee el PR del tramo 14, decidir el tramo 18, el único que falta de la etapa 1 y que sigue esperando fotos de fachada. La persona responsable aprobó el commit y el PR del tramo 14 el 2026-12-31, con las capturas de "About" ya enviadas.
 
 **Ajuste del tramo 20, aprobado por la persona responsable el 2026-12-29:** arreglo C, senderos incluidos, tope de peso del 25 % y el escalón de los puentes fuera. Se acepta por toda la ciudad, de cerca y de lejos: las zonas nombradas son ejemplos. El arreglo se construyó ese día (ver "Tramo 20 de la etapa 1"); las tablas de la medición previa están en "Resultados" de la spec. Los autos con volumen salen de la etapa (ver "Pendientes").
 
@@ -73,14 +73,76 @@
 
 **Vuelta de checks:** 2 (tramo 15; la 1 pasó y la revisión lo devolvió al Builder). El tramo 9 cerró en la 3.
 
-**Vuelta de revisión:** 2 (tramo 13; la 1 volvió al Builder y cerró en la 2). El tramo 19 cerró en la 2. El tramo 17 cerró en la 3. El tramo 16 cerró en la 2. El tramo 12 cerró en la 3. El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
+**Vuelta de revisión:** 1 (tramo 14; cerró en la 1). El tramo 13 cerró en la 2. El tramo 19 cerró en la 2. El tramo 17 cerró en la 3. El tramo 16 cerró en la 2. El tramo 12 cerró en la 3. El tramo 11 cerró en la 2. El tramo 10 cerró en la 3. El tramo 15 cerró en la 2, el tramo 9 cerró en la 3, el tramo 8 cerró en la 3, el tramo 7 cerró en la 2, el tramo 6 cerró en la 2, el tramo 5 cerró en la 3, el tramo 4 cerró en la 2 y el tramo 3 cerró en la 4, con una corrección extra autorizada por la persona responsable.
 
 **Imágenes de referencia:** solo para comparar. No se suben ni se deriva de ellas ninguna geometría (sección 2 de la spec).
 
 **Ruta:** `PR`
 
+## Tramo 14 de la etapa 1: descripción en inglés (2026-12-31, rama `contenido/descripcion-trelew`)
+**Estado:** en PR.
+
+**Texto elegido y aprobado por la persona responsable el 2026-12-31**
+> Trelew is a city in Argentine Patagonia, in Chubut, with Welsh roots and a dinosaur sculpture by the lake. Here it is in miniature, for you to explore.
+
+**Escenarios:** 19 (tres tests) y 20 (la rama ya estaba en su lista).
+
+**Archivos (3):** `cities/trelew/city.json` (solo `description`), `cities/trelew/tests/reconocible.test.ts` y `ESTADO.md`. El motor no cambia.
+
+**Cómo se lee en "About":** el motor agrega detrás de la descripción "The trains, buses, ferries and planes are real and moving where they were last reported, a few seconds behind. The sun, tide and weather follow the real ones." Nombra trenes, colectivos y ferris: está en `web/src/ui/app.ts`, fuera de esta etapa (spec, "No incluye").
+
+**Comprobado:** typecheck y build ok en las tres ciudades; `dist/index.html` de Trelew lleva el texto en "description", "og:description", "twitter:description" y los datos para buscadores. Tests: trelew sin mapa (`TILES_DIR` vacío) 262 pasan y 64 saltados; boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados. No hay linter. Sin `scripts/check.sh`.
+
+**Aviso de tests (resuelto en la repetición de checks, 2026-12-31):** la causa de los 48 fallos era que faltaban los datos intermedios del bake en `.geo/trelew`. Con el mapa y esos datos, `CITY=trelew npm test` da 322 pasan, 4 saltados y 0 fallos. Para la próxima: el zip del tramo 20 no alcanza, hace falta generar el mapa desde el recorte de OpenStreetMap.
+
+**Propuesta de commit**
+```
+Contenido: descripción propia de Trelew en inglés
+
+Por qué: la descripción genérica no decía qué es Trelew. Se usa en buscadores, al compartir el enlace y en "About".
+Zonas: description en cities/trelew/city.json, tests y ESTADO.md. El motor no cambia.
+Cómo se probó: typecheck, tests (trelew sin mapa) y build de las tres ciudades; etiquetas revisadas en dist/index.html; "About" abierto en 1280, 768 y 375 px.
+```
+
+## Checks del tramo 14 de la etapa 1, vuelta 1 (2026-12-31)
+Resultado: **ok**. Fallos: 0. Avisos: 3. Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (autorizado por la persona responsable). Betterleaks 2.0.3, instalado fuera del repo. Sin `npm ci`: el diff no toca dependencias.
+
+- Typecheck (`CITY=trelew`, `CITY=boston` y `CITY=seattle`): ok.
+- Tests sin mapa (`TILES_DIR` apuntando a una carpeta vacía fuera del repo, como en el CI, que no tiene mapa): trelew 262 pasan y 64 saltados; boston 64 pasan y 4 saltados; seattle 54 pasan y 2 saltados.
+- Build: ok con `CITY=trelew`, `CITY=boston` y `CITY=seattle`. En el `dist/index.html` de Trelew, el título es "Living Trelew", no quedan `%CITY_` y las etiquetas description, og:description y twitter:description llevan el texto aprobado.
+- Claves: Betterleaks sobre el diff contra `main`: sin hallazgos. Se verificó que el escáner detecta una clave de prueba sintética. No hay `.env` en el repo más que `.env.example`, que no cambia. Sin valores escritos a mano en líneas agregadas con nombres `password`, `pass`, `secret` o `token`.
+- Alcance: 3 archivos (`cities/trelew/city.json`, `cities/trelew/tests/reconocible.test.ts`, `ESTADO.md`). Ningún archivo del motor ni de otra ciudad. Sin variables de entorno nuevas. Ruta `PR`: el diff tiene 3 archivos y no toca nada de la lista de riesgo.
+- Tests existentes: `cities/trelew/tests/reconocible.test.ts` ya estaba en `main`; solo tiene líneas agregadas (27), ninguna quitada. Ningún test nuevo salta ni aísla tests.
+- Cobertura: escenario 19 con tres tests bajo "Escenario 19: descripción propia" (texto aprobado, etiquetas, y sin otras ciudades del repo ni trenes, colectivos o ferris). Escenario 20: la rama ya estaba en su lista, así que el test de alcance corre en esta rama.
+
+**Avisos**
+- **Tests con el mapa puesto (resuelto en la repetición, 2026-12-31):** en la vuelta 1, sin los datos intermedios de `.geo/trelew`, fallaban 48 tests de "en el mapa generado", los mismos 48 que en `main` sin cambios (lista comparada test por test). Las causas eran archivos que faltaban (parquet de edificios, PBF de OpenStreetMap, `layers.pkl` y `canopy/*.json`), no el código del tramo. Con el mapa y sus datos intermedios presentes, `CITY=trelew npm test` da 322 pasan, 4 saltados y 0 fallos (exit 0). Los 4 saltados son los escenarios 29, 44, 49 y 55, sobre diffs del motor. El CI no tiene mapa y no los corre.
+- **Repetición (2026-12-31, sin cambios en el código):** typecheck ok con `CITY=trelew`; Betterleaks 2.0.3 sobre el diff final contra `main`, por entrada estándar, sin hallazgos (el control de entrada estándar detecta una clave sintética).
+- **Conteo con el mapa puesto (vuelta 1, sin datos intermedios):** en la rama, 270 pasan, 48 fallan y 8 saltados (326 tests); en `main`, 265 pasan, 48 fallan y 10 saltados (323). La diferencia son los 3 tests nuevos y 2 del alcance del escenario 20, que solo corren en las ramas listadas.
+- **Captura pendiente:** falta mostrar a la persona responsable "About" en computadora y en ancho de teléfono, antes del commit. Lo pidió ella. Detrás de la descripción, el motor agrega la frase sobre trenes, colectivos y ferris (`web/src/ui/app.ts`, fuera de esta etapa).
+
+**Propuesta de commit:** revisada, vale como está (51 caracteres en la primera línea, tipo `Contenido`).
+
+## Revisión del tramo 14 de la etapa 1, vuelta 1 (2026-12-31)
+Decisión: **aprobado**, sin bloqueantes. Código, Seguridad, UX y UI aprobaron. Bloqueantes descartados: ninguno.
+
+**Ruta:** `PR`, 3 archivos, ninguno del motor. De la lista de riesgo toca solo lo que la spec ya marca: un cambio visible en la home.
+
+**Propuesta de commit:** en la sección "Tramo 14 de la etapa 1". Se sumó a "Cómo se probó" que "About" se abrió en tres anchos. Agregar los 3 archivos por nombre: `revisiones/` no entra.
+
+**Prueba en navegador** (posterior al informe de UX, con el mapa generado y dibujo por software): en 1280, 768 y 375 px, el texto de "About" sale completo y sin desplazamiento horizontal, y Escape cierra el panel. En consola, solo 404 y el aviso del motor por falta de tarjeta gráfica, causado por el entorno.
+
+**A ver por la persona responsable antes del commit:** las capturas de "About" en computadora y en ancho de teléfono. Detrás del texto aprobado, el motor afirma que hay trenes, colectivos y ferris reales en movimiento, y en Trelew no hay ninguno cargado. La descripción cumple el escenario 19; la frase del motor queda fuera de esta etapa y ya está en "Pendientes".
+
+**Revisiones manuales pendientes**, también para la descripción del PR
+- "About" con el texto al 200 %.
+- Abrir "About" solo con teclado (botón y tecla ?), con el foco visible.
+- "About" en un navegador con tarjeta gráfica.
+
+**A "Pendientes"** (pasados hoy): una sugerencia de Código y una observación de UI.
+
 ## Tramo 20 de la etapa 1: calles sin cortes (2026-12-29, rama `arreglo/calles-sin-cortes`)
-**Estado:** en PR. Capturas aprobadas el 2026-12-30.
+**Estado:** mergeado (PR #20). Capturas aprobadas el 2026-12-30.
 
 **Escenarios:** 5, 20 y 51 a 55 con tests. El 32 (capturas) es de revisión manual.
 
@@ -3263,6 +3325,8 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - `cities/trelew/tests/trelew.test.ts`, escenario 8: el test admite hoy `bake`, `bake.json`, `bake.sh`, `city.json`, `registry` y `tests`, y busca claves en una lista de archivos; actualizarlo cuando se sumen archivos legítimos (`areas.geojson` ya está, tramo 11). Cada tramo de la etapa 1 suma lo que agrega.
 - La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`).
 - Sin tarjeta gráfica, el motor ofrece un video de la ciudad y Trelew no tiene (`cities/trelew/static/media/`).
+- Si se agrega un `poster.jpg` de Trelew en esa carpeta, revisar el contraste del aviso sin JavaScript (`.fall p`, `web/index.html:35-36`) contra sus zonas claras (UI, tramo 14).
+- Sin tramo asignado (Código, tramo 14), `cities/trelew/tests/reconocible.test.ts:2904`: el test de las etiquetas toma el plugin de Vite por posición (`config.plugins[0]`). Buscarlo por `name === 'city'` aguanta que el original agregue otro delante.
 - Tramo 15, catedral (capturas aprobadas el 2026-12-26): las aberturas en arco del octógono de la torre salen lisas. La foto las tiene y la spec no las pide.
 - Tramo 15, catedral (capturas aprobadas el 2026-12-26): las ventanas chicas de la torre y de los cuerpos bajos laterales. La foto las muestra y la spec no las pide.
 - Tramo 15, catedral (UI): los arcos de las puertas salen en punta y en la foto son de medio punto (se podría probar con volumen, como los pares de ventanas); las cruces, marrón claro, casi se pierden contra el fondo y en la foto son oscuras. Cambian lo aprobado: solo con capturas nuevas.
