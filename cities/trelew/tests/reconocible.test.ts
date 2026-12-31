@@ -2889,6 +2889,33 @@ function expectSmallEngineDiff() {
   expect(added.join('\n')).not.toMatch(/trelew|boston|seattle|banco|glorieta|museo|museum|encuentro|laguna/i);
 }
 
+describe('Escenario 19: descripción propia', () => {
+  const APPROVED = 'Trelew is a city in Argentine Patagonia, in Chubut, with Welsh roots and a dinosaur sculpture by the lake. Here it is in miniature, for you to explore.';
+  const description: string = JSON.parse(read(join(CITY_DIR, 'city.json'))).description;
+
+  it('es el texto en inglés aprobado por la persona responsable, y no la genérica', () => {
+    expect(description).toBe(APPROVED);
+    expect(description).not.toBe("A miniature Trelew that runs on the real city's data.");
+  });
+
+  // se aplica el paso de Vite a la plantilla, que es lo que hace el build con dist/index.html
+  it('aparece en las etiquetas "description" y "og:description" de la página', async () => {
+    const config = (await import('../../../web/vite.config.ts')).default as unknown as { plugins: { transformIndexHtml(html: string): string }[] };
+    const html = config.plugins[0].transformIndexHtml(read(join(ROOT, 'web', 'index.html')));
+    expect(html).toContain(`<meta name="description" content="${APPROVED}">`);
+    expect(html).toContain(`<meta property="og:description" content="${APPROVED}">`);
+  });
+
+  it('no nombra otra ciudad del repositorio ni promete trenes, colectivos o ferris', () => {
+    const others = readdirSync(join(ROOT, 'cities'))
+      .filter((id) => id !== 'trelew' && existsSync(join(ROOT, 'cities', id, 'city.json')))
+      .map((id) => JSON.parse(read(join(ROOT, 'cities', id, 'city.json'))).name as string);
+    expect(others.length).toBeGreaterThan(0);
+    for (const name of others) expect(description).not.toMatch(new RegExp(`\\b${name}\\b`, 'i'));
+    expect(description).not.toMatch(/\b(trains?|bus(es)?|ferr(y|ies))\b/i);
+  });
+});
+
 describe('Escenario 20: no se rompe nada ni se toca el motor', () => {
   // typecheck, tests y build de las tres ciudades se corren a mano; acá se controla qué entra en el diff.
   // Solo en las ramas de la etapa 1: en otras (por ejemplo al traer cambios del original) no corresponde.
