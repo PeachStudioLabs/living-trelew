@@ -68,6 +68,8 @@ export interface City {
     /** where building shapes come from, inside the core model and outside it */
     buildingCore?: string; buildingRest?: string;
     form?: string;
+    /** whole sentences on what moves on the map, in place of the engine's own: `live` in About after the description, `welcome` on the first card */
+    live?: string; welcome?: string;
     /** the Sources paragraph: strings, and [label, address] pairs for links */
     credits?: (string | [string, string])[];
     /** who runs this, and what it is not */
@@ -143,6 +145,7 @@ export function check(c: any, id: string): City {
   if (n !== undefined && (!web(n?.action) || typeof n.label !== 'string' || !n.label || (n.tag !== undefined && !/^[a-z0-9-]+$/.test(n.tag)) || (n.credit !== undefined && !(Array.isArray(n.credit) && typeof n.credit[0] === 'string' && web(n.credit[1]))))) bad('"newsletter" needs an https "action" and a "label"; "tag" is lowercase letters, digits and hyphens; "credit" is [text, https address]');
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
+  for (const k of ['live', 'welcome']) { const t = c.text?.[k]; if (t !== undefined && (typeof t !== 'string' || !t.trim())) bad(`"text.${k}" must be a sentence`); }
   return c as City;
 }
 

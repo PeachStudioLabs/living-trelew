@@ -76,6 +76,15 @@ describe('files', () => {
     for (const s of [undefined, 'north', 'south', 'evergreen']) expect(ok(s)).toBe(true);
     for (const s of ['tropical', 'South', true, '']) expect(ok(s)).toBe(false);
   });
+  it('Scenario 3: keeps the engine\'s own sentences for a city that writes none of its own: About and the welcome card', () => {
+    const app = readFileSync(join(ROOT, 'web/src/ui/app.ts'), 'utf8');
+    expect(app).toContain("TEXT.live ?? 'The trains, buses, ferries and planes are real and moving where they were last reported, a few seconds behind. The sun, tide and weather follow the real ones.'");
+    expect(app).toContain("TEXT.welcome ?? 'Every train, bus, ferry and plane here is real and moving now.') + ' ' +");
+  });
+  it('Scenarios 4 and 5: takes either sentence on its own, and refuses one that is empty, blank or not text, naming the field', () => {
+    const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), load = (text: object) => () => check({ ...base, text }, 'seattle');
+    for (const k of ['live', 'welcome']) { expect(load({ [k]: 'Only planes move here.' })).not.toThrow(); for (const v of ['', '   ', 5, ['a'], null]) expect(load({ [k]: v })).toThrow(`"text.${k}"`); }
+  });
   it('credits the engine and the list of cities by https addresses', () => { for (const u of [ENGINE.repo, ENGINE.world[1]]) expect(new URL(u).protocol).toBe('https:'); });
 });
 
