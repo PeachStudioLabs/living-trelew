@@ -140,6 +140,9 @@ warning that coincides with fallen-tree reports. A city without the file runs fi
 ## 7. Words, pictures and tests
 
 - **`city.json` → `places`, `labels`, `text`**: saved views, names on the water, the search hint, credits, and who runs it.
+- **`text.live` and `text.welcome`**, both optional: About (after the description) and the welcome card say that trains, buses,
+  ferries and planes are moving, and About that the tide is real. If your city lacks any of these, write your own sentences here.
+  The card still adds "Click one to ride along." after `welcome`.
 - **`boot.svg`**: the skyline drawn on the loading screen. Without it there is a plain horizon.
 - **`static/media/`**: `poster.jpg`, `social.jpg` (1200×630, the link preview) and `preview.mp4`, shown where the 3D scene cannot run.
   `node tools/dev/social.mjs <still.png>` makes `social.jpg` from a screenshot, with your title and description on it.
