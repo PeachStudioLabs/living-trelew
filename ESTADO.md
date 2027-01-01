@@ -1,6 +1,190 @@
 # Estado
 
-**Spec en curso:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18; y los tres del tramo 17 del 2026-12-28). Ajuste del tramo 19, aprobado el 2026-12-28, y del tramo 20, aprobado el 2026-12-29
+**Spec en curso:** [Textos que solo prometan el transporte que la ciudad tiene](specs/2027-01-01-textos-de-transporte.md) (aprobada el 2027-01-01)
+
+| Tramo | Qué es | Estado |
+|---|---|---|
+| 1 | El motor acepta los textos de cada ciudad (`text.live` y `text.welcome`) | commit `6b1adb4`, aprobado por la persona responsable; va en el mismo PR que el tramo 2 |
+| 2 | Textos de Trelew y cierre de la etapa 1 | en PR |
+
+**Siguiente paso:** spec terminada cuando se mergee el PR. La persona responsable aprobó las capturas, el commit y el PR del tramo 2 el 2027-01-01. El PR es uno solo, con los dos commits, y se mergea sin "squash". La spec fue aprobada el 2027-01-01 con las propuestas de las cuatro preguntas de su sección 9: opción A, los dos textos, la pista del buscador y merge sin "squash".
+
+**Vuelta de revisión:** 1 (tramo 2; cerró en la 1). El tramo 1 cerró en la 1.
+
+**Ruta:** `PR`
+
+## Tramo 1 de textos de transporte: el motor acepta los textos de cada ciudad (2027-01-01, rama `mejora/textos-de-transporte`)
+**Estado:** commit `6b1adb4` en la rama, aprobado por la persona responsable el 2027-01-01 después de ver el diff del motor. Va en el mismo PR que el tramo 2.
+
+**Escenarios:** 3 a 6 de la [spec](specs/2027-01-01-textos-de-transporte.md).
+
+**Archivos (4, más este):**
+- `shared/city.ts` (3 agregadas): `text.live` y `text.welcome`, opcionales; se rechazan si no son texto o están vacíos.
+- `web/src/ui/app.ts` (2 cambiadas): "About" y la bienvenida usan el texto de la ciudad; si falta, el de siempre.
+- `docs/NEW_CITY.md` (3 agregadas).
+- `tests/city.test.ts` (9 agregadas).
+
+**Escenario 6, medido con `git diff --numstat`:** en el motor, 5 líneas agregadas y 2 quitadas, en 2 archivos, sin nombres de ciudades. No tiene test automático: se revisa en el diff.
+
+**Tests agregados** (en inglés, como el resto del archivo, para poder ofrecer el commit al proyecto original):
+- "Scenario 3: keeps the engine's own sentences for a city that writes none of its own: About and the welcome card". Comprueba los textos por defecto en `app.ts`.
+- "Scenarios 4 and 5: takes either sentence on its own, and refuses one that is empty, blank or not text, naming the field".
+
+Los dos primeros casos fallaron antes del cambio: faltaba `TEXT.live` y se aceptaba un texto vacío.
+
+**Resultados** (con `TILES_DIR` en una carpeta vacía): tipos bien; Boston 66 pasan y 4 se saltan; Seattle 56 y 2; Trelew 137 y 191 (los que piden el mapa); build de las tres ciudades bien.
+
+**Antes del commit:** hecho. La persona responsable vio el diff del motor el 2027-01-01. Este archivo entra en el commit del tramo 2, no en ese.
+
+**Revisiones manuales:** ninguna en este tramo. La prueba en navegador es del tramo 2.
+
+**Propuesta de commit**
+```
+Mejora: cada ciudad puede escribir sus frases sobre el transporte
+
+Por qué: "About" y la bienvenida prometen trenes, colectivos y ferris, y
+"About" también marea. No todas las ciudades los tienen. Con text.live y
+text.welcome en city.json cada una dice lo suyo. Sin ellos, el texto no
+cambia.
+Zonas: shared/city.ts, web/src/ui/app.ts, docs/NEW_CITY.md y
+tests/city.test.ts.
+Cómo se probó: tipos, tests y build con Boston, Seattle y Trelew.
+```
+
+## Correcciones del tramo 1, vuelta 1 de checks (2027-01-01)
+Los dos títulos de `tests/city.test.ts` llevan ahora el número del escenario: "Scenario 3: ..." y "Scenarios 4 and 5: ...". Van en inglés porque `CLAUDE.md` pide el código en inglés y el commit tiene que poder ofrecerse al proyecto original. No cambia nada más del código.
+
+Con `TILES_DIR` en una carpeta vacía: Boston 66 pasan y 4 se saltan; Seattle 56 y 2; Trelew 137 y 191.
+
+## Checks del tramo 1, vuelta 1 (2027-01-01)
+Resultado: **fallo** (1 fallo, 0 avisos). Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (autorizado por la persona responsable). Betterleaks 2.0.3 instalado desde npm fuera del repo. Sin `npm ci`: el diff no toca dependencias.
+
+**Fallos**
+- **Cobertura, escenarios 3, 4 y 5:** los tests existen y cubren el contenido (`tests/city.test.ts`: "keeps the engine's own sentences for a city that writes none of its own..." para el 3, y "takes either sentence on its own..." para el 4 y el 5), pero ningún título lleva el número ni el nombre del escenario. Ajuste: anteponer "Escenario 3:", "Escenario 4 y 5:" a cada título. El escenario 6 se mide con el diff y no lleva test.
+
+**Verificado**
+- Typecheck con `CITY=trelew`, `CITY=boston` y `CITY=seattle`: ok.
+- Tests con `TILES_DIR` apuntando a una carpeta vacía fuera del repo: boston 66 pasan y 4 saltados; seattle 56 pasan y 2 saltados; trelew 137 pasan y 191 saltados (los que piden el mapa). Los dos tests nuevos corren en las tres ciudades (`tests/city.test.ts`, vista detallada).
+- Build con `CITY=boston`, `CITY=seattle` y `CITY=trelew`: ok.
+- Escenario 6: `git diff main --numstat` en `shared/`, `server/`, `web/src/` y `tools/`: 5 líneas agregadas y 2 quitadas, en `shared/city.ts` y `web/src/ui/app.ts`. Ninguna línea agregada nombra una ciudad.
+- Tests existentes: `tests/city.test.ts` solo tiene líneas agregadas (9), ninguna quitada. Sin `.skip`, `.only` ni `.todo` en lo agregado.
+- Claves: Betterleaks 2.0.3 sobre el diff contra `main` más los archivos sin seguimiento (la spec): sin hallazgos. El control con una clave sintética sí da hallazgo. No hay `.env` en el repo más que `.env.example`, que no cambia. Sin valores escritos a mano en líneas agregadas con nombres `password`, `pass`, `secret` o `token`.
+- Alcance: 6 archivos (4 del motor y de `docs/`, la spec y `ESTADO.md`), todos de la spec. Ruta `PR`: no toca la lista de riesgo, salvo lo que la spec ya marca.
+- Propuesta de commit: primera línea "Mejora: cada ciudad puede escribir sus frases sobre el transporte", 65 caracteres, tipo válido.
+
+## Checks del tramo 1, vuelta 2 (2027-01-01)
+Resultado: **ok**. Fallos: 0. Avisos: 0. Sobre el estado actual del código, con las mismas condiciones de la vuelta 1: comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh`; Betterleaks 2.0.3 fuera del repo; sin `npm ci` (el diff no toca dependencias).
+
+- Títulos: los tests de escenarios 3, 4 y 5 ahora llevan número y nombre en inglés: "Scenario 3: ..." y "Scenarios 4 and 5: ..." (`tests/city.test.ts`). Se verificó en la salida detallada de Boston y Trelew.
+- Typecheck con `CITY=trelew`, `CITY=boston` y `CITY=seattle`: ok.
+- Tests con `TILES_DIR` en carpeta vacía fuera del repo: boston 66 pasan y 4 saltados; seattle 56 y 2; trelew 137 y 191 (los que piden mapa). Sin `.skip`, `.only` ni `.todo` en lo agregado.
+- Build con `CITY=boston`, `CITY=seattle` y `CITY=trelew`: ok.
+- Escenario 6 (diff): `shared/city.ts` +3, `web/src/ui/app.ts` +2 y −2; ningún otro archivo del motor. Ninguna línea agregada nombra una ciudad.
+- Claves: Betterleaks 2.0.3 sobre `git diff main` más los archivos sin seguimiento (la spec): sin hallazgos. El control de la vuelta 1 con clave sintética sí dio hallazgo. Sin `.env` en el repo (solo `.env.example`, sin cambios). Sin valores escritos a mano en líneas agregadas.
+- Alcance: 6 archivos, todos de la spec. Ruta `PR`, sin tocar la lista de riesgo salvo lo que la spec marca.
+- Propuesta de commit: primera línea de 65 caracteres, tipo `Mejora`; vale como está.
+
+## Revisión del tramo 1 de textos de transporte, vuelta 1 (2027-01-01)
+Decisión: **aprobado**, sin bloqueantes. Código y UX aprobaron. Bloqueantes descartados: ninguno.
+
+**Ruta:** `PR`. El tramo toca 4 archivos, más la spec y este. De la lista de riesgo, solo lo que la spec ya marca: cambios visibles en la home.
+
+**Propuesta de commit:** ajustada en la sección del tramo 1 (la marea solo la nombra "About"). Agregar por nombre `shared/city.ts`, `web/src/ui/app.ts`, `docs/NEW_CITY.md` y `tests/city.test.ts`. No entran `ESTADO.md` ni la spec (van en el commit del tramo 2), ni `revisiones/`.
+
+**Antes del commit:** la persona responsable ve el diff del motor. Hecho el 2027-01-01 (commit `6b1adb4`).
+
+**Revisiones manuales pendientes**, también para la descripción del PR: ninguna de este tramo. La prueba en navegador es del tramo 2: bienvenida y "About" en 375, 768 y 1280 px, con "Click" y con "Tap".
+
+**A "Pendientes"** (pasados hoy): las aclaraciones de la guía que piden Código y UX, y una observación de UX sobre "Street cars are simulated.".
+
+## Tramo 2 de textos de transporte: textos de Trelew y cierre de la etapa 1 (2027-01-01, rama `mejora/textos-de-transporte`)
+**Estado:** en PR, con las capturas aprobadas por la persona responsable el 2027-01-01 (ver "Revisión del tramo 2 de textos de transporte, vuelta 1").
+
+**Escenarios:** 1, 2 y 7 a 9 de la [spec](specs/2027-01-01-textos-de-transporte.md).
+
+**Archivos (4):**
+- `cities/trelew/city.json` (3 agregadas): `text.live`, `text.welcome` y `text.searchHint`, con los textos aprobados.
+- `cities/trelew/tests/textos.test.ts` (nuevo).
+- La spec (sin cambios en este tramo; entra en el commit) y este archivo.
+
+**Tests agregados:** escenarios 1, 2, 3, 7 y 8. Los del 1, 2 y 8 fallaron antes del cambio porque faltaban los campos. Los del 3 y 7 son guardas que ya se cumplían; el del 7 se comprobó agregando por un momento una carpeta `adapters` y un `transit`, y falló en los dos casos (revertido).
+
+**Mapa:** generado completo con `CITY=trelew npm run bake` desde el recorte de OpenStreetMap, sin fallos de descarga. `.geo/trelew/` y `web/public/` quedan en la copia de trabajo y no se suben.
+
+**Resultados:** tipos bien en las tres ciudades; Trelew con el mapa 327 pasan y 6 se saltan; Boston 66 y 4, Seattle 56 y 2 (con `TILES_DIR` en una carpeta vacía); build de las tres bien. Betterleaks 2.0.3 sobre el diff y los archivos nuevos: sin hallazgos.
+
+**Navegador (escenarios 1, 2, 8 y 9):** Chrome sin tarjeta gráfica (WebGL por software), en 375 y 768 px con pantalla táctil ("Tap") y 1280 px con mouse ("Click"). Textos iguales a los aprobados, completos y sin desplazamiento horizontal; sin errores de página. Capturas fuera del repo.
+
+**Revisiones manuales pendientes**
+- La persona responsable mira las capturas antes del commit.
+- No se probó en un teléfono real: abrir Trelew, mirar la bienvenida, "About" y el buscador.
+
+**Visto en las capturas, ya anotado en "Pendientes":** el campo del buscador sigue nombrando recorridos y barcos, y en 375 px la línea de estado queda encima de "About".
+
+**Propuesta de commit**
+```
+Contenido: los textos de Trelew solo prometen aviones, sol y clima
+
+Por qué: "About", la bienvenida y la pista del buscador hablaban de trenes,
+colectivos, ferris, recorridos y marea que Trelew no tiene. De paso queda
+anotado el cierre de la etapa 1.
+Zonas: cities/trelew/city.json, cities/trelew/tests/textos.test.ts, specs/ y
+ESTADO.md. No toca el motor.
+Cómo se probó: mapa generado; tipos, tests y build con Boston, Seattle y
+Trelew; bienvenida, "About" y buscador en 375, 768 y 1280 px.
+```
+
+## Checks del tramo 2, vuelta 1 (2027-01-01)
+Resultado: **fallo** (1 fallo, 0 avisos). Corridos con los comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh` (indicación de la persona responsable). Betterleaks 2.0.3 instalado desde npm fuera del repo. Sin `npm ci`: el diff no toca dependencias.
+
+**Fallos**
+- **Rutas de la sesión en lo que se sube:** `ESTADO.md`, línea 116 (párrafo "Navegador"), tiene la ruta de la carpeta de capturas de la sesión. `ESTADO.md` entra en el commit del tramo 2 y el repo es público. Ajuste: dejar solo "capturas fuera del repo", sin la ruta.
+
+**Verificado**
+- Typecheck con `CITY=trelew`, `CITY=boston` y `CITY=seattle`: ok.
+- Tests con el mapa de Trelew ya generado: 8 archivos, 327 pasan y 6 se saltan. Incluye `cities/trelew/tests/textos.test.ts` (5 tests, escenarios 1, 2, 3, 7 y 8; todos pasan).
+- Tests de Boston y Seattle con `TILES_DIR` en una carpeta vacía fuera del repo: Boston 66 pasan y 4 saltados; Seattle 56 pasan y 2 saltados.
+- Build con `CITY=boston`, `CITY=seattle` y `CITY=trelew`: ok. El título de `dist/index.html` es "Living Trelew".
+- Cobertura: escenario 1, 2, 7 y 8 con tests en `cities/trelew/tests/textos.test.ts`; escenarios 3, 4 y 5 en `tests/city.test.ts` ("Scenario 3: ...", "Scenarios 4 and 5: ..."). Escenario 9 es revisión manual en el navegador y no cuenta como faltante. Escenario 6 lo mide el diff del tramo 1.
+- Escenario 6 (diff de `shared/`, `server/`, `web/src/`, `tools/`): 5 líneas agregadas y 2 quitadas, en `shared/city.ts` y `web/src/ui/app.ts`. Ninguna línea agregada nombra Boston, Seattle, Trelew ni Chubut.
+- Tests existentes: `tests/city.test.ts` solo tiene líneas agregadas (9). Sin `.skip`, `.only` ni `.todo` en lo agregado.
+- Claves: Betterleaks 2.0.3 sobre `git diff main` más los archivos sin seguimiento (spec, `textos.test.ts`): sin hallazgos. Control con un token sintético: sí detecta. Sin `.env` en el diff ni sin ignorar (`.env` está en `.gitignore`). Sin valores escritos a mano en líneas agregadas con nombres `password`, `pass`, `secret` o `token`.
+- Sin rutas de la sesión en el código, los tests ni el diff del motor. No se subió el recorte (`.pbf`) ni el mapa (`.geo/`, `web/public/` y `dist/` están ignorados). Sí hay rutas de la sesión en `ESTADO.md` (el fallo de arriba).
+- Alcance: 8 archivos, todos del tramo o de la spec. Ruta `PR`: no toca la lista de riesgo, salvo "cambios visibles en la home", que la spec ya marca.
+- Propuesta de commit: primera línea "Contenido: los textos de Trelew solo prometen aviones, sol y clima", 66 caracteres, tipo válido.
+
+## Checks del tramo 2, vuelta 2 (2027-01-01)
+Resultado: **ok** (0 fallos, 0 avisos). Mismas condiciones que la vuelta 1: comandos de la sección "Checks" de `CLAUDE.md`, sin `scripts/check.sh`; Betterleaks 2.0.3 instalado desde npm fuera del repo; sin `npm ci` (el diff no toca dependencias).
+
+- Ruta de la sesión: corregida. En `ESTADO.md`, la spec, `cities/trelew/tests/textos.test.ts` y el diff (`git diff main` y los archivos sin seguimiento) no queda ninguna ruta de la sesión (carpetas temporales ni del usuario del entorno). Lo que sí queda, como ruta del repo, es `.geo/trelew/osm/region.osm.pbf` en el paso 1 de la spec: es el lugar donde va el recorte, no el recorte.
+- Claves: Betterleaks 2.0.3 sobre `git diff main` más los archivos sin seguimiento, con el estado actual: sin hallazgos. Sin `.env` en el diff. Sin valores escritos a mano en líneas agregadas con `password`, `pass`, `secret` o `token`.
+- Typecheck con `CITY=trelew`, `CITY=boston` y `CITY=seattle`: ok.
+- Tests con el mapa de Trelew ya generado: 8 archivos, 327 pasan y 6 se saltan.
+- Tests de Boston y Seattle con `TILES_DIR` en una carpeta vacía fuera del repo: Boston 66 pasan y 4 saltados; Seattle 56 pasan y 2 saltados.
+- Build con `CITY=boston`, `CITY=seattle` y `CITY=trelew`: ok. El título de `dist/index.html` es "Living Trelew".
+- Escenario 6 (diff de `shared/`, `server/`, `web/src/`, `tools/`): 5 líneas agregadas y 2 quitadas, en `shared/city.ts` y `web/src/ui/app.ts`.
+- Alcance: 8 archivos, todos de la spec o del tramo. Ruta `PR`: la única marca de la lista de riesgo es "cambios visibles en la home", que la spec ya marca.
+- Propuesta de commit: la primera línea tiene 66 caracteres y tipo válido, como en la vuelta 1.
+
+## Revisión del tramo 2 de textos de transporte, vuelta 1 (2027-01-01)
+Decisión: **aprobado**, sin bloqueantes. Código y UX aprobaron. Bloqueantes descartados: ninguno.
+
+**Ruta:** `PR`. El PR entero toca 8 archivos. De la lista de riesgo, solo lo que la spec ya marca: cambios visibles en la home.
+
+**Propuesta de commit:** ajustada en la sección del tramo 2 (lo que cambia es la pista del buscador, no el campo). Agregar por nombre `cities/trelew/city.json`, `cities/trelew/tests/textos.test.ts`, `specs/2027-01-01-textos-de-transporte.md` y `ESTADO.md`. No entra `revisiones/`.
+
+**Antes del commit:** la persona responsable ve las capturas de la bienvenida y de "About".
+
+**Revisiones manuales pendientes**, también para la descripción del PR:
+- En un teléfono real: la bienvenida, "About" y el buscador de Trelew.
+- Con lector de pantalla: la bienvenida y "About".
+
+**A "Pendientes"** (pasados hoy): la bienvenida cuando no hay aviones, el cierre automático de la tarjeta y el foco al abrir "About" desde ella.
+
+## Etapa 1: terminada (2027-01-01)
+Cerrada por decisión de la persona responsable, con el PR #21 (tramo 14) mergeado. El tramo 18 sale de la etapa y queda en "Pendientes" hasta tener las fotos de fachada.
+
+**Spec:** [Etapa 1: que se reconozca Trelew](specs/2026-12-22-trelew-reconocible.md) (aprobada, con los cuatro ajustes del 2026-12-23 y los del tramo 9 del 2026-12-25 y el 2026-12-26, y los del 2026-12-27: el del tramo 11 y el de los tramos 12, 16, 17 y 18; y los tres del tramo 17 del 2026-12-28). Ajuste del tramo 19, aprobado el 2026-12-28, y del tramo 20, aprobado el 2026-12-29
 
 | Tramo | Qué es | Estado |
 |---|---|---|
@@ -22,10 +206,8 @@
 | 19 | Escultura de dinosaurio junto a la laguna Chiquichano y un color óxido en el motor: va antes del 13 | mergeado (PR #18) |
 | 13 | Vistas, créditos y aeropuerto | mergeado (PR #19) |
 | 20 | Calles, rutas, veredas y senderos sin cortes, en toda la ciudad: va antes del 14 | mergeado (PR #20) |
-| 14 | Descripción en inglés, con texto a aprobar al final | en PR |
-| 18 | Materiales de otros edificios conocidos, antes el 12 (espera fotos de fachada; no frena a los demás) | pendiente |
-
-**Siguiente paso:** cuando se mergee el PR del tramo 14, decidir el tramo 18, el único que falta de la etapa 1 y que sigue esperando fotos de fachada. La persona responsable aprobó el commit y el PR del tramo 14 el 2026-12-31, con las capturas de "About" ya enviadas.
+| 14 | Descripción en inglés, con texto a aprobar al final | mergeado (PR #21) |
+| 18 | Materiales de otros edificios conocidos, antes el 12 | fuera de la etapa, en "Pendientes" (espera fotos de fachada) |
 
 **Ajuste del tramo 20, aprobado por la persona responsable el 2026-12-29:** arreglo C, senderos incluidos, tope de peso del 25 % y el escalón de los puentes fuera. Se acepta por toda la ciudad, de cerca y de lejos: las zonas nombradas son ejemplos. El arreglo se construyó ese día (ver "Tramo 20 de la etapa 1"); las tablas de la medición previa están en "Resultados" de la spec. Los autos con volumen salen de la etapa (ver "Pendientes").
 
@@ -80,7 +262,7 @@
 **Ruta:** `PR`
 
 ## Tramo 14 de la etapa 1: descripción en inglés (2026-12-31, rama `contenido/descripcion-trelew`)
-**Estado:** en PR.
+**Estado:** mergeado (PR #21).
 
 **Texto elegido y aprobado por la persona responsable el 2026-12-31**
 > Trelew is a city in Argentine Patagonia, in Chubut, with Welsh roots and a dinosaur sculpture by the lake. Here it is in miniature, for you to explore.
@@ -3267,6 +3449,12 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - [x] Comprobar que autor y committer son los de Labs antes del push.
 
 ## Pendientes
+- Materiales de otros edificios conocidos (era el tramo 18 de la etapa 1): Shopping Portal Trelew, Museo Paleontológico Egidio Feruglio, Teatro Español y Capilla Moria. Espera las fotos de fachada. El detalle está en "Tramo 18" de la [spec de la etapa 1](specs/2026-12-22-trelew-reconocible.md).
+- Motor, sin tocar por ahora (2027-01-01): el panel "Layers" muestra, atenuadas, capas que Trelew no tiene (subte, trenes, colectivos, ferris, estaciones y mareas; `web/src/live/layers.ts:7-16`), y el campo de búsqueda nombra recorridos y barcos (`web/src/ui/app.ts:180`).
+- Texto de Trelew (UX, tramo 2 de textos de transporte), `cities/trelew/city.json:87`: la bienvenida invita a tocar un avión y no avisa que puede no haber ninguno; en la prueba había 0 en movimiento. Propuesta: sumar "At times there are none nearby.", como en "About". Cambia un texto aprobado: lo decide la persona responsable. Ojo: el motor agrega detrás "Click one...", así que hay que ver cómo queda la frase completa.
+- Motor, sin tocar por ahora (UX, tramo 2 de textos de transporte), `web/src/ui/app.ts:300`: la bienvenida se cierra sola a los 26 segundos, aunque se esté leyendo o recorriendo con teclado (revisar contra WCAG 2.2.1); y al abrir "About" desde ella, el foco no entra al panel.
+- Guía del motor (Código y UX, tramo 1 de textos de transporte), `docs/NEW_CITY.md:143-145`: aclarar que `text.live` reemplaza también la frase del sol, la marea y el clima; que `text.welcome` termine en punto y nombre algo con lo que se pueda viajar; y que el motor agrega "Click one..." o "Tap one...". Hacerlo antes de ofrecer el cambio al proyecto original.
+- Motor, sin tocar por ahora (UX, tramo 1 de textos de transporte), `web/src/ui/app.ts:300`: la bienvenida termina con "Street cars are simulated.", que puede leerse como "los tranvías son simulados". `text.welcome` no cambia esa frase.
 - Calles (Código, tramo 20): la spec pide listar aquí los huecos de OpenStreetMap y falta la lista. La medición dio 39 avisos de extremos a entre 0,3 y 15 m de otra calle, sin confirmar que sean cortes reales. Revisarlos y anotar los que lo sean, con su lugar.
 - Calles (Código, tramo 20): medir en el mapa generado, y no solo en tiles inventados, el desnivel máximo de 0,22 m entre triángulos que se tocan (`cities/trelew/tests/reconocible.test.ts`, escenario 51).
 - Interno (Código, tramo 20): `cities/trelew/bake/paving.py` repite el filtro y la triangulación de `pitches._drape`, y dos veces la línea que orienta los triángulos; unificar. Y aclarar en `box(tx, ty, size)` (`:214`) que el tercer argumento es un margen.
@@ -3323,7 +3511,7 @@ Decisión: **aprobado**. Código y Seguridad aprobaron sin bloqueantes; ninguno 
 - `CLAUDE.md`, sección "Checks": aclarar que "no se agregan scripts" no alcanza a la receta propia de `cities/trelew/`, ya aprobada.
 - Motor, sin tocar por ahora: contraste bajo del texto `.quiet` (3,2:1 a 3,5:1, pide 4,5:1), línea de estado encima de "About" en móvil y versiones sin fijar en `tools/bake/requirements.txt`.
 - `cities/trelew/tests/trelew.test.ts`, escenario 8: el test admite hoy `bake`, `bake.json`, `bake.sh`, `city.json`, `registry` y `tests`, y busca claves en una lista de archivos; actualizarlo cuando se sumen archivos legítimos (`areas.geojson` ya está, tramo 11). Cada tramo de la etapa 1 suma lo que agrega.
-- La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`).
+- La tarjeta de bienvenida y "About" hablan de trenes, colectivos y ferris reales en movimiento; en Trelew no hay ninguno cargado. El texto está en el motor (`web/src/ui/app.ts`). Resuelto para Trelew en los tramos 1 y 2 de la [spec del 2027-01-01](specs/2027-01-01-textos-de-transporte.md); sale de esta lista al mergear.
 - Sin tarjeta gráfica, el motor ofrece un video de la ciudad y Trelew no tiene (`cities/trelew/static/media/`).
 - Si se agrega un `poster.jpg` de Trelew en esa carpeta, revisar el contraste del aviso sin JavaScript (`.fall p`, `web/index.html:35-36`) contra sus zonas claras (UI, tramo 14).
 - Sin tramo asignado (Código, tramo 14), `cities/trelew/tests/reconocible.test.ts:2904`: el test de las etiquetas toma el plugin de Vite por posición (`config.plugins[0]`). Buscarlo por `name === 'city'` aguanta que el original agregue otro delante.

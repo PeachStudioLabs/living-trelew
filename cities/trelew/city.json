@@ -83,6 +83,9 @@
   ],
   "by": { "name": "The Peach Studio", "url": "https://the-peach-studio.com" },
   "text": {
+    "live": "The planes are real and shown where they were last reported, a few seconds behind. At times there are none nearby. The sun and weather follow the real ones.",
+    "welcome": "Any plane you see here is real, shown where it was last reported.",
+    "searchHint": "Try a street, a place or a flight.",
     "form": "City form is from open map data; colors and windows are stylized, and trees are estimated or simulated.",
     "credits": [
       "Map: © ", ["OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"],
